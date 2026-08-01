@@ -1,0 +1,957 @@
+<title>FortRogue 게임 기획서</title>
+<style>
+:root {
+  --bg: #F2F2EA;
+  --surface: #FBFBF5;
+  --surface2: #E9EAE0;
+  --ink: #21251C;
+  --muted: #6A7160;
+  --line: #D9DBCB;
+  --accent: #C4571D;
+  --accent-soft: #F3E2D5;
+  --ok: #4C6B43;
+  --ok-soft: #E4EBDF;
+  --warn: #A63D2F;
+  --warn-soft: #F2E0DC;
+  --mid: #8A6D1F;
+  --mid-soft: #EFE8D2;
+  --code-bg: #ECEDE2;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #161913;
+    --surface: #1E221B;
+    --surface2: #262B21;
+    --ink: #E5E4D6;
+    --muted: #9AA18B;
+    --line: #343927;
+    --accent: #E0793A;
+    --accent-soft: #3A2A1C;
+    --ok: #8CB07C;
+    --ok-soft: #26301F;
+    --warn: #D4776A;
+    --warn-soft: #392420;
+    --mid: #C9A94F;
+    --mid-soft: #322C1B;
+    --code-bg: #262B21;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #161913;
+  --surface: #1E221B;
+  --surface2: #262B21;
+  --ink: #E5E4D6;
+  --muted: #9AA18B;
+  --line: #343927;
+  --accent: #E0793A;
+  --accent-soft: #3A2A1C;
+  --ok: #8CB07C;
+  --ok-soft: #26301F;
+  --warn: #D4776A;
+  --warn-soft: #392420;
+  --mid: #C9A94F;
+  --mid-soft: #322C1B;
+  --code-bg: #262B21;
+}
+:root[data-theme="light"] {
+  --bg: #F2F2EA;
+  --surface: #FBFBF5;
+  --surface2: #E9EAE0;
+  --ink: #21251C;
+  --muted: #6A7160;
+  --line: #D9DBCB;
+  --accent: #C4571D;
+  --accent-soft: #F3E2D5;
+  --ok: #4C6B43;
+  --ok-soft: #E4EBDF;
+  --warn: #A63D2F;
+  --warn-soft: #F2E0DC;
+  --mid: #8A6D1F;
+  --mid-soft: #EFE8D2;
+  --code-bg: #ECEDE2;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.78;
+  margin: 0;
+  -webkit-font-smoothing: antialiased;
+}
+.mono, code, .eyebrow, .chip, .num {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, "D2Coding", monospace;
+}
+.wrap { max-width: 880px; margin: 0 auto; padding: 0 24px 96px; }
+
+/* ---------- header ---------- */
+header { padding: 56px 0 8px; }
+.eyebrow {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  color: var(--accent);
+  text-transform: uppercase;
+  margin: 0 0 10px;
+}
+h1 {
+  font-size: clamp(34px, 6vw, 52px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+  margin: 0 0 14px;
+  text-wrap: balance;
+}
+.lede { font-size: 18px; color: var(--muted); max-width: 40em; margin: 0 0 8px; }
+.meta-row { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 20px 0 0; font-size: 13px; color: var(--muted); }
+.meta-row b { color: var(--ink); font-weight: 600; }
+.traj { display: block; width: 100%; height: auto; margin: 28px 0 4px; }
+
+/* ---------- toc ---------- */
+nav.toc {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 20px 24px;
+  margin: 28px 0 0;
+}
+nav.toc .toc-title { font-size: 12px; letter-spacing: 0.14em; color: var(--muted); margin-bottom: 10px; font-family: "JetBrains Mono", Consolas, monospace; }
+nav.toc ol { margin: 0; padding: 0; list-style: none; columns: 2; column-gap: 32px; }
+nav.toc li { break-inside: avoid; padding: 3px 0; }
+nav.toc a { color: var(--ink); text-decoration: none; border-bottom: 1px solid transparent; }
+nav.toc a:hover, nav.toc a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
+nav.toc .num { color: var(--accent); font-size: 12px; margin-right: 8px; }
+@media (max-width: 620px) { nav.toc ol { columns: 1; } }
+
+/* ---------- sections ---------- */
+section { margin-top: 72px; }
+.sec-head { display: flex; align-items: baseline; gap: 14px; border-bottom: 2px solid var(--ink); padding-bottom: 10px; margin-bottom: 26px; }
+.sec-head .num { color: var(--accent); font-size: 15px; font-weight: 700; }
+h2 { font-size: 27px; font-weight: 800; letter-spacing: -0.015em; margin: 0; text-wrap: balance; }
+h3 { font-size: 19px; font-weight: 700; margin: 40px 0 12px; letter-spacing: -0.01em; }
+h3 .num { color: var(--accent); font-size: 13px; margin-right: 8px; }
+h4 { font-size: 16px; font-weight: 700; margin: 26px 0 8px; }
+p { margin: 0 0 14px; max-width: 46em; }
+ul, ol { margin: 0 0 16px; padding-left: 22px; max-width: 46em; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--accent); }
+strong { font-weight: 700; }
+a { color: var(--accent); }
+
+/* ---------- components ---------- */
+.callout {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  border-radius: 8px;
+  padding: 16px 20px;
+  margin: 18px 0;
+}
+.callout.quiet { border-left-color: var(--muted); }
+.callout p:last-child { margin-bottom: 0; }
+.callout .label { font-size: 11px; letter-spacing: 0.12em; color: var(--accent); font-family: "JetBrains Mono", Consolas, monospace; display: block; margin-bottom: 6px; }
+.callout.quiet .label { color: var(--muted); }
+
+.tblwrap { overflow-x: auto; margin: 18px 0 24px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.6; }
+th {
+  text-align: left; font-weight: 700; font-size: 12.5px; letter-spacing: 0.03em;
+  padding: 10px 14px; border-bottom: 2px solid var(--line); background: var(--surface2);
+  white-space: nowrap;
+}
+td { padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+td.c, th.c { text-align: center; }
+.tbl-note { font-size: 13px; color: var(--muted); margin: -14px 0 24px; }
+
+.chip {
+  display: inline-block; font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em;
+  padding: 2px 9px; border-radius: 99px; white-space: nowrap;
+}
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.mid { background: var(--mid-soft); color: var(--mid); }
+.chip.acc { background: var(--accent-soft); color: var(--accent); }
+
+.rarity-c { color: var(--muted); font-weight: 700; }
+.rarity-r { color: var(--ok); font-weight: 700; }
+.rarity-e { color: var(--accent); font-weight: 700; }
+.rarity-l { color: var(--mid); font-weight: 700; }
+
+code {
+  background: var(--code-bg);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 13px;
+}
+
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 18px 0 24px; }
+@media (max-width: 700px) { .cards { grid-template-columns: 1fr; } }
+.card {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
+}
+.card h4 { margin: 0 0 6px; font-size: 15.5px; }
+.card .sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; font-family: "JetBrains Mono", Consolas, monospace; }
+.card ul { font-size: 14px; margin-bottom: 0; padding-left: 18px; }
+.card p { font-size: 14px; }
+
+.pillar { display: flex; gap: 16px; align-items: flex-start; margin-bottom: 18px; }
+.pillar .num {
+  flex: none; width: 40px; height: 40px; border-radius: 8px;
+  background: var(--accent); color: #FFF6EE;
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 700; font-size: 15px;
+}
+.pillar h4 { margin: 0 0 4px; }
+.pillar p { margin: 0; font-size: 14.5px; color: var(--muted); max-width: 42em; }
+
+/* tool spec card */
+.tool {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+  padding: 24px 26px; margin: 22px 0;
+}
+.tool .tool-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 14px; margin-bottom: 4px; }
+.tool h4 { margin: 0; font-size: 18px; }
+.tool .prio { font-size: 11px; }
+.tool .goal { color: var(--muted); font-size: 14.5px; margin: 4px 0 16px; }
+.tool-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 28px; }
+@media (max-width: 700px) { .tool-grid { grid-template-columns: 1fr; } }
+.tool-grid h5 {
+  font-size: 11px; letter-spacing: 0.12em; color: var(--accent); margin: 12px 0 6px;
+  font-family: "JetBrains Mono", Consolas, monospace; font-weight: 600;
+}
+.tool-grid ul { font-size: 14px; margin: 0; padding-left: 18px; }
+.tool-grid li { margin-bottom: 4px; }
+.tool .est { margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--line); font-size: 13px; color: var(--muted); }
+.tool .est b { color: var(--ink); }
+
+/* HUD wireframe */
+.hud {
+  background: var(--surface2); border: 1px solid var(--line); border-radius: 12px;
+  aspect-ratio: 16 / 8.2; position: relative; margin: 18px 0 8px;
+  font-size: 11.5px; font-family: "JetBrains Mono", Consolas, monospace;
+  min-height: 300px;
+}
+.hud .zone {
+  position: absolute; border: 1.5px dashed var(--accent); border-radius: 8px;
+  padding: 6px 9px; color: var(--ink); background: var(--surface);
+  line-height: 1.45;
+}
+.hud .zone small { color: var(--muted); display: block; font-size: 10px; }
+.hud .world {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: var(--muted); font-size: 12px; text-align: center; padding: 0 90px;
+}
+.hud-note { font-size: 13px; color: var(--muted); margin-bottom: 24px; }
+
+.score-demo {
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+  padding: 18px 22px; margin: 16px 0 24px; font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 15px; overflow-x: auto; white-space: nowrap;
+}
+.score-demo .base { color: var(--muted); }
+.score-demo .mult { color: var(--accent); font-weight: 700; }
+.score-demo .bonus { color: var(--ok); font-weight: 700; }
+.score-demo .total { color: var(--ink); font-weight: 800; font-size: 19px; }
+
+.divider-terrain { display: block; width: 100%; height: auto; margin: 60px 0 -30px; opacity: 0.55; }
+
+pre.mermaid { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; overflow-x: auto; margin: 18px 0 24px; }
+
+footer { margin-top: 80px; padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px; color: var(--muted); }
+footer p { margin-bottom: 6px; }
+.backtop { float: right; text-decoration: none; }
+</style>
+
+<div class="wrap">
+
+<header>
+  <p class="eyebrow">FortRogue &middot; Game Design Document &middot; v1.1 &middot; 2026-08</p>
+  <h1>한 발의 무게로 쌓아 올리는<br>턴제 포격 로그라이크</h1>
+  <p class="lede">포트리스의 조준 손맛 위에 Balatro의 빌드 폭발을 얹는다. 시스템은 이미 완성됐다 — 이 문서는 그 위에 올릴 <b>재미</b>와, 그 재미를 물량으로 찍어낼 <b>툴</b>의 설계도다.</p>
+  <svg class="traj" viewBox="0 0 800 150" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <line x1="0" y1="132" x2="800" y2="132" stroke="var(--line)" stroke-width="2"/>
+    <rect x="36" y="112" width="34" height="16" rx="3" fill="var(--ink)"/>
+    <line x1="62" y1="114" x2="86" y2="96" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 84 96 Q 400 -70 690 118" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="1 11" stroke-linecap="round"/>
+    <g stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round">
+      <line x1="690" y1="118" x2="676" y2="100"/><line x1="690" y1="118" x2="706" y2="99"/>
+      <line x1="690" y1="118" x2="668" y2="115"/><line x1="690" y1="118" x2="713" y2="112"/>
+      <line x1="690" y1="118" x2="690" y2="94"/>
+    </g>
+    <path d="M 640 132 q 24 -26 52 -14 q 30 12 52 14 Z" fill="var(--surface2)" stroke="var(--line)"/>
+    <g font-family="JetBrains Mono, Consolas, monospace" font-size="11" fill="var(--muted)">
+      <text x="120" y="30">WIND &#8594; 84</text>
+      <text x="36" y="100">PWR 72%</text>
+      <text x="620" y="88" fill="var(--accent)">35 &#215; 1.5 + 12 = 64</text>
+    </g>
+  </svg>
+  <div class="meta-row">
+    <span>장르 <b>턴제 2D 포격 &times; 로그라이크</b></span>
+    <span>플랫폼 <b>PC(Steam) 우선</b></span>
+    <span>런 길이 <b>25~35분</b></span>
+    <span>엔진 <b>UE 5.8 &middot; GAS 경량 &middot; Paper2D</b></span>
+  </div>
+
+  <nav class="toc">
+    <div class="toc-title">CONTENTS</div>
+    <ol>
+      <li><span class="num">00</span><a href="#sec0">한 줄 정의와 디자인 필러</a></li>
+      <li><span class="num">01</span><a href="#sec1">현재 상태 진단</a></li>
+      <li><span class="num">02</span><a href="#sec2">시장 &middot; 트렌드 분석</a></li>
+      <li><span class="num">03</span><a href="#sec3">코어 루프와 플레이 방식</a></li>
+      <li><span class="num">04</span><a href="#sec4">콘텐츠 기획</a></li>
+      <li><span class="num">05</span><a href="#sec5">UI / UX</a></li>
+      <li><span class="num">06</span><a href="#sec6">메타 프로그레션</a></li>
+      <li><span class="num">07</span><a href="#sec7">콘텐츠 제작 툴 기획</a></li>
+      <li><span class="num">08</span><a href="#sec8">개발 로드맵</a></li>
+      <li><span class="num">09</span><a href="#sec9">리스크와 결정 사항</a></li>
+      <li><span class="num">10</span><a href="#sec10">참고 자료</a></li>
+    </ol>
+  </nav>
+</header>
+
+<!-- ================================================================ -->
+<section id="sec0">
+  <div class="sec-head"><span class="num">00</span><h2>한 줄 정의와 디자인 필러</h2></div>
+
+  <div class="callout">
+    <span class="label">ELEVATOR PITCH</span>
+    <p><strong>"내가 계산한 한 발이, 화면을 뒤덮는 콤보로 터진다."</strong><br>
+    바람을 읽고 포물선을 조준하는 포트리스식 손맛에, 스테이지마다 퍽과 무기를 쌓아 빌드를 완성하는 로그라이크 런 구조를 결합한 싱글 플레이 게임.</p>
+  </div>
+
+  <p>아래 네 개의 필러는 이후 모든 기획 판단의 기준선이다. 새 기능이 필러와 충돌하면 기능을 버린다.</p>
+
+  <div class="pillar"><div class="num">P1</div><div>
+    <h4>한 발의 무게</h4>
+    <p>턴당 발사는 기본 1회. 조준&rarr;차지&rarr;낙하 3초의 긴장이 게임의 심장이다. 발사가 공짜가 되는 순간(오토발사, 연사 난사) 이 게임은 죽는다. 다발/살보는 반드시 "한 번의 조준"의 결과여야 한다.</p>
+  </div></div>
+  <div class="pillar"><div class="num">P2</div><div>
+    <h4>지형이 곧 전략</h4>
+    <p>파고(굴착), 세우고(축성), 무너뜨린다(붕괴). 모든 캐릭터 축과 대부분의 퍽은 파괴 가능 지형과 상호작용해야 한다. 지형과 무관한 콘텐츠는 이 게임일 이유가 없다.</p>
+  </div></div>
+  <div class="pillar"><div class="num">P3</div><div>
+    <h4>계산되는 우연</h4>
+    <p>바람 &middot; 보상 &middot; 적 구성은 무작위지만 전부 시드에서 나오고, 대응은 실력이다. 무작위가 플레이어를 때리는 게 아니라, 플레이어가 무작위를 이용하게 만든다(역풍 퍽, 바람 조작 등).</p>
+  </div></div>
+  <div class="pillar"><div class="num">P4</div><div>
+    <h4>폭발하는 성장</h4>
+    <p>런 초반의 소박한 한 발이 후반엔 지형을 반쯤 지우는 탄막이 된다. 성장은 숫자가 아니라 화면으로 보여야 한다 — 데미지 브레이크다운 연출, 커지는 폭발, 늘어나는 탄도선.</p>
+  </div></div>
+
+  <div class="callout quiet">
+    <span class="label">하지 않을 것</span>
+    <p>실시간 요소(타이밍 액션 강요) &middot; 인벤토리 관리 퍼즐 &middot; 카드 덱 메타포(우리 동사는 조준이다) &middot; 파워 인플레형 메타 성장(런 밖에서 산 스탯으로 이기는 구조) &middot; 초반부터 멀티플레이 욕심.</p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec1">
+  <div class="sec-head"><span class="num">01</span><h2>현재 상태 진단 — "엔진은 완성, 게임은 이제부터"</h2></div>
+
+  <p>2026-07 리팩토링 이후 코드베이스 기준. 결론부터: <strong>런 프레임워크 &middot; 전투 물리 &middot; 데이터 파이프라인은 상용 수준으로 갖춰졌고, 그 위에 올라갈 콘텐츠가 거의 비어 있다.</strong> 특히 퍽/아이템은 시스템(레어리티 철학, 조건부 모디파이어, 획득/제거 추적)까지 완성됐는데 실제 데이터가 0개다.</p>
+
+  <div class="tblwrap"><table>
+    <tr><th>영역</th><th class="c">상태</th><th>보유 현황</th><th>비어 있는 것</th></tr>
+    <tr><td><b>런 구조</b></td><td class="c"><span class="chip ok">시스템 완성</span></td><td>시드 RNG(<code>FRRunSubsystem</code>), 7스테이지 선형 진행, 적 풀 로테이션, 조건부&middot;가중치 보상 추첨, 퍽 획득/되돌리기</td><td>경로 선택(노드 맵), 경제(재화&middot;상점), 엘리트/보스, 이벤트</td></tr>
+    <tr><td><b>전투</b></td><td class="c"><span class="chip ok">시스템 완성</span></td><td>턴 상태머신, 바람(-180~180), 셀 지형 파괴/생성(텍스처 레이어), 이동 예산, AI 조준 솔버 + 스테이지별 난이도 테이블</td><td>상태이상, 환경 기믹, 오브젝트(드럼통&middot;보급상자)</td></tr>
+    <tr><td><b>샷 모디파이어</b></td><td class="c"><span class="chip ok">시스템 완성</span></td><td><code>FFRShotModifierSpec</code>: 조준각 범위&middot;순풍/역풍&middot;태그 조건 + 피해/반경/속도/중력/탄수 보정 + 투사체 효과 조립. <b>사실상 시너지 엔진</b></td><td>이 엔진을 쓰는 콘텐츠</td></tr>
+    <tr><td><b>무기</b></td><td class="c"><span class="chip mid">콘텐츠 부족</span></td><td>5종(기본탄 + 직업 특수 4종). 투사체 효과 4종(Drill&middot;TerrainCreate&middot;TerrainColumn&middot;Split)</td><td>계열별 라인업(&rarr;30종), 신규 효과 클래스(도탄&middot;집속&middot;지연신관 등)</td></tr>
+    <tr><td><b>퍽</b></td><td class="c"><span class="chip warn">데이터 0개</span></td><td>정의 클래스 + 레어리티 4단계 설계 철학 + 캐릭터별 필터 태그까지 완비</td><td>퍽 데이터 전부(&rarr;60종 로드맵)</td></tr>
+    <tr><td><b>아이템</b></td><td class="c"><span class="chip warn">데이터 0개</span></td><td>효과 프레임워크(<code>UFRItemEffect</code>) + Heal&middot;AttackMultiplier 2클래스, HUD 슬롯 5칸</td><td>아이템 데이터 전부(&rarr;10종), 신규 효과 클래스</td></tr>
+    <tr><td><b>캐릭터</b></td><td class="c"><span class="chip mid">4종 + 선택창</span></td><td>Cannon/Bandit/Miner/Engineer + 상태별 스프라이트 파이프라인, 캐릭터 선택 화면</td><td>직업별 시너지 축 심화, 신규 4종, 전용 퍽</td></tr>
+    <tr><td><b>적</b></td><td class="c"><span class="chip warn">2종</span></td><td>Grunt/Marauder, 맵 배치(<code>FFREnemyPlacement</code>), 다수 적 턴 진행</td><td>아키타입 확장(&rarr;12종), 보스 3종</td></tr>
+    <tr><td><b>맵</b></td><td class="c"><span class="chip warn">1종</span></td><td>TestMapDefinition, 셀 편집 API(FillRect/Circle/Resize), 에셋 팩토리</td><td>바이옴별 맵 세트(&rarr;12종+), 지형 오브젝트</td></tr>
+    <tr><td><b>UI</b></td><td class="c"><span class="chip mid">기능 위주</span></td><td>메인메뉴/캐릭터선택/전투 HUD(CommonUI), 데미지 팝업, MVVM 뷰모델</td><td>정보 위계&middot;연출(주스), 궤적 프리뷰, 보상 카드 연출, 런 요약</td></tr>
+    <tr><td><b>메타</b></td><td class="c"><span class="chip warn">없음</span></td><td>&mdash;</td><td>언락, 통계, 데일리 시드, 런 저장/재개</td></tr>
+    <tr><td><b>제작 파이프라인</b></td><td class="c"><span class="chip ok">기반 우수</span></td><td>데이터 생성 커맨드릿(코드=원본), 스프라이트 커맨드릿, DataValidation 연동, 자동화 테스트, unreal-mcp</td><td>기획 편의 툴(7장), 데이터 원본의 코드 탈출</td></tr>
+  </table></div>
+
+  <div class="callout">
+    <span class="label">진단 요약</span>
+    <p>병목은 기술이 아니라 <strong>콘텐츠 생산 속도</strong>다. 무기 5&rarr;30, 퍽 0&rarr;60, 맵 1&rarr;12를 손으로 커맨드릿에 하드코딩하며 만들 수는 없다. 그래서 이 기획서의 절반은 콘텐츠 기획(04장)이고, 나머지 절반은 그 콘텐츠를 찍어낼 툴 기획(07장)이다.</p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec2">
+  <div class="sec-head"><span class="num">02</span><h2>시장 &middot; 트렌드 분석</h2></div>
+
+  <h3><span class="num">2.1</span>흥행 공식: "익숙한 동사 &times; 로그라이크 빌드"</h3>
+  <p>최근 2~3년 인디 최상위권은 거의 전부 이 공식이다. 친숙한 미니게임의 입력 동사 하나를 가져와, 그 위에 시너지 폭발형 런 빌드를 얹는다.</p>
+
+  <div class="tblwrap"><table>
+    <tr><th>게임</th><th>가져온 동사</th><th>핵심 교훈</th></tr>
+    <tr><td><b>Balatro</b> (2024)</td><td>포커 족보 만들기</td><td>조커(퍽) 간 곱연산 시너지 + 점수 연출 패키지. "숫자가 커지는 걸 몸으로 느끼게" 하는 스코어링 시퀀스가 중독의 원천</td></tr>
+    <tr><td><b>Peglin / Ballionaire</b></td><td>파친코 공 튕기기</td><td>물리 우연성조차 빌드로 제어하게 만들면 납득된다</td></tr>
+    <tr><td><b>CloverPit</b> (2025)</td><td>슬롯머신</td><td>도박 미학 + 탈출 서사. 좁은 화면 하나로도 성립</td></tr>
+    <tr><td><b>BALL x PIT / MegaBonk</b> (2025)</td><td>벽돌깨기 / 오토슈터</td><td>단순 조작 + 파괴 쾌감 물량전. 2025년 최다 화제작군</td></tr>
+    <tr><td><b>Die in the Dungeon, Dice Gambit 등</b> (2025)</td><td>주사위</td><td><b>카드 덱빌더 포화 &rarr; 업계가 "새 입력 동사"를 찾는 중</b>이라는 신호</td></tr>
+    <tr><td><b>Slay the Spire 2 / Hades II</b></td><td>&mdash;</td><td>노드 맵 경로 선택과 언락형 메타는 이제 장르 표준 문법</td></tr>
+  </table></div>
+
+  <div class="callout">
+    <span class="label">기회</span>
+    <p>카드&rarr;주사위&rarr;슬롯&rarr;공까지 소진된 지금, <strong>"포물선 조준"이라는 동사는 아직 대작이 선점하지 않은 빈 자리다.</strong> 포격 조준은 카드보다 실력 표현 폭이 훨씬 넓으면서도(각도&times;파워&times;바람), 한국&middot;글로벌 모두에 향수 기반(포트리스, Worms, ShellShockLive)이 있다.</p>
+  </div>
+
+  <h3><span class="num">2.2</span>Balatro에서 훔칠 5가지</h3>
+  <ul>
+    <li><b>가변 보상 + RNG 안의 선택권</b> — 무작위는 항상 "쓸 만한 것"을 주고, 최적해는 항상 하나 이상 존재하게.</li>
+    <li><b>런 간 마찰 제로</b> — 사망 화면에서 원버튼 재시작. 로딩&middot;메뉴&middot;확인창 없이 3초 안에 다음 런.</li>
+    <li><b>스코어링 연출</b> — 점수가 오르는 순간을 감각 패키지(팝업&middot;흔들림&middot;사운드 피치 상승)로 만든다. 우리의 스코어링 = <b>착탄</b>. 5.3절에서 상세 설계.</li>
+    <li><b>인지된 실력 &lt; 실제 깊이</b> — "내가 잘해서 이겼다"고 느끼지만 아직 최적화 여지가 태산이게. 조준 실력 + 빌드 최적화의 이중 실력 축은 우리 태생적 강점.</li>
+    <li><b>세션 20~40분 + 스트리머 친화</b> — 한 런이 방송 한 코너 길이. 시드 공유는 필수 기능.</li>
+  </ul>
+
+  <h3><span class="num">2.3</span>포격 장르 현황과 포지셔닝</h3>
+  <div class="tblwrap"><table>
+    <tr><th>경쟁작</th><th>강점</th><th>약점 = 우리 기회</th></tr>
+    <tr><td><b>ShellShockLive</b><br><span class="mono" style="font-size:12px">압도적 긍정 &middot; 동접 유지 10년</span></td><td>무기 200+종이 콘텐츠 축, 레벨 언락 보상 루프</td><td>멀티 전용에 가깝고 싱글 런 경험 없음. 무기가 "수집"일 뿐 "빌드"가 아님</td></tr>
+    <tr><td><b>Worms 시리즈</b></td><td>물량 IP, 파티 게임 완성형</td><td>턴이 길고 무겁다. 로그라이크 재해석 없음</td></tr>
+    <tr><td><b>Scorched Legacy</b> (2025~, 신생 인디)</td><td>"로그라이크 포격"을 먼저 걸었다 — 장르 수요 검증</td><td>12전투 선형 런 + 영구 업그레이드 중심. 시너지 빌드&middot;지형 정체성 약함. <b>아직 선점자 규모 아님 &rarr; 속도전 가치 있음</b></td></tr>
+    <tr><td><b>포트리스 (한국 IP)</b></td><td>국민게임 향수</td><td>현행 서비스 부재 — 국내 마케팅에서 "포트리스 감성 + 로그라이크"로 스토리텔링 가능</td></tr>
+  </table></div>
+
+  <div class="cards">
+    <div class="card"><h4>실력 표현만 있는 게임</h4><div class="sub">ShellShockLive &middot; Worms</div><p>조준은 깊지만 런&middot;빌드가 없어 싱글 반복 동기가 약하다.</p></div>
+    <div class="card"><h4>빌드만 있는 게임</h4><div class="sub">Slay the Spire &middot; Balatro</div><p>빌드는 깊지만 입력이 선택뿐이라 "손맛"이 없다.</p></div>
+    <div class="card" style="border-color: var(--accent); border-width: 1.5px;"><h4>FortRogue의 자리</h4><div class="sub">조준 실력 &times; 빌드 깊이</div><p>같은 빌드도 조준이 다르면 결과가 다르고, 같은 실력도 빌드가 다르면 전략이 다르다. 이 교차점이 차별화 전부다.</p></div>
+    <div class="card"><h4>검증된 장르 문법 채택</h4><div class="sub">StS &middot; Hades 표준</div><p>노드 맵, 3택 보상, 상점, 어센션 난이도, 언락 메타 — 발명하지 말고 가져온다. 발명은 "조준&times;지형&times;빌드"에만 쓴다.</p></div>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec3">
+  <div class="sec-head"><span class="num">03</span><h2>코어 루프와 플레이 방식</h2></div>
+
+  <h3><span class="num">3.1</span>루프 구조 (시간 단위)</h3>
+  <pre class="mermaid">
+flowchart LR
+  B["전투 노드 2~4분<br/>이동 &rarr; 조준 &rarr; 발사 &rarr; 적 턴"] -->|클리어| R["보상 3택 + 고철<br/>~30초"]
+  R --> M["노드 맵에서<br/>다음 경로 선택"]
+  M --> B
+  M -->|상점 노드| S["고철 소비<br/>구매 &middot; 강화 &middot; 리롤"]
+  S --> M
+  M -->|최종 노드| BO["보스전"]
+  BO -->|승리| W["런 요약 &middot; 언락<br/>시드 공유"]
+  BO -->|패배| L["사인 리포트"]
+  W & L -->|원버튼 재시작| B
+  </pre>
+
+  <h3><span class="num">3.2</span>발사 한 번의 재미 3층 구조</h3>
+  <p>이 게임의 최소 재미 단위는 "발사 1회"다. 세 층이 전부 작동해야 한다.</p>
+  <div class="tblwrap"><table>
+    <tr><th>층</th><th>내용</th><th>필요 작업</th></tr>
+    <tr><td><b>&#9312; 조준</b><br>예측의 긴장</td><td>각도&middot;파워&middot;바람을 읽고 궤적을 머리로 그린다. 숙련될수록 프리뷰 없이도 맞춘다</td><td>궤적 프리뷰(초반 30%만 점선 표시 — 실력 곡선 보존), 바람 벡터 시각화 강화, 직전 탄착점 마커</td></tr>
+    <tr><td><b>&#9313; 발동</b><br>빌드 확인</td><td>발사 순간, 조건을 충족한 퍽들이 화면에 팝된다 — "고각! 역풍! 굴착 장약!"</td><td>모디파이어 발동 알림 UI(5.3), <code>MeetsShotConditions</code> 결과를 발사 시점에 브로드캐스트</td></tr>
+    <tr><td><b>&#9314; 착탄</b><br>보상의 폭발</td><td>데미지 브레이크다운이 Balatro 스코어링처럼 쌓이고, 지형이 무너지고, 카메라가 흔들린다</td><td>데미지 브레이크다운 연출, 히트스톱, 지형 파편, 콤보 사운드(5.3)</td></tr>
+  </table></div>
+
+  <h3><span class="num">3.3</span>런 구조 개편: 선형 7스테이지 &rarr; 노드 맵</h3>
+  <p>현행 선형 진행은 "매판 같은 런"을 만든다. StS식 분기 맵으로 교체한다. <b>런 길이: 3막 &times; 5~6노드 + 보스, 총 25~35분.</b></p>
+  <div class="tblwrap"><table>
+    <tr><th>노드</th><th>내용</th><th>등장 비율(1막 기준)</th></tr>
+    <tr><td>&#9876; 전투</td><td>일반 적 1~3체. 클리어 시 보상 3택 + 고철</td><td>55%</td></tr>
+    <tr><td>&#9733; 엘리트</td><td>강화 적(전용 기믹). 보상 등급 상승 + 고철 2배. 지형도 더 험하다</td><td>12%</td></tr>
+    <tr><td>&#9878; 이벤트</td><td>텍스트 선택 이벤트(4.7). 지형&middot;바람&middot;퍽 테마의 리스크/리턴</td><td>15%</td></tr>
+    <tr><td>&#9851; 상점</td><td>고철로 무기&middot;퍽&middot;아이템 구매, 무기 강화, 퍽 제거(<code>RemovePerkDefinition</code> 이미 구현됨)</td><td>10%</td></tr>
+    <tr><td>&#9962; 야영지</td><td>회복 or 무기 강화 중 택1</td><td>8%</td></tr>
+    <tr><td>&#9760; 보스</td><td>막 종료. 전용 기믹 보스(4.5) + 대형 보상</td><td>막당 1</td></tr>
+  </table></div>
+  <p class="tbl-note">구현 메모: 노드 맵 상태는 <code>FRRunSubsystem</code>에 추가(시드에서 맵 생성 &rarr; 재현성 유지). 노드 타입별로 <code>UFRStageRunDefinition</code>을 확장해 "노드 프리셋(지형 풀 + 적 풀 + 보상 테이블)"을 데이터화.</p>
+
+  <h4>맵 풀(Map Pool) 시스템 <span class="chip acc" style="vertical-align:2px;">v1.1 확정</span></h4>
+  <p>노드마다 지형을 뽑는 풀. 핵심 원칙은 <b>"지형 풀 &times; 인카운터 풀"의 조합 구조</b>다.</p>
+  <ul>
+    <li><b>풀 구조</b>: 막(Act)별 바이옴 &rarr; 바이옴당 수제 지형 4종(3막 &times; 4 = 12종 로드맵과 일치). 노드 타입이 필터 — 전투=일반 풀, 엘리트=험지 변형, 보스=전용 고정 맵, 이벤트/상점=전투 없는 경량 배경 맵.</li>
+    <li><b>선택 로직</b>: 시드 스트림에서 가중치 추첨 + <b>런 내 재등장 방지</b>. 적 풀 로테이션(<code>PickNextEnemyDefinition</code>의 "만난 것 기록 &rarr; 소진 시 리셋") 패턴을 그대로 재사용.</li>
+    <li><b>스키마</b>: <code>FFRMapPoolEntry { Map, Weight, BiomeTag, NodeTypeTags, GimmickTags, MinStage~MaxStage }</code> — 보상 풀(<code>FFRRewardChoice</code>)과 동일한 가중치&middot;조건 문법.</li>
+    <li><b>선행 리팩토링(중요)</b>: 현재 <code>UFRTerrainMapDefinition.EnemyPlacements</code>가 적 배치를 맵에 결합시켜 둠 &rarr; 맵에는 <b>스폰 앵커 슬롯</b>만 남기고, 적 구성은 별도 <b>인카운터 정의</b>가 슬롯에 꽂히도록 분리. 지형 12 &times; 인카운터 15 = 180 조합.</li>
+    <li><b>변형 레이어</b>: 미러링&middot;텍스처 팔레트 스왑&middot;스폰 변주&middot;노이즈 침식으로 수제 12종을 체감 30종+로 확장(T3 지형 페인터의 변형 기능과 연동).</li>
+  </ul>
+
+  <h3><span class="num">3.4</span>경제: 고철(Scrap) — 지형 파괴가 돈이 된다</h3>
+  <ul>
+    <li><b>획득</b>: 전투 승리 기본량 + <b>파괴한 지형 셀 수 비례 보너스</b> + 지형에 묻힌 고철 광맥(파내면 획득). 필러 P2(지형이 곧 전략)를 경제에 직결.</li>
+    <li><b>사용</b>: 상점 구매, 보상 화면 리롤(1회 15고철), 보상 스킵 시 고철 환급(선택지가 나쁠 때의 보험).</li>
+    <li><b>긴장</b>: "적을 빨리 죽이면 안전하지만, 지형을 더 부수면 부자가 된다" — 턴을 더 쓸지의 리스크/리턴이 매 전투에 생긴다.</li>
+  </ul>
+
+  <h3><span class="num">3.5</span>환경 기믹 — 조건부 모디파이어와 맞물리는 무대</h3>
+  <p>바람은 이미 있다. 스테이지 기믹을 추가하면 <code>FFRShotModifierSpec</code>의 조건 시스템(순풍/역풍/각도)이 살아난다.</p>
+  <div class="tblwrap"><table>
+    <tr><th>기믹</th><th>효과</th><th>빌드와의 상호작용</th></tr>
+    <tr><td>강풍 지대</td><td>바람 절대값이 항상 100+</td><td>순풍/역풍 조건 퍽의 무대. 바람 조작 캐릭터(윈드콜러) 하이라이트</td></tr>
+    <tr><td>저중력 동굴</td><td>중력 60%</td><td>고각 궤적이 천장에 닿음 &rarr; 직사 빌드 유리. 천장 굴착 전술</td></tr>
+    <tr><td>폭우</td><td>중력 130%, 화상 지속시간 반감</td><td>고속탄&middot;직사 유리, 소이 빌드 불리 — 빌드 체크</td></tr>
+    <tr><td>모래폭풍</td><td>궤적 프리뷰 완전 비활성</td><td>순수 조준 실력 체크. 클리어 시 보상 상향</td></tr>
+    <tr><td>화산지대</td><td>맵에 용암 웅덩이(닿으면 화상)</td><td>축성(엔지니어)으로 다리 놓기, 적을 용암으로 굴착 매장</td></tr>
+  </table></div>
+  <p class="tbl-note">구현 메모: 기믹 = <code>UFRTerrainMapDefinition</code>에 태그 + 파라미터 추가. 중력/바람 오버라이드는 GameMode의 <code>RollWind()</code>&middot;ShotSpec 조립부에 훅 1개씩.</p>
+
+  <h3><span class="num">3.6</span>난이도와 반복 동기</h3>
+  <ul>
+    <li><b>어센션 0~10</b>: 클리어마다 해금되는 상위 난이도(적 HP&middot;명중 보정, 보상 축소, 신규 제약). 데이터는 이미 있는 <code>FFRStageDifficultyData</code> 테이블 확장으로 충분.</li>
+    <li><b>데일리 시드 런</b>: 전원 동일 시드 + 고정 캐릭터. 시드 시스템이 이미 있어 구현 비용이 낮고 커뮤니티 효과가 크다.</li>
+    <li><b>시드 공유</b>: 런 요약 화면에서 시드 복사 버튼. 스트리머 &rarr; 시청자 재현 루프.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec4">
+  <div class="sec-head"><span class="num">04</span><h2>콘텐츠 기획</h2></div>
+
+  <h3><span class="num">4.1</span>캐릭터 — 4직업 시너지 축 확정 + 신규 4종</h3>
+  <p>각 직업은 "퍽 카테고리 태그의 시너지 축" 하나를 대표한다. 이미 구현된 <code>RequiredPerkCategoryTags / BlockedPerkCategoryTags</code>로 직업별 보상 풀 편향을 만든다 — 같은 퍽 풀에서도 직업마다 런 색깔이 달라진다.</p>
+  <div class="tblwrap"><table>
+    <tr><th>직업</th><th>시너지 축</th><th>플레이 판타지</th><th>전용 태그 편향 (<code>Trait.Category.*</code>)</th></tr>
+    <tr><td><b>Cannon 캐넌</b></td><td>단발 결전</td><td>"한 발로 끝낸다". 피해 증폭&middot;관통&middot;명중 보상 계열을 우선 노출</td><td><code>SingleShot</code>, <code>Impact</code> 가중, <code>Scatter</code> 차단</td></tr>
+    <tr><td><b>Bandit 밴딧</b></td><td>탄막&middot;산탄</td><td>"하늘을 탄으로 덮는다". 탄수&middot;분열&middot;광역 계열</td><td><code>Scatter</code>, <code>Salvo</code> 가중, <code>SingleShot</code> 차단</td></tr>
+    <tr><td><b>Miner 마이너</b></td><td>굴착&middot;매몰</td><td>"땅속으로 파고들어 묻어버린다". 지형 파괴량&middot;매몰&middot;고철 채굴 계열</td><td><code>Excavate</code>, <code>Scrap</code> 가중</td></tr>
+    <tr><td><b>Engineer 엔지니어</b></td><td>축성&middot;방어</td><td>"전장을 재설계한다". 지형 생성&middot;엄폐&middot;구조물 시너지 계열</td><td><code>Build</code>, <code>Fortify</code> 가중</td></tr>
+  </table></div>
+
+  <h4>신규 직업 로드맵 (각각 새 시스템 1개와 함께 출시)</h4>
+  <div class="tblwrap"><table>
+    <tr><th>직업</th><th>축</th><th>특수 공격</th><th>동반 시스템</th></tr>
+    <tr><td><b>Alchemist 알케미스트</b></td><td>상태이상</td><td>화상 지대를 남기는 소이탄</td><td>상태이상 시스템(4.6)</td></tr>
+    <tr><td><b>Sniper 스나이퍼</b></td><td>직사&middot;저각</td><td>초고속 직사탄(중력 20%)</td><td>이미 있는 <code>MinAimAngle/MaxAimAngle</code> 데이터 활용 — 조준각 제한(0~30&deg;)을 정체성으로</td></tr>
+    <tr><td><b>Gambler 갬블러</b></td><td>RNG 조작</td><td>무작위 무기 3연발(피해 +40%)</td><td>보상 리롤&middot;확률 조작 퍽군</td></tr>
+    <tr><td><b>Windcaller 윈드콜러</b></td><td>바람 조작</td><td>착탄 지점으로 바람 방향을 바꾸는 관측탄</td><td>바람 조작 아이템/퍽군 — <code>bRequireWindAligned</code> 계열 퍽의 마스터</td></tr>
+  </table></div>
+
+  <h3><span class="num">4.2</span>무기 — 5종 &rarr; 30종, "계열(Family)" 설계</h3>
+  <p>무기는 개별 발명이 아니라 <b>계열 &times; 티어</b>로 설계한다. 계열마다 탄도 프로필과 착탄 효과의 문법이 있어, 플레이어는 이름만 봐도 쓰임을 예측하고, 제작은 파라미터 변주로 물량을 확보한다. ShellShockLive가 200종으로 증명한 "무기 자체가 콘텐츠" 노선의 축소 정예판.</p>
+  <div class="tblwrap"><table>
+    <tr><th>계열</th><th>문법</th><th>예시 라인업(티어 순)</th><th>필요 신규 효과 클래스</th></tr>
+    <tr><td><b>포탄 Shell</b></td><td>단발, 정직한 포물선, 피해 중심</td><td>기본탄 &rarr; 중포탄 &rarr; 철갑탄(직격 특화, <code>HitDamage</code>) &rarr; 메가톤(저속 대폭발)</td><td>없음 — 기존 파라미터로 전부 가능</td></tr>
+    <tr><td><b>산탄 Scatter</b></td><td>다발&middot;분산, 면 제압</td><td>나인샷 &rarr; 부채살(각도 분산) &rarr; 클러스터(공중 분열) &rarr; 철새 편대(살보 5연)</td><td><code>Airburst</code>(정점 분열 — Split 확장), 분산각 파라미터</td></tr>
+    <tr><td><b>굴착 Drill</b></td><td>지형 파괴&middot;관통</td><td>드릴샷 &rarr; 이중굴착 &rarr; 지뢰탄(지연 기폭) &rarr; 두더지(지면 주행 후 폭발)</td><td><code>DelayedFuse</code>, <code>Roller</code>(지형 따라 구름)</td></tr>
+    <tr><td><b>축성 Build</b></td><td>지형 생성&middot;방어</td><td>기둥샷 &rarr; 방벽(낮고 넓게) &rarr; 가교(수평 생성) &rarr; 감옥(적 사방 포위)</td><td><code>TerrainStamp</code>(모양 프리셋 생성 — Column 일반화)</td></tr>
+    <tr><td><b>이상 Exotic</b></td><td>룰 비틀기, 1런 1습득급</td><td>도탄(2회 바운스) &rarr; 텔레포트탄(착탄점으로 이동) &rarr; 중력탄(주변 중력 반전) &rarr; 낙뢰 표식(다음 턴 번개)</td><td><code>Bounce</code>, <code>TeleportSelf</code>, <code>GravityWell</code>, <code>DelayedStrike</code></td></tr>
+  </table></div>
+  <p class="tbl-note">각 계열 6종 &times; 5계열 = 30종. 신규 효과 클래스는 7개 — 전부 <code>UFRProjectileEffectBase</code> 서브클래스 + 파라미터 구조체 패턴으로 기존 아키텍처에 그대로 얹는다.</p>
+
+  <h3><span class="num">4.3</span>퍽 — 0종 &rarr; 60종. 시너지 엔진에 넣을 연료</h3>
+  <p>레어리티 철학은 이미 enum 툴팁에 선언되어 있다(Common=직관, Rare=조건부, Epic=기믹, Legendary=룰 변경). 아래 24종은 <b>기존 시스템 필드에 바로 매핑되는 착수 가능 샘플</b>이다. 매핑 열이 "신규"인 것만 코드 작업이 필요하다.</p>
+
+  <div class="tblwrap"><table>
+    <tr><th>퍽</th><th class="c">등급</th><th>효과</th><th>구현 매핑</th></tr>
+    <tr><td>강화 화약</td><td class="c"><span class="rarity-c">C</span></td><td>폭발 피해 +8</td><td><code>DamageBonus</code></td></tr>
+    <tr><td>확장 탄두</td><td class="c"><span class="rarity-c">C</span></td><td>폭발 반경 +20%</td><td><code>BlastRadiusMultiplier</code></td></tr>
+    <tr><td>경량 궤도</td><td class="c"><span class="rarity-c">C</span></td><td>이동 예산 +80</td><td><code>MaxMoveBudgetBonus</code></td></tr>
+    <tr><td>보강 장갑</td><td class="c"><span class="rarity-c">C</span></td><td>최대 체력 +25</td><td><code>MaxHealthBonus</code></td></tr>
+    <tr><td>정밀 장전</td><td class="c"><span class="rarity-c">C</span></td><td>샷 파워 배율 +10%</td><td><code>ShotPowerMultiplierBonus</code></td></tr>
+    <tr><td>고철 수집가</td><td class="c"><span class="rarity-c">C</span></td><td>지형 파괴 고철 +30%</td><td>신규: 경제 시스템(3.4)과 함께</td></tr>
+    <tr><td>박격포 교리</td><td class="c"><span class="rarity-r">R</span></td><td>조준각 60&deg; 이상 발사 시 피해 +50%</td><td><code>bUseAimAngleRange(60~90)</code> + <code>DamageMultiplier</code></td></tr>
+    <tr><td>수평 사격 교리</td><td class="c"><span class="rarity-r">R</span></td><td>조준각 25&deg; 이하 발사 시 피해 +40%, 반경 &minus;25%</td><td>각도 조건 + 피해/반경 배율 — 리스크/보상형</td></tr>
+    <tr><td>순풍 항해사</td><td class="c"><span class="rarity-r">R</span></td><td>순풍 발사 시 폭발 반경 +35%</td><td><code>bRequireWindAligned</code> + <code>BlastRadiusMultiplier</code></td></tr>
+    <tr><td>역풍 투창</td><td class="c"><span class="rarity-r">R</span></td><td>역풍 발사 시 피해 +14</td><td><code>bRequireWindOpposed</code> + <code>DamageBonus</code></td></tr>
+    <tr><td>폭풍 사수</td><td class="c"><span class="rarity-r">R</span></td><td>바람 세기 100 이상일 때 모든 보정 2배 판정</td><td><code>MinWindMagnitude</code> 활용</td></tr>
+    <tr><td>달의 화약</td><td class="c"><span class="rarity-r">R</span></td><td>중력 &minus;25% (궤적이 완만해짐)</td><td><code>GravityMultiplier 0.75</code> — 조준감 자체를 바꾸는 퍽</td></tr>
+    <tr><td>과급 압축기</td><td class="c"><span class="rarity-r">R</span></td><td>발사 속도 +20%, 이동 예산 &minus;40</td><td><code>LaunchSpeedMultiplier</code> + 음수 <code>MaxMoveBudgetBonus</code></td></tr>
+    <tr><td>분열 탄두</td><td class="c"><span class="rarity-e">E</span></td><td>모든 탄이 착탄 시 소형탄 3개로 분열</td><td>기존 <code>FRProjectileSplitEffect</code> 부착</td></tr>
+    <tr><td>굴착 장약</td><td class="c"><span class="rarity-e">E</span></td><td>모든 탄에 굴착 효과(지형 파괴 반경 +60)</td><td>기존 <code>UFRProjectileEffectDrill</code> 부착</td></tr>
+    <tr><td>야전 축성술</td><td class="c"><span class="rarity-e">E</span></td><td>착탄 지점에 소형 기둥 생성, 피해 &minus;15%</td><td>기존 <code>TerrainColumn</code> 부착 + 음수 보정</td></tr>
+    <tr><td>삼연장 개조</td><td class="c"><span class="rarity-e">E</span></td><td>살보 +2 (한 조준으로 3연발)</td><td>신규: <code>SalvoCountBonus</code> 필드 1개 추가</td></tr>
+    <tr><td>소이 탄두</td><td class="c"><span class="rarity-e">E</span></td><td>착탄 지점에 2턴 화상 지대</td><td>신규: <code>Napalm</code> 효과 + 상태이상(4.6)</td></tr>
+    <tr><td>지진학자</td><td class="c"><span class="rarity-l">L</span></td><td>이번 샷이 파괴한 지형량에 비례해 추가 피해</td><td>신규: <code>TerrainToDamage</code> 효과 — 마이너 축의 왕관</td></tr>
+    <tr><td>무풍지대</td><td class="c"><span class="rarity-l">L</span></td><td>바람이 항상 0. 바람 조건 퍽은 전부 비활성</td><td>신규: <code>RollWind()</code> 오버라이드 훅 — 트레이드오프 룰 변경</td></tr>
+    <tr><td>쌍발 포문</td><td class="c"><span class="rarity-l">L</span></td><td>매 턴 기본 공격을 2회 발사(두 번째는 피해 50%)</td><td>신규: 턴 시스템 훅 — P1을 지키려 "같은 조준 반복"이 아닌 2회 조준</td></tr>
+    <tr><td>유리 대포</td><td class="c"><span class="rarity-l">L</span></td><td>피해 +100%, 최대 체력 &minus;50%</td><td>기존 필드만으로 구현 가능한 룰급 트레이드오프</td></tr>
+    <tr><td>도박사의 탄창</td><td class="c"><span class="rarity-l">L</span></td><td>매 발사가 무작위 보유 무기로 나감, 피해 +35%</td><td>신규: 발사 파이프라인 훅 — 갬블러 축</td></tr>
+    <tr><td>관측 기구</td><td class="c"><span class="rarity-l">L</span></td><td>궤적 프리뷰가 착탄점까지 전체 표시</td><td>UI 연동 — "정보"를 보상으로 주는 퍽</td></tr>
+  </table></div>
+  <p class="tbl-note">60종 구성비 목표: C 20 / R 20 / E 14 / L 6. 태그 커버리지(각 직업 축당 최소 8종)는 7장의 콘텐츠 대시보드로 상시 검수.</p>
+
+  <h3><span class="num">4.4</span>아이템 — 소모품 10종 (턴의 보험, 빌드의 윤활유)</h3>
+  <div class="tblwrap"><table>
+    <tr><th>아이템</th><th>효과</th><th>구현</th></tr>
+    <tr><td>수리 키트</td><td>즉시 HP 35 회복</td><td>기존 <code>UFRItemEffect_Heal</code></td></tr>
+    <tr><td>아드레날린 주사</td><td>다음 샷 피해 &times;1.5</td><td>기존 <code>UFRItemEffect_AttackMultiplier</code></td></tr>
+    <tr><td>연막탄</td><td>이번 스테이지 동안 적 조준 오차 대폭 증가</td><td>신규: <code>FFRStageDifficultyData</code>의 오차 필드를 런타임 버프</td></tr>
+    <tr><td>풍향 부적</td><td>바람을 즉시 다시 굴림</td><td>신규: <code>RollWind()</code> 호출 아이템</td></tr>
+    <tr><td>관측 스코프</td><td>이번 턴 궤적을 착탄점까지 전체 표시</td><td>신규: UI 플래그</td></tr>
+    <tr><td>예비 연료</td><td>이동 예산 +200 (이번 턴)</td><td>신규: 이동 컴포넌트 버프</td></tr>
+    <tr><td>휴대 방벽</td><td>자기 앞에 소형 벽 생성</td><td>기존 <code>TerrainColumn</code> 효과 재사용</td></tr>
+    <tr><td>고철 자석</td><td>이번 전투 고철 획득 2배</td><td>신규: 경제 연동</td></tr>
+    <tr><td>구조 신호</td><td>이번 런 1회, 치명타 피해를 HP 1로 버팀</td><td>신규: 데미지 파이프라인 훅</td></tr>
+    <tr><td>탄약 교환권</td><td>보상 선택지를 즉시 리롤</td><td>신규: <code>BuildRewardChoices</code> 재호출</td></tr>
+  </table></div>
+
+  <h3><span class="num">4.5</span>적 &middot; 보스 — 2종 &rarr; 12종 + 보스 3종</h3>
+  <p>적은 플레이어와 같은 데이터 구조(<code>UFRCharacterDefinition</code> + <code>FFREnemyPlacement</code>)를 쓰므로, 아키타입 = 데이터 조합이다. 원칙: <b>모든 적은 "어떻게 조준할 것인가"의 문제를 하나씩 낸다.</b></p>
+  <div class="tblwrap"><table>
+    <tr><th>아키타입</th><th>내는 문제</th><th>구현 노트</th></tr>
+    <tr><td>그런트</td><td>기본 조준 연습</td><td>기존</td></tr>
+    <tr><td>약탈자</td><td>산탄 회피 — 엄폐 유도</td><td>기존(9연발 특수)</td></tr>
+    <tr><td>굴착병</td><td>매턴 땅을 파며 접근 — 시간 압박</td><td>드릴 무기 + 이동 AI</td></tr>
+    <tr><td>공병</td><td>매턴 자기 앞에 방벽 재건 — 관통&middot;고각 강요</td><td>TerrainColumn 무기 사용 AI</td></tr>
+    <tr><td>박격포병</td><td>초고각 상탄 — 천장 없는 곳에서 위협적</td><td><code>MinAimAngleDegrees</code> 상향 난이도 데이터</td></tr>
+    <tr><td>저격수</td><td>저각 고속탄 — 능선 뒤로 숨어야 함</td><td>저각 + <code>LaunchSpeed</code> 상향</td></tr>
+    <tr><td>자폭충</td><td>접근 후 자폭 — 원거리 처치 or 지형 함정</td><td>이동 예산 대형 + 근접 트리거</td></tr>
+    <tr><td>방패병</td><td>정면 피해 반감 — 상부&middot;후방 낙하각 요구</td><td>신규: 피격 방향 판정</td></tr>
+    <tr><td>쌍둥이</td><td>2체 연동(한쪽 사망 시 격노)</td><td>배치 데이터 + 버프 훅</td></tr>
+    <tr><td>수리 드론</td><td>다른 적 회복 — 처치 우선순위 문제</td><td>아군 대상 AI 1종</td></tr>
+  </table></div>
+  <div class="cards">
+    <div class="card"><h4>보스 1막 &mdash; 강철 요새</h4><div class="sub">Engineer 계열 보스</div><p>매턴 자신을 둘러싼 성벽을 재건축한다. 굴착으로 뚫거나, 고각으로 넘기거나, 성벽 위 포탑을 먼저 부수는 3가지 해법. 빌드가 무엇이든 답이 하나는 있게.</p></div>
+    <div class="card"><h4>보스 2막 &mdash; 지렁이왕</h4><div class="sub">Miner 계열 보스</div><p>지형 속을 유영하며 잠깐씩만 노출된다. 노출 타이밍 예측 + 지형을 미리 파서 노출 시간을 늘리는 전술. 지형 파괴가 곧 DPS인 보스.</p></div>
+    <div class="card"><h4>보스 3막 &mdash; 폭풍의 눈</h4><div class="sub">최종 보스</div><p>매턴 바람을 자기가 정하고 그 바람으로 초장거리 포격. 플레이어는 적이 만든 바람을 역이용해야 한다 — 바람 조건 퍽이 최종 시험대.</p></div>
+    <div class="card quiet"><h4>엘리트 규칙</h4><div class="sub">일반 적 + 접두 기믹</div><p>"강화(HP&times;1.6)&middot;쌍발&middot;폭풍 소환수(바람 고정)" 같은 접두사를 일반 아키타입에 조합 — 데이터만으로 변종 생산.</p></div>
+  </div>
+
+  <h3><span class="num">4.6</span>상태이상 — 경량 GAS 방침 유지</h3>
+  <p>데미지 GE 파이프라인 없이, <code>UFRCombatSet</code> 어트리뷰트 추가 + <code>GetCombatAttributeHandlers()</code> 테이블 확장 + 턴 시작 틱 처리로 구현한다.</p>
+  <div class="tblwrap"><table>
+    <tr><th>상태</th><th>효과</th><th>부여 주체</th></tr>
+    <tr><td>화상</td><td>턴 시작마다 피해 5, 2턴</td><td>소이 계열 무기&middot;퍽, 용암 지형</td></tr>
+    <tr><td>빙결</td><td>이동 예산 &minus;50%, 1턴</td><td>냉각탄, 이벤트</td></tr>
+    <tr><td>감전</td><td>다음 피격 피해 +30% 후 해제</td><td>낙뢰 표식, 감전 퍽</td></tr>
+    <tr><td>매몰</td><td>지형에 묻힘 — 탈출에 이동 예산 소모, 묻힌 동안 방어 +</td><td>축성탄으로 적 매장, 붕괴 낙반</td></tr>
+  </table></div>
+
+  <h3><span class="num">4.7</span>이벤트 노드 — 텍스트 선택 15종</h3>
+  <p>전부 지형&middot;바람&middot;포격 테마로 정체성을 유지한다. 예시 5종:</p>
+  <ul>
+    <li><b>무너진 포병 창고</b> — 잔해를 파낸다(고철 +60, 지뢰 폭발 확률 30%) / 지나친다.</li>
+    <li><b>바람의 제단</b> — 다음 3전투 바람 방향 고정(선택) / 무작위 강풍 + 보상 상향.</li>
+    <li><b>고물상</b> — 무기 하나를 분해해 고철화 / 고철을 내고 무기 강화.</li>
+    <li><b>매몰된 생존자</b> — 이동 예산으로 구출(아이템 보상) / 방치(다음 전투 적 +1, 고철 보상).</li>
+    <li><b>수상한 탄약고</b> — 무작위 Exotic 무기 획득, 이번 막 동안 최대 체력 &minus;15.</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec5">
+  <div class="sec-head"><span class="num">05</span><h2>UI / UX</h2></div>
+
+  <h3><span class="num">5.1</span>3원칙</h3>
+  <ul>
+    <li><b>조준 정보는 월드에, 빌드 정보는 HUD에.</b> 각도&middot;파워&middot;궤적&middot;바람은 캐릭터와 하늘에 그린다. 텍스트로 "Angle 47&deg;"를 읽게 하지 않는다.</li>
+    <li><b>마찰 제로.</b> 사망&rarr;재시작 3초, 보상 선택은 클릭 1회, 적 턴은 언제나 배속 가능.</li>
+    <li><b>모든 수치는 검증 가능.</b> 퍽 아이콘에 호버하면 정확한 수식이 보이고, 착탄 후 브레이크다운으로 그 수식이 실제로 작동했음을 확인시킨다 — 빌드 신뢰가 재화다.</li>
+  </ul>
+
+  <h3><span class="num">5.2</span>전투 HUD 존 설계</h3>
+  <div class="hud" role="img" aria-label="전투 HUD 와이어프레임">
+    <div class="zone" style="top:4%; left:50%; transform:translateX(-50%); text-align:center;">바람 벡터 <b>&rarr; 84</b><small>화면 상단 중앙, 크게 — 최중요 정보</small></div>
+    <div class="zone" style="top:4%; left:2%;">스테이지 2-3 &middot; 턴 4<small>런 진행 컨텍스트</small></div>
+    <div class="zone" style="top:4%; right:2%; text-align:right;">퍽 트레이 &#9670;&#9670;&#9670;&#9671;<small>발동 시 개별 팝 + 호버 수식</small></div>
+    <div class="world">[ 월드 영역 ]<br>궤적 점선(초반 30%) &middot; 파워 링 게이지 &middot; 직전 탄착 마커 &middot; 데미지 브레이크다운은 전부 여기 그린다</div>
+    <div class="zone" style="bottom:6%; left:2%;">HP 88/115 &middot; 이동 &#9646;&#9646;&#9646;&#9647;<small>플레이어 상태</small></div>
+    <div class="zone" style="bottom:6%; left:50%; transform:translateX(-50%);">[1][2][3][4][5] 무기 &middot; [Q][W][E] 아이템<small>슬롯 — 현행 5+5 유지, 아이템 3으로 축소 검토</small></div>
+    <div class="zone" style="bottom:6%; right:2%; text-align:right;">고철 &#9874; 142<small>경제 표시(신규)</small></div>
+  </div>
+  <p class="hud-note">현행 HUD(<code>FRMainGameHUDWidget</code>)는 바인딩이 전부 있으므로 "재배치 + 월드 표시 이관"이 작업의 본질. 신규는 퍽 트레이&middot;고철&middot;궤적 프리뷰 3가지.</p>
+
+  <h3><span class="num">5.3</span>착탄 스코어링 연출 — Balatro의 순간을 포격으로</h3>
+  <p>착탄 1회의 연출 시퀀스(총 0.8~1.2초):</p>
+  <ol>
+    <li><b>히트스톱 60ms</b> + 폭발 반경 비례 카메라 쉐이크</li>
+    <li>지형 파편 파티클 + 파인 단면 텍스처 노출(이미 레이어 시스템 있음)</li>
+    <li><b>데미지 브레이크다운 팝업</b> — 기본 피해에 발동 퍽이 한 항씩 순차로 붙는다:</li>
+  </ol>
+  <div class="score-demo">
+    <span class="base">35</span> <span class="mult">&times;1.5 박격포 교리</span> <span class="bonus">+14 역풍 투창</span> <span class="mult">&times;1.35 아드레날린</span> &nbsp;=&nbsp; <span class="total">89</span>
+  </div>
+  <ul>
+    <li>항이 붙을 때마다 사운드 피치가 반음씩 상승 — 시너지가 귀로 들린다.</li>
+    <li>격파 시: 슬로모 200ms + 잔해 물리. 오버킬 배율을 "OVERKILL &times;2.3"으로 표기(통계&middot;업적 연동).</li>
+    <li>구현: 피해 계산부(<code>ApplyToShotSpec</code> 체인)는 이미 항별로 분해 가능 — 계산 로그 구조체를 팝업 위젯에 전달하는 작업이 핵심.</li>
+  </ul>
+
+  <h3><span class="num">5.4</span>신규 화면 4종</h3>
+  <div class="cards">
+    <div class="card"><h4>노드 맵 화면</h4><p>세로 스크롤 맵, 현재 위치&middot;도달 가능 노드 하이라이트. 노드 아이콘에 보상 힌트(엘리트=보상 등급 표시).</p></div>
+    <div class="card"><h4>상점 화면</h4><p>무기/퍽/아이템 3열 + 무기 강화 슬롯 + 퍽 제거 서비스. 품절&middot;가격은 시드 기반.</p></div>
+    <div class="card"><h4>런 요약 화면</h4><p>승패 공통: 빌드 전체(퍽&middot;무기 아이콘), 스테이지별 피해 그래프, 최고 한 발, 시드 복사 버튼, 원버튼 재시작.</p></div>
+    <div class="card"><h4>사인 리포트</h4><p>패배 시 "무엇에 맞아 죽었는가 + 그 턴의 상황 리플레이 스냅샷". 배울 수 있는 죽음이 재도전을 만든다.</p></div>
+  </div>
+
+  <h3><span class="num">5.5</span>편의 &middot; 접근성</h3>
+  <ul>
+    <li>적 턴 2배속 토글(기본 제공) + 홀드로 4배속. 다수 적 스테이지의 체감 대기를 절반으로.</li>
+    <li>시드 표시&middot;복사&middot;입력 시작. 색약 팔레트(지형 레이어&middot;궤적선 대체색). 폰트 스케일 옵션.</li>
+    <li>컨트롤러 완전 대응 — 조준(스틱)&middot;파워(트리거 홀드)는 오히려 패드가 더 손맛 좋다. Enhanced Input 단일 경로라 매핑 추가만으로 가능.</li>
+    <li>언어: 한/영 동시 지원 설계(모든 FText 유지 — 이미 준수 중).</li>
+  </ul>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec6">
+  <div class="sec-head"><span class="num">06</span><h2>메타 프로그레션 — 파워가 아니라 가능성을 언락</h2></div>
+  <p>Balatro&middot;StS 노선: 런 밖 성장은 <b>선택지 확장</b>(새 캐릭터&middot;무기&middot;퍽 해금)이지 스탯 인플레가 아니다. "지난 런의 내가 다음 런의 나를 강하게 만드는" 구조는 난이도 설계를 붕괴시킨다.</p>
+  <div class="tblwrap"><table>
+    <tr><th>축</th><th>내용</th><th>예시</th></tr>
+    <tr><td>도전 언락</td><td>플레이 스타일 자체가 해금 조건</td><td>"한 런에서 지형 5,000셀 파괴" &rarr; 지진학자 퍽 해금 &middot; "직격 10회 런" &rarr; 스나이퍼 해금</td></tr>
+    <tr><td>직업 숙련</td><td>직업별 승리 횟수 &rarr; 그 직업 전용 퍽 3종 순차 해금</td><td>캐넌 3승 &rarr; "일점사 교리"</td></tr>
+    <tr><td>어센션</td><td>승리 시 다음 난이도 해금(0~10)</td><td>3.6 참조</td></tr>
+    <tr><td>통계&middot;업적</td><td>프로필: 최고 한 발, 누적 지형 파괴, 최다 연승</td><td>스팀 업적 연동</td></tr>
+    <tr><td>런 저장</td><td>중단&rarr;재개. 시드+선택 로그 리플레이 방식이면 세이브 데이터가 극소형</td><td><code>FRRunSubsystem</code> 직렬화</td></tr>
+  </table></div>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec7">
+  <div class="sec-head"><span class="num">07</span><h2>콘텐츠 제작 툴 기획</h2></div>
+
+  <h3><span class="num">7.0</span>총론 — 지금 파이프라인의 병목과 3층 전략</h3>
+  <p>현재는 C++ 커맨드릿(<code>FRGenerateCombatData</code>)이 데이터 원본이다. diff&middot;재현성은 훌륭하지만, <b>수치 하나 고치는 데도 컴파일이 필요하고, 미리보기가 없고, 물량 생산이 불가능하다.</b> 무기 30&middot;퍽 60&middot;맵 12 시대에는 다음 3층으로 옮긴다.</p>
+  <div class="cards">
+    <div class="card"><h4>&#9312; 데이터 층</h4><div class="sub">JSON 매니페스트</div><p>원본을 코드에서 <code>Content/Data/*.json</code>(무기/퍽/적/맵 프리셋)으로 이동. 커맨드릿은 "JSON&rarr;에셋 변환기"로 축소. git diff 유지 + 컴파일 불필요 + 툴&middot;AI가 읽고 쓸 수 있는 형태.</p></div>
+    <div class="card"><h4>&#9313; 툴 층</h4><div class="sub">Editor Utility Widget</div><p>JSON을 직접 만지는 대신, 미리보기&middot;검증이 붙은 전용 에디터 툴(아래 7종)로 편집. 저장 = JSON 갱신 + 에셋 재생성.</p></div>
+    <div class="card"><h4>&#9314; 검증 층</h4><div class="sub">Validation + 시뮬레이션</div><p>이미 있는 <code>IsDataValid</code> 체계를 저장 게이트로 승격 + 헤드리스 밸런스 시뮬레이터가 매일 밤 이상치를 잡는다.</p></div>
+    <div class="card" style="border-color: var(--accent); border-width:1.5px;"><h4>좋은 툴의 3원칙</h4><div class="sub">모든 툴 공통 요구사항</div><ul>
+      <li><b>1초 미리보기</b> — 수정 결과가 1초 안에 눈에 보인다</li>
+      <li><b>저장 게이트 검증</b> — 잘못된 데이터는 저장이 안 되고, 이유를 한국어로 말해준다</li>
+      <li><b>원본 단일성</b> — 진실은 JSON 한 곳. 툴&middot;커맨드릿&middot;AI 누가 써도 같은 원본</li>
+    </ul></div>
+  </div>
+
+  <h3><span class="num">7.1</span>툴 카탈로그 (우선순위순)</h3>
+
+  <div class="tool">
+    <div class="tool-head"><h4>T1. 무기 랩 (Weapon Lab)</h4><span class="chip acc prio">최우선</span><span class="chip mid prio">공수 ~1.5주</span></div>
+    <p class="goal">무기 1종의 제작&middot;튜닝 시간을 30분 &rarr; 3분으로. 무기 30종 로드맵의 전제 조건.</p>
+    <div class="tool-grid">
+      <div><h5>핵심 기능</h5><ul>
+        <li>무기 스펙 폼 편집(FFRWeaponSpec 전 필드) + 계열 프리셋에서 복제 생성</li>
+        <li><b>궤적 실시간 프리뷰</b>: 각도&middot;파워&middot;바람 슬라이더 &rarr; 뷰포트에 탄도 곡선 즉시 렌더</li>
+        <li><b>시험 발사</b>: 프리뷰 월드(테스트 지형)에 실제 발사 &rarr; 폭발 반경&middot;지형 파괴&middot;분열 결과 확인</li>
+        <li>A/B 비교: 두 스펙의 궤적&middot;피해 반경을 겹쳐 표시</li>
+      </ul></div>
+      <div><h5>사용감 요구</h5><ul>
+        <li>슬라이더 드래그 중 궤적 갱신 &lt;16ms(틱당 재계산 — 포물선 수식이라 저렴)</li>
+        <li>모든 조작 Undo 지원, 수정 중 에셋은 자동 체크아웃/더티 표시</li>
+        <li>"저장" 하나로 JSON 갱신+에셋 재생성+검증까지 원자적으로</li>
+        <li>스크린샷 내보내기(밸런스 논의용)</li>
+      </ul></div>
+      <div><h5>구현</h5><ul>
+        <li>Editor Utility Widget + 커스텀 뷰포트(자동화 테스트의 전투 스폰 코드를 프리뷰 월드로 재사용)</li>
+        <li>궤적 계산은 <code>FRShotAimSolver</code> 샘플링 재사용 — 게임과 100% 동일 탄도 보장</li>
+        <li>편집 대상은 JSON 레코드, 미리보기는 임시 트랜지언트 에셋</li>
+      </ul></div>
+      <div><h5>AI 노출 (unreal-mcp)</h5><ul>
+        <li><code>WeaponTools.CreateFromFamily(family, tier, overrides)</code></li>
+        <li><code>WeaponTools.SimulateShot(weapon, angle, power, wind)</code> &rarr; 탄착&middot;피해 리포트 반환</li>
+        <li>&rarr; "산탄 계열 티어2 변형 3개 뽑고 시뮬 결과 보여줘"가 한 문장으로 가능</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head"><h4>T2. 퍽 컴포저 (Perk Composer)</h4><span class="chip acc prio">최우선</span><span class="chip mid prio">공수 ~1주</span></div>
+    <p class="goal">퍽 60종을 "조건 &times; 효과 조립"으로 찍어내는 공장. 시너지 엔진(FFRShotModifierSpec)의 전용 프론트엔드.</p>
+    <div class="tool-grid">
+      <div><h5>핵심 기능</h5><ul>
+        <li>조건 위저드: 각도 범위&middot;순풍/역풍&middot;태그 조건을 체크박스+슬라이더로 조립</li>
+        <li>효과 팔레트: 수치 보정&middot;투사체 효과를 드래그로 추가</li>
+        <li><b>요약문 실시간 생성</b>: 이미 있는 <code>GetEffectSummary()</code>를 편집 중 상시 표시 — 툴에 보이는 문장이 곧 인게임 문장</li>
+        <li>유사 퍽 경고(같은 조건+효과 조합 존재 시), 레어리티별&middot;태그별 분포 대시보드</li>
+      </ul></div>
+      <div><h5>사용감 요구</h5><ul>
+        <li>조건 체크 즉시 요약문이 바뀐다 — "지금 만드는 퍽이 뭔지" 항상 언어로 확인</li>
+        <li>레어리티 철학 힌트: Epic인데 수치 보정뿐이면 "Rare로 낮추거나 기믹 추가" 제안</li>
+        <li>테스트 버튼: 무기 랩 프리뷰 월드에서 이 퍽 장착 상태로 시험 발사</li>
+      </ul></div>
+      <div><h5>구현</h5><ul>
+        <li>EUW 폼 + 기존 DetailCustomization(<code>FRProjectileEffectSpecCustomization</code>) 재사용</li>
+        <li>저장 게이트에 기존 <code>IsDataValid</code> 연결</li>
+      </ul></div>
+      <div><h5>AI 노출</h5><ul>
+        <li><code>PerkTools.Create(name, rarity, conditions, effects)</code></li>
+        <li><code>PerkTools.AuditCoverage()</code> &rarr; 축별&middot;레어리티별 부족분 리포트</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head"><h4>T3. 지형 맵 페인터 (Terrain Painter)</h4><span class="chip ok prio">M2 착수</span><span class="chip mid prio">공수 ~2주</span></div>
+    <p class="goal">맵 1종 &rarr; 12종+. 셀 그리드를 포토샵처럼 칠한다.</p>
+    <div class="tool-grid">
+      <div><h5>핵심 기능</h5><ul>
+        <li>브러시&middot;지우개&middot;사각&middot;원&middot;라인 + 텍스처 레이어 페인트(API는 <code>FillRect/ApplyCircle</code> 등 이미 존재 — UI만 얹는다)</li>
+        <li>스폰 포인트&middot;적 배치 드래그 앤 드롭(<code>FFREnemyPlacement</code> 팔레트)</li>
+        <li>PNG/하이트맵 임포트(기존 <code>FRTerrainMapDefinitionFactory</code> 확장), 좌우 대칭 모드</li>
+        <li>플레이 검증 오버레이: 스폰 간 도달 가능성, 경사 한계(45&deg;) 위반 셀 하이라이트</li>
+      </ul></div>
+      <div><h5>사용감 요구</h5><ul>
+        <li>포토샵 단축키 문법(B 브러시, E 지우개, [ ] 크기, X 스왑)</li>
+        <li>풀 Undo/Redo, 실제 게임 카메라 비율 프리뷰 프레임 표시</li>
+        <li>"에디터에서 이 맵으로 즉시 전투 시작" 버튼(PIE 연동)</li>
+      </ul></div>
+      <div><h5>구현</h5><ul>
+        <li>EUW 캔버스 페인팅 or <code>FAssetEditorToolkit</code> 커스텀 에디터 — 1차는 EUW로 빠르게, 불편이 확인되면 승격</li>
+        <li>셀 데이터는 기존 TerrainMapDefinition 그대로</li>
+      </ul></div>
+      <div><h5>AI 노출</h5><ul>
+        <li><code>MapTools.GenerateFromNoise(seed, biome, roughness)</code> — 초안 자동 생성 후 사람이 다듬는 워크플로</li>
+        <li><code>MapTools.ValidateReachability(map)</code></li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head"><h4>T4. 밸런스 시뮬레이터 (Sim Harness)</h4><span class="chip ok prio">M3 착수</span><span class="chip mid prio">공수 ~1.5주</span></div>
+    <p class="goal">"이 퍽 너무 센가?"를 감이 아니라 수천 판 데이터로 답한다.</p>
+    <div class="tool-grid">
+      <div><h5>핵심 기능</h5><ul>
+        <li>헤드리스 AI vs AI 런 시뮬레이션(수천 회) — <code>FRShotAimSolver</code>를 플레이어 측에도 장착</li>
+        <li>리포트: 승률&middot;평균 TTK&middot;퍽 픽률/승률 기여&middot;무기 사용률&middot;스테이지별 사망 분포 (CSV + HTML)</li>
+        <li>이상치 하이라이트: 승률 기여 &plusmn;15%p 벗어나는 퍽&middot;무기 자동 표시</li>
+        <li>시드 고정 회귀 모드: 밸런스 패치 전후 동일 시드셋 비교</li>
+      </ul></div>
+      <div><h5>사용감 요구</h5><ul>
+        <li>커맨드릿 1줄 실행 &rarr; 끝나면 HTML 리포트 자동 오픈</li>
+        <li>야간 CI 등록: 아침에 어제 콘텐츠의 밸런스 리포트가 와 있다</li>
+      </ul></div>
+      <div><h5>구현</h5><ul>
+        <li>기존 자동화 테스트 인프라(헤드리스 전투 스폰) + 커맨드릿</li>
+        <li>AI 프로파일: 조준 오차 파라미터로 "하수/중수/고수" 3계층 시뮬</li>
+      </ul></div>
+      <div><h5>AI 노출</h5><ul>
+        <li><code>SimTools.RunBatch(runs, aiProfile)</code> / <code>SimTools.CompareBalance(before, after)</code></li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head"><h4>T5. 스프라이트 파이프라인 프론트엔드</h4><span class="chip ok prio">M2</span><span class="chip mid prio">공수 ~0.5주</span></div>
+    <p class="goal">이미 있는 <code>FRGenerateSpriteFlipbooks</code> 커맨드릿에 눈을 달아준다.</p>
+    <div class="tool-grid">
+      <div><h5>핵심 기능</h5><ul>
+        <li>시트 PNG 드롭 &rarr; 슬라이스 그리드 미리보기 &rarr; 프레임레이트&middot;피벗 조정 &rarr; 원클릭 생성</li>
+        <li>생성 직후 플립북 재생 미리보기(Idle/Move/Shoot/Special/Hurt 나란히)</li>
+        <li>규칙 위반 감지: 셀 크기&middot;명명 규칙(<code>&lt;애니&gt;_&lt;열&gt;x&lt;행&gt;</code>) 어긋나면 수정 제안</li>
+      </ul></div>
+      <div><h5>구현</h5><ul>
+        <li>EUW가 기존 <code>FRSpriteFlipbookGenerator</code> 로직 호출 — 커맨드릿은 CI용으로 유지(이중 노출)</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head"><h4>T6. 콘텐츠 대시보드</h4><span class="chip ok prio">M2~상시</span><span class="chip mid prio">공수 ~0.5주</span></div>
+    <p class="goal">콘텐츠 전량의 건강 상태를 한 화면에.</p>
+    <div class="tool-grid">
+      <div><h5>핵심 기능</h5><ul>
+        <li>수량 보드: 무기/퍽/아이템/적/맵 수, 레어리티&middot;계열&middot;태그 분포(목표 대비)</li>
+        <li>Validate Assets 일괄 실행 + 실패 목록 클릭 &rarr; 해당 툴로 점프</li>
+        <li>고아 데이터 리포트: 어떤 보상&middot;풀에도 안 물린 에셋, 깨진 참조</li>
+      </ul></div>
+      <div><h5>구현</h5><ul>
+        <li>EUW + AssetRegistry 쿼리 + 기존 <code>GetDataValidationSummary()</code> 집계</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <div class="tool">
+    <div class="tool-head"><h4>T7. 런 리플레이 뷰어</h4><span class="chip prio" style="background:var(--surface2); color:var(--muted);">후순위 &middot; M4</span><span class="chip mid prio">공수 ~1주</span></div>
+    <p class="goal">시드 + 입력 로그로 런을 재생 — 버그 리포트&middot;밸런스 분석&middot;"어제 그 명장면" 공유의 기반.</p>
+    <div class="tool-grid">
+      <div><h5>핵심 기능</h5><ul>
+        <li>런 로그(시드+턴별 입력) 저장은 게임 쪽 선행 작업 &rarr; 뷰어는 배속 재생&middot;턴 점프</li>
+        <li>사인 리포트(5.4)와 데이터 공유</li>
+      </ul></div>
+      <div><h5>구현</h5><ul>
+        <li>시드 재현성이 이미 보장되므로 로그는 입력만 — 파일 극소형</li>
+      </ul></div>
+    </div>
+  </div>
+
+  <h3><span class="num">7.2</span>데이터 원본 이행 계획 (커맨드릿 &rarr; JSON)</h3>
+  <ol>
+    <li><b>1단계</b>: 무기&middot;퍽 스키마를 JSON으로 정의(<code>Content/Data/Weapons.json</code>, <code>Perks.json</code>). 커맨드릿이 JSON을 읽어 기존과 동일한 에셋 생성. 기존 하드코딩 데이터는 1회 익스포트로 이전.</li>
+    <li><b>2단계</b>: T1&middot;T2 툴이 JSON을 편집 대상으로 사용. 검증은 저장 게이트로 통합.</li>
+    <li><b>3단계</b>: 캐릭터&middot;맵&middot;런 프리셋&middot;적 배치까지 확대. 커맨드릿 본체는 "변환기 + CI 검증 러너"로 축소.</li>
+  </ol>
+  <div class="callout quiet">
+    <span class="label">왜 DataTable/CSV가 아니라 JSON인가</span>
+    <p>퍽&middot;무기는 중첩 구조(조건 배열, 효과 배열, InstancedStruct 파라미터)가 본질이라 평면 테이블에 안 맞는다. JSON은 중첩&middot;diff&middot;AI 편집 모두 자연스럽다. 단순 수치 테이블(스테이지 난이도 커브 등)만 CSV/DataTable 병용.</p>
+  </div>
+
+  <h3><span class="num">7.3</span>사람 UI + AI API 이중 노출 원칙</h3>
+  <p>모든 툴 기능은 <b>EUW 버튼(사람용)과 unreal-mcp Toolset 함수(AI용) 두 입구</b>를 갖는다. 로직은 한 곳(공유 라이브러리)에 두고 입구만 둘. 이미 프로젝트에 unreal-mcp 서버&middot;Toolset 등록 체계가 있으므로 추가 비용은 함수 시그니처 노출뿐이다. 효과: "굴착 계열 무기 전부 지형 파괴량 10% 상향하고 시뮬 돌려서 승률 변화 보고해줘" 같은 배치 작업을 Claude에게 위임 &rarr; <b>1인 개발의 물량 한계를 푸는 열쇠.</b></p>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec8">
+  <div class="sec-head"><span class="num">08</span><h2>개발 로드맵</h2></div>
+  <div class="tblwrap"><table>
+    <tr><th>마일스톤</th><th>기간</th><th>게임 목표</th><th>콘텐츠</th><th>툴</th></tr>
+    <tr><td><b>M1 &mdash; Fun Proof</b><br><span class="mono" style="font-size:12px">"발사가 재밌는가"</span></td><td>4주</td><td>발사 3층 구조 완성: 궤적 프리뷰, 모디파이어 발동 팝, 착탄 브레이크다운 연출, 히트스톱&middot;쉐이크</td><td>퍽 20종(기존 필드만으로 가능한 것 우선), 무기 12종, 아이템 5종</td><td>T1 무기 랩, T2 퍽 컴포저, JSON 이행 1단계</td></tr>
+    <tr><td><b>M2 &mdash; Run Complete</b><br><span class="mono" style="font-size:12px">"런이 완결되는가"</span></td><td>6주</td><td>노드 맵, 고철 경제+상점, 이벤트 10종, 어센션 3단계까지</td><td>적 8종, 엘리트 접두 4종, 보스 1(강철 요새), 맵 6종, 퍽 40종 도달</td><td>T3 지형 페인터, T5 스프라이트, T6 대시보드</td></tr>
+    <tr><td><b>M3 &mdash; Replay</b><br><span class="mono" style="font-size:12px">"또 하고 싶은가"</span></td><td>6주</td><td>신규 직업 2(스나이퍼&middot;알케미스트+상태이상), 메타 언락, 데일리 시드, 런 저장</td><td>보스 3종 완비, 무기 24종, 퍽 60종, 맵 12종</td><td>T4 밸런스 시뮬 + 야간 CI</td></tr>
+    <tr><td><b>M4 &mdash; Polish &amp; Demo</b><br><span class="mono" style="font-size:12px">"남에게 보여줄 수 있는가"</span></td><td>4주</td><td>사운드&middot;음악, 튜토리얼 런, 스팀 페이지+데모(1막 전체), 한/영 로컬라이즈</td><td>데모 밸런스 전용 튜닝</td><td>T7 리플레이 뷰어(버그 리포트용)</td></tr>
+  </table></div>
+  <ul>
+    <li><b>데모 KPI</b>: 데모 완주율 35%+, 완주자 재런율 50%+, 중앙값 세션 40분+, 위시리스트 전환.</li>
+    <li><b>검증 게이트</b>: M1 종료 시 "퍽 3개 낀 발사가 기본 발사보다 확실히 재밌는가"를 외부 테스터 5인에게 확인 — 아니면 M2로 안 넘어가고 연출&middot;퍽 재설계.</li>
+  </ul>
+
+  <h3><span class="num">8.1</span>M1 티켓 분해 <span class="chip acc" style="vertical-align:2px;">v1.1 — 결정 확정에 따라 착수 가능</span></h3>
+  <p>09장 결정 3건 확정(2026-08-01)에 따른 M1 "Fun Proof" 작업 목록. 순서는 의존성 순이다.</p>
+  <div class="tblwrap"><table>
+    <tr><th>#</th><th>티켓</th><th>내용 &middot; 완료 조건</th><th>코드 앵커</th></tr>
+    <tr><td class="c">1</td><td>JSON 매니페스트 1단계</td><td><code>Content/Data/Weapons.json &middot; Perks.json</code> 스키마 + 로더. 커맨드릿이 JSON을 읽어 기존과 동일한 에셋 생성, 기존 하드코딩 데이터 1회 익스포트</td><td><code>FRGenerateCombatDataCommandlet</code></td></tr>
+    <tr><td class="c">2</td><td><code>SalvoCountBonus</code> 필드</td><td>ShotModifierSpec에 살보 보정 추가(+검증&middot;요약문 갱신) — 삼연장 개조 퍽의 전제</td><td><code>FFRShotModifierSpec</code></td></tr>
+    <tr><td class="c">3</td><td>궤적 프리뷰</td><td>조준 중 초반 30% 점선 표시. 게임 탄도와 100% 일치(솔버 샘플링 재사용)</td><td><code>FRShotAimSolver</code>, 조준 위젯</td></tr>
+    <tr><td class="c">4</td><td>모디파이어 발동 팝</td><td>발사 순간 조건 충족 퍽 아이콘 팝. 조건 미충족 퍽은 회색으로 이유 표시</td><td><code>MeetsShotConditions</code> 브로드캐스트</td></tr>
+    <tr><td class="c">5</td><td>착탄 데미지 브레이크다운</td><td>피해 계산 로그 구조체 &rarr; 항별 순차 팝업 + 사운드 피치 상승</td><td><code>ApplyToShotSpec</code> 체인, 데미지 팝업 위젯</td></tr>
+    <tr><td class="c">6</td><td>히트스톱 + 쉐이크 스케일</td><td>폭발 반경 비례 연출. 60ms 히트스톱</td><td><code>FRGameMode &middot; FRBattleCamera</code></td></tr>
+    <tr><td class="c">7</td><td>원버튼 재시작</td><td>Won/Lost에서 클릭 1회 &rarr; 3초 내 새 런</td><td><code>FRRunSubsystem::StartRun</code></td></tr>
+    <tr><td class="c">8</td><td>T1 무기 랩</td><td>EUW: 스펙 폼 + 궤적 실시간 프리뷰 + 시험 발사 + JSON 저장 게이트</td><td>신규 <code>FortRogueEditor</code> EUW</td></tr>
+    <tr><td class="c">9</td><td>T2 퍽 컴포저</td><td>EUW: 조건 위저드 + 요약문 실시간 + 유사 퍽 경고</td><td>신규 EUW, <code>GetEffectSummary</code></td></tr>
+    <tr><td class="c">10</td><td>MCP 툴셋 노출</td><td><code>WeaponTools &middot; PerkTools</code> 생성/시뮬 함수 등록 — AI 배치 생산 개통</td><td>unreal-mcp ToolsetRegistry</td></tr>
+    <tr><td class="c">11</td><td>퍽 20종 데이터</td><td>4.3 표의 C 6종 + R 7종 전부, E 중 기존 효과 재사용 3종(분열&middot;굴착&middot;축성) + 신규 4종</td><td>T2로 제작</td></tr>
+    <tr><td class="c">12</td><td>무기 12종 데이터</td><td>포탄&middot;산탄&middot;굴착&middot;축성 계열 각 3종(신규 효과 클래스는 Airburst 1개만 우선)</td><td>T1로 제작</td></tr>
+    <tr><td class="c">13</td><td>아이템 5종 데이터</td><td>수리&middot;아드레날린(기존 효과) + 연막&middot;풍향 부적&middot;관측 스코프(신규 효과 3클래스)</td><td><code>UFRItemEffect</code> 서브클래스</td></tr>
+    <tr><td class="c">14</td><td>M1 게이트 플레이테스트</td><td>외부 5인, "퍽 3개 낀 발사 vs 기본 발사" 재미 비교 &rarr; 통과 시 M2</td><td>&mdash;</td></tr>
+  </table></div>
+  <p class="tbl-note">맵 풀 선행 리팩토링(지형/인카운터 분리, 3.3)은 M2 첫 티켓으로 배치 — M1은 기존 단일 맵으로 충분하다.</p>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec9">
+  <div class="sec-head"><span class="num">09</span><h2>리스크와 결정 사항</h2></div>
+  <div class="tblwrap"><table>
+    <tr><th>리스크</th><th>대응</th></tr>
+    <tr><td>조준 실력 장벽이 로그라이크 유저를 밀어냄</td><td>궤적 프리뷰를 계층화(기본 30% &rarr; 퍽&middot;아이템으로 확장), 저난이도에서 프리뷰 상향. 실력자는 모래폭풍&middot;고어센션에서 보상</td></tr>
+    <tr><td>적 턴 대기가 지루함 (다수 적일수록)</td><td>기본 2배속 + 동시 포격 연출(비간섭 적끼리 병렬 발사), 적 턴 총 시간 상한제</td></tr>
+    <tr><td>콘텐츠 물량을 1인 개발이 못 따라감</td><td>이 문서 7장 전체가 대응책: 계열 설계 + 툴 + AI 이중 노출</td></tr>
+    <tr><td>Scorched Legacy 등 유사작 선행</td><td>차별점(시너지 빌드&times;지형&times;조건부 퍽)을 데모에 전면 배치, M4까지 20주 스케줄 사수</td></tr>
+    <tr><td>노드 맵&middot;경제 등 신규 시스템이 기존 테스트를 깨뜨림</td><td>런 상태는 전부 <code>FRRunSubsystem</code> 소유 원칙 유지, 시드 고정 회귀 테스트를 M2에서 CI로</td></tr>
+  </table></div>
+
+  <div class="callout">
+    <span class="label">결정 완료 &mdash; 2026-08-01 확정</span>
+    <p><b>&#9312; 노드 맵 도입 <span class="chip ok" style="vertical-align:2px;">GO</span></b> — 맵 풀 시스템 포함(3.3 갱신). 지형/인카운터 분리 리팩토링은 M2 첫 티켓. <b>&#9313; 고철 경제 채택 <span class="chip ok" style="vertical-align:2px;">GO</span></b> — 상점&middot;리롤&middot;이벤트&middot;고철 계열 퍽이 이 위에 선다. <b>&#9314; JSON 이행 <span class="chip ok" style="vertical-align:2px;">GO</span></b> — M1에서 무기&middot;퍽부터(티켓 #1). 이에 따라 M1 티켓 분해를 8.1에 추가했다 — 착수 가능.</p>
+  </div>
+</section>
+
+<!-- ================================================================ -->
+<section id="sec10">
+  <div class="sec-head"><span class="num">10</span><h2>참고 자료</h2></div>
+  <ul style="font-size:14px;">
+    <li>인디 트렌드: <a href="https://nosmallgames.com/2026/01/10-indie-game-trends-from-2025/">10 Indie Game Trends from 2025 (No Small Games)</a> &middot; <a href="https://rogueliker.com/new-roguelikes-and-roguelites-in-june-2026-the-monthly-update/">Rogueliker 월간 로그라이크 동향</a> &middot; <a href="https://fgfactory.com.au/resources/best-10-indie-games">Best Indie Games of 2026 (Fgfactory)</a></li>
+    <li>Balatro 분석: <a href="https://armchairarcade.com/perspectives/2026/05/20/balatro-game-review-why-is-it-so-addictive/">Why Is It So Addictive? (Armchair Arcade)</a> &middot; <a href="https://medium.com/@yyh19971004/balatro-design-analysis-visual-packaging-and-interactive-feedback-cc6fa6a65370">Visual Packaging and Interactive Feedback (Medium)</a> &middot; <a href="https://ejaw.net/balatro/">Low-Key Difficulty Masterclass (EJAW)</a></li>
+    <li>포격 장르: <a href="https://store.steampowered.com/app/326460/">ShellShock Live (Steam)</a> &middot; <a href="https://shellshocklive-2.fandom.com/wiki/Weapons">SSL 무기 위키</a> &middot; <a href="https://store.steampowered.com/app/4326140/Scorched_Legacy/">Scorched Legacy (Steam)</a> &middot; <a href="https://en.wikipedia.org/wiki/Scorched_Earth_(video_game)">Scorched Earth (Wikipedia)</a></li>
+  </ul>
+  <p style="font-size:14px; color:var(--muted);">문서 형식에 대해: 이 기획서는 웹 문서(HTML)로 작성했다 — git으로 버전 관리되고, 링크 하나로 공유되며, 표&middot;다이어그램&middot;다크모드를 지원한다. 필요 시 이 문서를 원본으로 Word(.docx)&middot;PowerPoint(.pptx) 버전을 뽑아낼 수 있다.</p>
+</section>
+
+<footer>
+  <a class="backtop" href="#sec0">&uarr; 맨 위로</a>
+  <p><b>FortRogue GDD v1.1</b> &middot; 2026-08-01 &middot; 코드베이스 리뷰(1670c0b) + 시장 리서치 기반 작성</p>
+  <p>개정 이력: v1.0 최초 작성 &rarr; v1.1 결정 3건 확정 반영, 맵 풀 시스템(3.3)&middot;M1 티켓 분해(8.1) 추가</p>
+  <p>다음 개정 트리거: M1 티켓 #14(게이트 플레이테스트) 결과 &rarr; v1.2에서 M2 상세화</p>
+</footer>
+
+</div>
