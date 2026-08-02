@@ -1,0 +1,996 @@
+{
+	"schemaVersion": 1,
+	"perks": [
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C01_ReinforcedBarrel",
+			"displayName": "Reinforced Barrel",
+			"description": "All Shell damage is increased by 10%.",
+			"perkTag": "Trait.Perk.ReinforcedBarrel",
+			"categoryTags": [
+				"Trait.Category.Cannon"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectDirectHitDamage",
+							"parameters":
+							{
+								"bonusDamage": 0,
+								"damageMultiplier": 1.1000000238418579
+							}
+						},
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectExplosionPayload",
+							"parameters":
+							{
+								"damageBonus": 0,
+								"damageMultiplier": 1.1000000238418579,
+								"radiusBonus": 0,
+								"radiusMultiplier": 1
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C02_WiderFuse",
+			"displayName": "Wider Fuse",
+			"description": "All explosion radii are increased by 15%.",
+			"perkTag": "Trait.Perk.WiderFuse",
+			"categoryTags": [
+				"Trait.Category.Cannon"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectExplosionPayload",
+							"parameters":
+							{
+								"damageBonus": 0,
+								"damageMultiplier": 1,
+								"radiusBonus": 0,
+								"radiusMultiplier": 1.1499999761581421
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C03_StablePowder",
+			"displayName": "Stable Powder",
+			"description": "Shell launch speed is increased by 10%.",
+			"perkTag": "Trait.Perk.StablePowder",
+			"categoryTags": [
+				"Trait.Category.Cannon"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectFlightProfile",
+							"parameters":
+							{
+								"launchSpeedBonus": 0,
+								"launchSpeedMultiplier": 1.1000000238418579,
+								"gravityBonus": 0,
+								"gravityMultiplier": 1
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C04_ExtraTread",
+			"displayName": "Extra Tread",
+			"description": "Maximum movement per turn is increased by 50.",
+			"perkTag": "Trait.Perk.ExtraTread",
+			"categoryTags": [
+				"Trait.Category.Mobility"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 50,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C05_PlatedHull",
+			"displayName": "Plated Hull",
+			"description": "Maximum health is increased by 20.",
+			"perkTag": "Trait.Perk.PlatedHull",
+			"categoryTags": [
+				"Trait.Category.Armor"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [],
+			"damageBonus": 0,
+			"maxHealthBonus": 20,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C11_LowAnglePractice",
+			"displayName": "Low Angle Practice",
+			"description": "Shell damage is increased by 15% when fired at 25 degrees or lower.",
+			"perkTag": "Trait.Perk.LowAnglePractice",
+			"categoryTags": [
+				"Trait.Category.Cannon"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": true,
+					"minAimAngle": 0,
+					"maxAimAngle": 25,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectDirectHitDamage",
+							"parameters":
+							{
+								"bonusDamage": 0,
+								"damageMultiplier": 1.1499999761581421
+							}
+						},
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectExplosionPayload",
+							"parameters":
+							{
+								"damageBonus": 0,
+								"damageMultiplier": 1.1499999761581421,
+								"radiusBonus": 0,
+								"radiusMultiplier": 1
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C12_HighArcPractice",
+			"displayName": "High Arc Practice",
+			"description": "Explosion radius is increased by 20% when fired at 60 degrees or higher.",
+			"perkTag": "Trait.Perk.HighArcPractice",
+			"categoryTags": [
+				"Trait.Category.Cannon"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": true,
+					"minAimAngle": 60,
+					"maxAimAngle": 180,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectExplosionPayload",
+							"parameters":
+							{
+								"damageBonus": 0,
+								"damageMultiplier": 1,
+								"radiusBonus": 0,
+								"radiusMultiplier": 1.2000000476837158
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C13_DrillBit",
+			"displayName": "Drill Bit",
+			"description": "Drill terrain carve radius is increased by 25%.",
+			"perkTag": "Trait.Perk.DrillBit",
+			"categoryTags": [
+				"Trait.Category.Drill",
+				"Trait.Category.Terrain"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [
+						"ShotEffect.Drill"
+					],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectTerrainCarvePayload",
+							"parameters":
+							{
+								"radiusBonus": 0,
+								"radiusMultiplier": 1.25
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C14_ScaffoldKit",
+			"displayName": "Scaffold Kit",
+			"description": "Terrain creation radius is increased by 25%.",
+			"perkTag": "Trait.Perk.ScaffoldKit",
+			"categoryTags": [
+				"Trait.Category.Terrain"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [
+						"ShotEffect.TerrainCreate"
+					],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectTerrainFillPayload",
+							"parameters":
+							{
+								"radiusBonus": 0,
+								"radiusMultiplier": 1.25
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Common/PK_C15_SplitPrimer",
+			"displayName": "Split Primer",
+			"description": "Split child damage is increased by 20%.",
+			"perkTag": "Trait.Perk.SplitPrimer",
+			"categoryTags": [
+				"Trait.Category.Projectile",
+				"Trait.Category.Split"
+			],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [
+						"ShotEffect.SplitOnImpact"
+					],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectSplitModifier",
+							"parameters":
+							{
+								"childDamageMultiplier": 1.2000000476837158,
+								"childBlastRadiusMultiplier": 1,
+								"childTerrainCarveMultiplier": 1,
+								"bInheritParentRuntimeEffects": false,
+								"childProjectileEffects": []
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Epic/PK_E02_SplitPayload",
+			"displayName": "Split Payload",
+			"description": "Split children inherit the parent's runtime projectile effects.",
+			"perkTag": "Trait.Perk.SplitPayload",
+			"categoryTags": [
+				"Trait.Category.Projectile",
+				"Trait.Category.Split"
+			],
+			"rarity": "Epic",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [
+						"ShotEffect.SplitOnImpact"
+					],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectSplitModifier",
+							"parameters":
+							{
+								"childDamageMultiplier": 1,
+								"childBlastRadiusMultiplier": 1,
+								"childTerrainCarveMultiplier": 1,
+								"bInheritParentRuntimeEffects": true,
+								"childProjectileEffects": []
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Legendary/PK_L03_DrillWorld",
+			"displayName": "Drill World",
+			"description": "All non-Drill Shells gain a weak Drill effect; existing Drill Shells carve 50% more terrain.",
+			"perkTag": "Trait.Perk.DrillWorld",
+			"categoryTags": [
+				"Trait.Category.Drill",
+				"Trait.Category.Terrain"
+			],
+			"rarity": "Legendary",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [
+						"ShotEffect.Drill"
+					],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectTerrainCarvePayload",
+							"parameters":
+							{
+								"radiusBonus": 0,
+								"radiusMultiplier": 1.5
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				},
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [
+						"ShotEffect.Drill"
+					],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectDrill",
+							"parameters":
+							{
+								"radiusBonus": 0,
+								"radiusMultiplier": 0.40000000596046448
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Perk01_Test",
+			"displayName": "Perk",
+			"description": "",
+			"perkTag": "Trait.Projectiles",
+			"categoryTags": [],
+			"rarity": "Common",
+			"grantedAbilitySet": "",
+			"shotModifiers": [],
+			"damageBonus": 50,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 5,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Rare/PK_R01_LowAngleDoctrine",
+			"displayName": "Low Angle Doctrine",
+			"description": "At 25 degrees or lower, Shell damage is increased by 25% and direct hits knock targets back.",
+			"perkTag": "Trait.Perk.LowAngleDoctrine",
+			"categoryTags": [
+				"Trait.Category.Cannon"
+			],
+			"rarity": "Rare",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": true,
+					"minAimAngle": 0,
+					"maxAimAngle": 25,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectDirectHitDamage",
+							"parameters":
+							{
+								"bonusDamage": 0,
+								"damageMultiplier": 1.25
+							}
+						},
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectExplosionPayload",
+							"parameters":
+							{
+								"damageBonus": 0,
+								"damageMultiplier": 1.25,
+								"radiusBonus": 0,
+								"radiusMultiplier": 1
+							}
+						},
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectKnockback",
+							"parameters":
+							{
+								"horizontalDistance": 80
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Rare/PK_R05_SplitShrapnel",
+			"displayName": "Split Shrapnel",
+			"description": "Split children gain a small additional explosion.",
+			"perkTag": "Trait.Perk.SplitShrapnel",
+			"categoryTags": [
+				"Trait.Category.Projectile",
+				"Trait.Category.Split"
+			],
+			"rarity": "Rare",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [
+						"ShotEffect.SplitOnImpact"
+					],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectSplitModifier",
+							"parameters":
+							{
+								"childDamageMultiplier": 1,
+								"childBlastRadiusMultiplier": 1,
+								"childTerrainCarveMultiplier": 1,
+								"bInheritParentRuntimeEffects": false,
+								"childProjectileEffects": [
+									{
+										"effectClass": "/Script/CoreUObject.Class'/Script/FortRogue.FRProjectileEffectExplosionPayload'",
+										"parameters":
+										{
+											"_structType": "/Script/FortRogue.FRProjectileEffectExplosionPayloadParams",
+											"damageBonus": 8,
+											"damageMultiplier": 1,
+											"radiusBonus": 25,
+											"radiusMultiplier": 1
+										}
+									}
+								]
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Rare/PK_R06_ChildLabor",
+			"displayName": "Child Labor",
+			"description": "Split children carve 50% more terrain.",
+			"perkTag": "Trait.Perk.ChildLabor",
+			"categoryTags": [
+				"Trait.Category.Projectile",
+				"Trait.Category.Split"
+			],
+			"rarity": "Rare",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [
+						"ShotEffect.SplitOnImpact"
+					],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectSplitModifier",
+							"parameters":
+							{
+								"childDamageMultiplier": 1,
+								"childBlastRadiusMultiplier": 1,
+								"childTerrainCarveMultiplier": 1.5,
+								"bInheritParentRuntimeEffects": false,
+								"childProjectileEffects": []
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Rare/PK_R09_WindRider",
+			"displayName": "Wind Rider",
+			"description": "Aligned wind increases damage by 25%; opposed wind reduces it by 15%.",
+			"perkTag": "Trait.Perk.WindRider",
+			"categoryTags": [
+				"Trait.Category.Cannon",
+				"Trait.Category.Wind"
+			],
+			"rarity": "Rare",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": true,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectDirectHitDamage",
+							"parameters":
+							{
+								"bonusDamage": 0,
+								"damageMultiplier": 1.25
+							}
+						},
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectExplosionPayload",
+							"parameters":
+							{
+								"damageBonus": 0,
+								"damageMultiplier": 1.25,
+								"radiusBonus": 0,
+								"radiusMultiplier": 1
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				},
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": true,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectDirectHitDamage",
+							"parameters":
+							{
+								"bonusDamage": 0,
+								"damageMultiplier": 0.85000002384185791
+							}
+						},
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectExplosionPayload",
+							"parameters":
+							{
+								"damageBonus": 0,
+								"damageMultiplier": 0.85000002384185791,
+								"radiusBonus": 0,
+								"radiusMultiplier": 1
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Rare/PK_R13_HollowCharge",
+			"displayName": "Hollow Charge",
+			"description": "Direct hits deal +35 damage, but explosion radius is reduced by 35%.",
+			"perkTag": "Trait.Perk.HollowCharge",
+			"categoryTags": [
+				"Trait.Category.Cannon"
+			],
+			"rarity": "Rare",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectDirectHitDamage",
+							"parameters":
+							{
+								"bonusDamage": 35,
+								"damageMultiplier": 1
+							}
+						},
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectExplosionPayload",
+							"parameters":
+							{
+								"damageBonus": 0,
+								"damageMultiplier": 1,
+								"radiusBonus": 0,
+								"radiusMultiplier": 0.64999997615814209
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		},
+		{
+			"assetPath": "/Game/FortRogue/DataAsset/Perk/Rare/PK_R14_OversizedWarhead",
+			"displayName": "Oversized Warhead",
+			"description": "Explosion radius is increased by 60%, but launch speed is reduced by 20%.",
+			"perkTag": "Trait.Perk.OversizedWarhead",
+			"categoryTags": [
+				"Trait.Category.Cannon"
+			],
+			"rarity": "Rare",
+			"grantedAbilitySet": "",
+			"shotModifiers": [
+				{
+					"effectTags": [],
+					"modifierTag": "",
+					"useAimAngleRange": false,
+					"minAimAngle": 0,
+					"maxAimAngle": 90,
+					"requireWindAligned": false,
+					"minWindMagnitude": 0,
+					"requireWindOpposed": false,
+					"requiredShotTags": [],
+					"blockedShotTags": [],
+					"projectileEffects": [
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectExplosionPayload",
+							"parameters":
+							{
+								"damageBonus": 0,
+								"damageMultiplier": 1,
+								"radiusBonus": 0,
+								"radiusMultiplier": 1.6000000238418579
+							}
+						},
+						{
+							"effectClass": "/Script/FortRogue.FRProjectileEffectFlightProfile",
+							"parameters":
+							{
+								"launchSpeedBonus": 0,
+								"launchSpeedMultiplier": 0.80000001192092896,
+								"gravityBonus": 0,
+								"gravityMultiplier": 1
+							}
+						}
+					],
+					"damageBonus": 0,
+					"damageMultiplier": 1,
+					"blastRadiusBonus": 0,
+					"blastRadiusMultiplier": 1,
+					"launchSpeedMultiplier": 1,
+					"gravityMultiplier": 1,
+					"projectileCountBonus": 0
+				}
+			],
+			"damageBonus": 0,
+			"maxHealthBonus": 0,
+			"maxMoveBudgetBonus": 0,
+			"projectileBonus": 0,
+			"shotPowerMultiplierBonus": 0
+		}
+	]
+}

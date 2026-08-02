@@ -2,13 +2,15 @@
 
 #include "FRGenerateCombatDataCommandlet.h"
 
+#include "FRCombatDataManifest.h"
+
 #include "Characters/FRCharacterDefinition.h"
 #include "Combat/FRBattleCamera.h"
 #include "Combat/FRBattleCharacter.h"
 #include "Combat/FRTerrainMapDefinition.h"
 #include "Combat/FRDestructibleTerrain.h"
+#include "Perks/FRPerkDefinition.h"
 #include "Rewards/FRRewardGrant.h"
-#include "FRGameplayTags.h"
 #include "Game/FRGameModeDataAsset.h"
 #include "Blueprint/UserWidget.h"
 #include "HAL/FileManager.h"
@@ -17,15 +19,17 @@
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
 #include "PaperFlipbook.h"
-#include "ProjectileEffects/FRProjectileEffect.h"
 #include "Run/FRDefaultLoadoutDefinition.h"
 #include "Run/FRStageRunDefinition.h"
 #include "UObject/Package.h"
 #include "UObject/SavePackage.h"
 #include "Weapons/FRWeaponDefinition.h"
+#include "AssetRegistry/ARFilter.h"
 #include "AssetRegistry/AssetRegistryModule.h"
+#include "AssetRegistry/IAssetRegistry.h"
 #include "Camera/CameraActor.h"
 #include "Engine/World.h"
+#include "Modules/ModuleManager.h"
 
 namespace
 {
@@ -37,10 +41,10 @@ constexpr const TCHAR* RunPath = TEXT("/Game/FortRogue/Run");
 constexpr const TCHAR* ModePath = TEXT("/Game/FortRogue/DataAsset/Global");
 
 template <typename AssetType>
-AssetType* LoadOrCreateDataAsset(const TCHAR* PackagePath, const TCHAR* AssetName)
+AssetType* LoadOrCreateDataAssetAtPath(const FString& LongPackageName)
 {
-	const FString LongPackageName = FString::Printf(TEXT("%s/%s"), PackagePath, AssetName);
-	const FString ObjectPath = FString::Printf(TEXT("%s.%s"), *LongPackageName, AssetName);
+	const FString AssetName = FPackageName::GetLongPackageAssetName(LongPackageName);
+	const FString ObjectPath = FString::Printf(TEXT("%s.%s"), *LongPackageName, *AssetName);
 	if (AssetType* ExistingAsset = LoadObject<AssetType>(nullptr, *ObjectPath))
 	{
 		return ExistingAsset;
@@ -52,13 +56,19 @@ AssetType* LoadOrCreateDataAsset(const TCHAR* PackagePath, const TCHAR* AssetNam
 		return nullptr;
 	}
 
-	AssetType* NewAsset = NewObject<AssetType>(Package, AssetType::StaticClass(), AssetName, RF_Public | RF_Standalone | RF_Transactional);
+	AssetType* NewAsset = NewObject<AssetType>(Package, AssetType::StaticClass(), FName(*AssetName), RF_Public | RF_Standalone | RF_Transactional);
 	if (NewAsset)
 	{
 		FAssetRegistryModule::AssetCreated(NewAsset);
 		Package->MarkPackageDirty();
 	}
 	return NewAsset;
+}
+
+template <typename AssetType>
+AssetType* LoadOrCreateDataAsset(const TCHAR* PackagePath, const TCHAR* AssetName)
+{
+	return LoadOrCreateDataAssetAtPath<AssetType>(FString::Printf(TEXT("%s/%s"), PackagePath, AssetName));
 }
 
 bool SaveDataAsset(UObject* Asset)
@@ -76,53 +86,6 @@ bool SaveDataAsset(UObject* Asset)
 	SaveArgs.TopLevelFlags = RF_Public | RF_Standalone;
 	SaveArgs.SaveFlags = SAVE_NoError;
 	return UPackage::SavePackage(Package, Asset, *PackageFileName, SaveArgs);
-}
-
-FFRProjectileEffectSpec MakeDrillEffect(float RadiusBonus, float RadiusMultiplier)
-{
-	FFRProjectileEffectSpec Effect;
-	Effect.EffectClass = UFRProjectileEffectDrill::StaticClass();
-	FFRProjectileEffectDrillParams Params;
-	Params.RadiusBonus = RadiusBonus;
-	Params.RadiusMultiplier = RadiusMultiplier;
-	Effect.Parameters.InitializeAs(FFRProjectileEffectDrillParams::StaticStruct(), reinterpret_cast<const uint8*>(&Params));
-	return Effect;
-}
-
-FFRProjectileEffectSpec MakeTerrainColumnEffect(float Radius, float Height, float StepSpacing)
-{
-	FFRProjectileEffectSpec Effect;
-	Effect.EffectClass = UFRProjectileEffectTerrainColumn::StaticClass();
-	FFRProjectileEffectTerrainColumnParams Params;
-	Params.Radius = Radius;
-	Params.Height = Height;
-	Params.StepSpacing = StepSpacing;
-	Params.TextureLayer = 0;
-	Effect.Parameters.InitializeAs(FFRProjectileEffectTerrainColumnParams::StaticStruct(), reinterpret_cast<const uint8*>(&Params));
-	return Effect;
-}
-
-void ConfigureWeapon(UFRWeaponDefinition* WeaponDefinition, const FText& DisplayName, const FText& Description, FGameplayTag WeaponTag, float Damage, float BlastRadius, int32 ProjectilesPerShot, const TArray<FFRProjectileEffectSpec>& ProjectileEffects)
-{
-	if (!WeaponDefinition)
-	{
-		return;
-	}
-
-	WeaponDefinition->Modify();
-	WeaponDefinition->Weapon = FFRWeaponSpec();
-	WeaponDefinition->Weapon.DisplayName = DisplayName;
-	WeaponDefinition->Weapon.Description = Description;
-	WeaponDefinition->Weapon.WeaponTag = WeaponTag;
-	WeaponDefinition->Weapon.Damage = Damage;
-	WeaponDefinition->Weapon.BlastRadius = BlastRadius;
-	WeaponDefinition->Weapon.ExplosionFullDamageRadius = 0.0f;
-	WeaponDefinition->Weapon.TerrainDamage = BlastRadius;
-	WeaponDefinition->Weapon.ProjectileSpeed = 1200.0f;
-	WeaponDefinition->Weapon.Gravity = 980.0f;
-	WeaponDefinition->Weapon.ProjectilesPerShot = FMath::Max(1, ProjectilesPerShot);
-	WeaponDefinition->Weapon.ProjectileEffects = ProjectileEffects;
-	WeaponDefinition->MarkPackageDirty();
 }
 
 UPaperFlipbook* LoadFlipbook(const TCHAR* AssetName)
@@ -275,6 +238,70 @@ int32 GenerateGameFlowModeDataAssetsOnly()
 	UE_LOG(LogTemp, Display, TEXT("Generated FR game flow mode data assets. SavedAll=%s"), bSavedAll ? TEXT("true") : TEXT("false"));
 	return bSavedAll ? 0 : 1;
 }
+
+int32 ExportCombatDataManifests()
+{
+	IAssetRegistry& AssetRegistry = FModuleManager::LoadModuleChecked<FAssetRegistryModule>(TEXT("AssetRegistry")).Get();
+
+	FARFilter WeaponFilter;
+	WeaponFilter.PackagePaths.Add(FName(WeaponPath));
+	WeaponFilter.ClassPaths.Add(UFRWeaponDefinition::StaticClass()->GetClassPathName());
+	WeaponFilter.bRecursivePaths = true;
+	WeaponFilter.bRecursiveClasses = false;
+	TArray<FAssetData> WeaponAssets;
+	AssetRegistry.GetAssets(WeaponFilter, WeaponAssets);
+	WeaponAssets.Sort([](const FAssetData& Left, const FAssetData& Right)
+	{
+		return Left.PackageName.LexicalLess(Right.PackageName);
+	});
+
+	TArray<FFRWeaponManifestEntry> WeaponEntries;
+	for (const FAssetData& AssetData : WeaponAssets)
+	{
+		const UFRWeaponDefinition* WeaponDefinition = Cast<UFRWeaponDefinition>(AssetData.GetAsset());
+		if (!WeaponDefinition)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Could not load weapon asset %s for manifest export."), *AssetData.PackageName.ToString());
+			return 1;
+		}
+		WeaponEntries.Add(FFRCombatDataManifest::MakeWeaponEntry(AssetData.PackageName.ToString(), *WeaponDefinition));
+	}
+
+	FARFilter PerkFilter;
+	PerkFilter.PackagePaths.Add(FName(TEXT("/Game/FortRogue/DataAsset/Perk")));
+	PerkFilter.ClassPaths.Add(UFRPerkDefinition::StaticClass()->GetClassPathName());
+	PerkFilter.bRecursivePaths = true;
+	PerkFilter.bRecursiveClasses = false;
+	TArray<FAssetData> PerkAssets;
+	AssetRegistry.GetAssets(PerkFilter, PerkAssets);
+	PerkAssets.Sort([](const FAssetData& Left, const FAssetData& Right)
+	{
+		return Left.PackageName.LexicalLess(Right.PackageName);
+	});
+
+	TArray<FFRPerkManifestEntry> PerkEntries;
+	for (const FAssetData& AssetData : PerkAssets)
+	{
+		const UFRPerkDefinition* PerkDefinition = Cast<UFRPerkDefinition>(AssetData.GetAsset());
+		if (!PerkDefinition)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Could not load perk asset %s for manifest export."), *AssetData.PackageName.ToString());
+			return 1;
+		}
+		PerkEntries.Add(FFRCombatDataManifest::MakePerkEntry(AssetData.PackageName.ToString(), *PerkDefinition));
+	}
+
+	FString Error;
+	if (!FFRCombatDataManifest::SaveWeaponsToFile(FFRCombatDataManifest::GetWeaponsFilePath(), WeaponEntries, Error)
+		|| !FFRCombatDataManifest::SavePerksToFile(FFRCombatDataManifest::GetPerksFilePath(), PerkEntries, Error))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Combat data manifest export failed: %s"), *Error);
+		return 1;
+	}
+
+	UE_LOG(LogTemp, Display, TEXT("Exported combat data manifests: %d weapons, %d perks."), WeaponEntries.Num(), PerkEntries.Num());
+	return 0;
+}
 }
 
 UFRGenerateCombatDataCommandlet::UFRGenerateCombatDataCommandlet()
@@ -287,21 +314,70 @@ UFRGenerateCombatDataCommandlet::UFRGenerateCombatDataCommandlet()
 
 int32 UFRGenerateCombatDataCommandlet::Main(const FString& Params)
 {
+	if (Params.Contains(TEXT("ExportManifests"), ESearchCase::IgnoreCase) || FParse::Param(FCommandLine::Get(), TEXT("ExportManifests")))
+	{
+		return ExportCombatDataManifests();
+	}
 	if (Params.Contains(TEXT("GameFlowOnly"), ESearchCase::IgnoreCase) || FParse::Param(FCommandLine::Get(), TEXT("GameFlowOnly")))
 	{
 		return GenerateGameFlowModeDataAssetsOnly();
 	}
-	UFRWeaponDefinition* BasicShell = LoadOrCreateDataAsset<UFRWeaponDefinition>(WeaponPath, TEXT("WP_BasicShell"));
-	UFRWeaponDefinition* CannonSpecial = LoadOrCreateDataAsset<UFRWeaponDefinition>(WeaponPath, TEXT("WP_CannonSpecial"));
-	UFRWeaponDefinition* BanditSpecial = LoadOrCreateDataAsset<UFRWeaponDefinition>(WeaponPath, TEXT("WP_BanditSpecial"));
-	UFRWeaponDefinition* MinerSpecial = LoadOrCreateDataAsset<UFRWeaponDefinition>(WeaponPath, TEXT("WP_MinerSpecial"));
-	UFRWeaponDefinition* EngineerSpecial = LoadOrCreateDataAsset<UFRWeaponDefinition>(WeaponPath, TEXT("WP_EngineerSpecial"));
 
-	ConfigureWeapon(BasicShell, FText::FromString(TEXT("Basic Shell")), FText::FromString(TEXT("Shared arcing shell used by every class as the basic attack.")), FRGameplayTags::Weapon_Shell, 35.0f, 135.0f, 1, {});
-	ConfigureWeapon(CannonSpecial, FText::FromString(TEXT("Pinpoint Cannon")), FText::FromString(TEXT("High damage shot with a tiny blast radius.")), FRGameplayTags::Weapon_Cannon_Special, 105.0f, 24.0f, 1, {});
-	ConfigureWeapon(BanditSpecial, FText::FromString(TEXT("Nine Shot")), FText::FromString(TEXT("Fires nine weak projectiles at once.")), FRGameplayTags::Weapon_Bandit_Special, 9.0f, 32.0f, 9, {});
-	ConfigureWeapon(MinerSpecial, FText::FromString(TEXT("Drill Shot")), FText::FromString(TEXT("Digs into terrain on impact.")), FRGameplayTags::Weapon_Miner_Special, 20.0f, 78.0f, 1, { MakeDrillEffect(95.0f, 1.0f) });
-	ConfigureWeapon(EngineerSpecial, FText::FromString(TEXT("Pillar Shot")), FText::FromString(TEXT("Creates a vertical terrain column at the impact point.")), FRGameplayTags::Weapon_Engineer_Special, 10.0f, 18.0f, 1, { MakeTerrainColumnEffect(42.0f, 360.0f, 28.0f) });
+	FString ManifestError;
+	TArray<FFRWeaponManifestEntry> WeaponEntries;
+	TArray<FFRPerkManifestEntry> PerkEntries;
+	if (!FFRCombatDataManifest::LoadWeaponsFromFile(FFRCombatDataManifest::GetWeaponsFilePath(), WeaponEntries, ManifestError)
+		|| !FFRCombatDataManifest::LoadPerksFromFile(FFRCombatDataManifest::GetPerksFilePath(), PerkEntries, ManifestError))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Combat data manifest load failed: %s"), *ManifestError);
+		return 1;
+	}
+
+	TArray<UObject*> ManifestAssets;
+	TMap<FString, UFRWeaponDefinition*> WeaponsByPath;
+	for (const FFRWeaponManifestEntry& Entry : WeaponEntries)
+	{
+		UFRWeaponDefinition* WeaponDefinition = LoadOrCreateDataAssetAtPath<UFRWeaponDefinition>(Entry.AssetPath);
+		if (!WeaponDefinition)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Could not create weapon asset %s."), *Entry.AssetPath);
+			return 1;
+		}
+		WeaponDefinition->Modify();
+		FFRCombatDataManifest::ApplyWeaponEntry(Entry, *WeaponDefinition);
+		WeaponDefinition->MarkPackageDirty();
+		WeaponsByPath.Add(Entry.AssetPath, WeaponDefinition);
+		ManifestAssets.Add(WeaponDefinition);
+	}
+
+	for (const FFRPerkManifestEntry& Entry : PerkEntries)
+	{
+		UFRPerkDefinition* PerkDefinition = LoadOrCreateDataAssetAtPath<UFRPerkDefinition>(Entry.AssetPath);
+		if (!PerkDefinition)
+		{
+			UE_LOG(LogTemp, Error, TEXT("Could not create perk asset %s."), *Entry.AssetPath);
+			return 1;
+		}
+		PerkDefinition->Modify();
+		if (!FFRCombatDataManifest::ApplyPerkEntry(Entry, *PerkDefinition, ManifestError))
+		{
+			UE_LOG(LogTemp, Error, TEXT("Could not apply perk manifest entry: %s"), *ManifestError);
+			return 1;
+		}
+		PerkDefinition->MarkPackageDirty();
+		ManifestAssets.Add(PerkDefinition);
+	}
+
+	UFRWeaponDefinition* BasicShell = WeaponsByPath.FindRef(FString::Printf(TEXT("%s/WP_BasicShell"), WeaponPath));
+	UFRWeaponDefinition* CannonSpecial = WeaponsByPath.FindRef(FString::Printf(TEXT("%s/WP_CannonSpecial"), WeaponPath));
+	UFRWeaponDefinition* BanditSpecial = WeaponsByPath.FindRef(FString::Printf(TEXT("%s/WP_BanditSpecial"), WeaponPath));
+	UFRWeaponDefinition* MinerSpecial = WeaponsByPath.FindRef(FString::Printf(TEXT("%s/WP_MinerSpecial"), WeaponPath));
+	UFRWeaponDefinition* EngineerSpecial = WeaponsByPath.FindRef(FString::Printf(TEXT("%s/WP_EngineerSpecial"), WeaponPath));
+	if (!BasicShell || !CannonSpecial || !BanditSpecial || !MinerSpecial || !EngineerSpecial)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Weapons.json must contain the five character loadout weapons."));
+		return 1;
+	}
 
 	UFRCharacterDefinition* Cannon = LoadOrCreateDataAsset<UFRCharacterDefinition>(CharacterPath, TEXT("CD_Cannon"));
 	UFRCharacterDefinition* Bandit = LoadOrCreateDataAsset<UFRCharacterDefinition>(CharacterPath, TEXT("CD_Bandit"));
@@ -368,11 +444,11 @@ int32 UFRGenerateCombatDataCommandlet::Main(const FString& Params)
 	}
 
 	TArray<UObject*> ModeAssets = ConfigureGameFlowModeDataAssets(Cannon, DefaultRun, TestMap, { Cannon, Bandit, Miner, Engineer });
-	TArray<UObject*> AssetsToSave = {
-		BasicShell, CannonSpecial, BanditSpecial, MinerSpecial, EngineerSpecial,
+	TArray<UObject*> AssetsToSave = ManifestAssets;
+	AssetsToSave.Append({
 		Cannon, Bandit, Miner, Engineer, EnemyGrunt, EnemyMarauder,
 		DefaultLoadout, TestMap, DefaultRun
-	};
+	});
 	AssetsToSave.Append(ModeAssets);
 
 	bool bSavedAll = true;

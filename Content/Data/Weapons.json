@@ -1,0 +1,120 @@
+{
+	"schemaVersion": 1,
+	"weapons": [
+		{
+			"assetPath": "/Game/FortRogue/Weapon/WP_BanditSpecial",
+			"displayName": "Nine Shot",
+			"description": "Fires nine weak projectiles at once.",
+			"weaponTag": "Weapon.Bandit.Special",
+			"shotEffectTags": [],
+			"projectileEffects": [],
+			"hitDamage": 0,
+			"damage": 9,
+			"blastRadius": 32,
+			"explosionFullDamageRadius": 0,
+			"terrainDamage": 32,
+			"projectileSpeed": 1200,
+			"gravity": 980,
+			"projectilesPerShot": 9,
+			"salvoCount": 1,
+			"salvoInterval": 0,
+			"projectileClass": ""
+		},
+		{
+			"assetPath": "/Game/FortRogue/Weapon/WP_BasicShell",
+			"displayName": "Basic Shell",
+			"description": "Shared arcing shell used by every class as the basic attack.",
+			"weaponTag": "Weapon.Shell",
+			"shotEffectTags": [],
+			"projectileEffects": [],
+			"hitDamage": 0,
+			"damage": 35,
+			"blastRadius": 135,
+			"explosionFullDamageRadius": 0,
+			"terrainDamage": 135,
+			"projectileSpeed": 1200,
+			"gravity": 980,
+			"projectilesPerShot": 1,
+			"salvoCount": 1,
+			"salvoInterval": 0,
+			"projectileClass": ""
+		},
+		{
+			"assetPath": "/Game/FortRogue/Weapon/WP_CannonSpecial",
+			"displayName": "Pinpoint Cannon",
+			"description": "High damage shot with a tiny blast radius.",
+			"weaponTag": "Weapon.Cannon.Special",
+			"shotEffectTags": [],
+			"projectileEffects": [],
+			"hitDamage": 0,
+			"damage": 105,
+			"blastRadius": 24,
+			"explosionFullDamageRadius": 0,
+			"terrainDamage": 24,
+			"projectileSpeed": 1200,
+			"gravity": 980,
+			"projectilesPerShot": 1,
+			"salvoCount": 1,
+			"salvoInterval": 0,
+			"projectileClass": ""
+		},
+		{
+			"assetPath": "/Game/FortRogue/Weapon/WP_EngineerSpecial",
+			"displayName": "Pillar Shot",
+			"description": "Creates a vertical terrain column at the impact point.",
+			"weaponTag": "Weapon.Engineer.Special",
+			"shotEffectTags": [],
+			"projectileEffects": [
+				{
+					"effectClass": "/Script/FortRogue.FRProjectileEffectTerrainColumn",
+					"parameters":
+					{
+						"radius": 42,
+						"height": 360,
+						"stepSpacing": 28,
+						"textureLayer": 0
+					}
+				}
+			],
+			"hitDamage": 0,
+			"damage": 10,
+			"blastRadius": 18,
+			"explosionFullDamageRadius": 0,
+			"terrainDamage": 18,
+			"projectileSpeed": 1200,
+			"gravity": 980,
+			"projectilesPerShot": 1,
+			"salvoCount": 1,
+			"salvoInterval": 0,
+			"projectileClass": ""
+		},
+		{
+			"assetPath": "/Game/FortRogue/Weapon/WP_MinerSpecial",
+			"displayName": "Drill Shot",
+			"description": "Digs into terrain on impact.",
+			"weaponTag": "Weapon.Miner.Special",
+			"shotEffectTags": [],
+			"projectileEffects": [
+				{
+					"effectClass": "/Script/FortRogue.FRProjectileEffectDrill",
+					"parameters":
+					{
+						"radiusBonus": 95,
+						"radiusMultiplier": 1
+					}
+				}
+			],
+			"hitDamage": 0,
+			"damage": 20,
+			"blastRadius": 78,
+			"explosionFullDamageRadius": 0,
+			"terrainDamage": 78,
+			"projectileSpeed": 1200,
+			"gravity": 980,
+			"projectilesPerShot": 1,
+			"salvoCount": 1,
+			"salvoInterval": 0,
+			"projectileClass": ""
+		}
+	]
+}

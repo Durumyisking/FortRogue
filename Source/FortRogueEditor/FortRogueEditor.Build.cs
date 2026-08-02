@@ -15,6 +15,8 @@ public class FortRogueEditor : ModuleRules
 			"FortRogue",
 			"GameplayTags",
 			"InputCore",
+			"Json",
+			"JsonUtilities",
 			"Slate",
 			"SlateCore",
 			"ToolMenus",

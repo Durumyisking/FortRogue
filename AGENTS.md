@@ -27,6 +27,22 @@ Do not call another project's build script for FortRogue.
 - 언리얼 기능을 적극 활용하려고 노력하고, 언리얼 기능으로만 구현이 불가능할때 새로운 기능을 만든다.
 - 하드코딩 방식이 아니라 가능한 에디터에서 추가 및 수정이 가능한 형태로 작성한다.
 
+## Production Standards
+
+FortRogue를 프로토타입이 아닌 실제 운영을 전제로 한 Unreal Engine 프로젝트로 다룬다.
+
+- 작업 전에 기존 아키텍처, 명명 규칙, 폴더 구조, 참조 방향과 유사 구현을 먼저 확인하고 그 방식에 맞춘다.
+- 서로 다른 구현이 가능하면 비용, 유지보수성, 디자이너 작업성, 성능상의 차이를 먼저 밝힌다. 결과가 달라지는 불명확한 요구사항은 임의로 결정하지 않는다.
+- Unreal Engine이 제공하는 프레임워크와 수명 주기, 리플렉션, 에셋 시스템을 우선 사용한다. 프로젝트 요구만을 위한 별도 프레임워크나 과도한 추상화는 만들지 않는다.
+- 게임 규칙과 상태는 C++ 또는 적절한 데이터/뷰 모델 계층에 두고, Blueprint와 UMG는 조립, 연출, 에디터 튜닝에 집중한다. 단순한 표현 작업까지 불필요하게 C++로 옮기지 않는다.
+- C++에서는 UObject 수명과 GC, 소유권, 네트워크 권한, 델리게이트 해제, 비동기 콜백의 유효성을 명확히 처리한다. 매 프레임 실행이 필요하지 않은 로직에 Tick을 사용하지 않는다.
+- UMG 위젯 트리는 역할이 드러나는 최소한의 계층으로 구성하고, 반복되는 UI는 재사용 가능한 위젯으로 분리한다. C++ 접근이 필요한 위젯만 이름과 바인딩을 노출한다.
+- UI는 가능하면 이벤트 또는 MVVM 기반으로 갱신하고, 매 프레임 폴링과 비용이 큰 Property Binding을 피한다. DPI 스케일, 앵커, 입력 방식, 포커스 전환과 화면 크기 변화도 함께 고려한다.
+- 머티리얼 변형은 기존 Master Material과 Material Instance를 우선 사용한다. 반복되는 셰이더 로직에만 Material Function을 사용하고, 런타임 변경이 필요한 경우에만 Dynamic Material Instance를 만든다. 셰이더 복잡도와 permutation 증가를 확인한다.
+- 에셋은 프로젝트의 기존 명명 및 폴더 규칙을 따른다. 하드 참조와 소프트 참조는 로딩 시점과 의존성을 기준으로 선택하며, 중복 에셋과 불필요한 상호 참조를 만들지 않는다.
+- 요청하지 않은 에셋 이동, 이름 변경, 대규모 폴더 정리는 하지 않는다. 필요한 재구성은 영향 범위와 redirector 처리 계획을 먼저 제시한다.
+- 완료 전 변경 종류에 맞게 C++ 빌드, Blueprint/UMG 컴파일과 저장, 에디터 상태, 시각 결과 및 관련 런타임 흐름을 검증한다.
+
 ## Unreal Editor MCP
 
 When a request involves modifying Unreal Editor-owned assets or editor state, use the MCP ToolSet before treating the work as complete.
@@ -93,6 +109,21 @@ FortRogue uses a one-agent, one-branch, one-worktree model for parallel Codex CL
 - A worker handles one assigned task at a time, records the result, then returns to idle.
 - Only the integration/director role merges branches or edits shared operational state broadly.
 - Do not let feature workers merge other branches into their worktree unless the director explicitly asks.
+
+## UMG Authoring Rules
+
+- Never create a final UI from scratch without inspecting existing WBP assets.
+- Reuse existing common widgets and styles.
+- CanvasPanel may only be used for top-level screen placement.
+- Prefer layout panels and slot alignment over absolute positions.
+- Use project fonts, brushes, colors, and materials.
+- Do not invent temporary visual assets.
+- Separate layout construction from visual styling.
+- Compile after structural changes.
+- Validate the result in PIE at 2560x1440.
+- Capture and inspect the viewport before declaring completion.
+- Check text clipping, overlap, alignment, DPI scaling, and focus navigation.
+- Modify no more than three visual issues per validation iteration.
 
 Editor-owned assets are single-owner:
 
