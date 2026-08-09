@@ -66,6 +66,17 @@ struct FFRAcquiredPerkEntry
 	TObjectPtr<UFRPerkDefinition> PerkDefinition;
 };
 
+/** 발사 시 퍽에서 부여한 샷 modifier 하나의 조건 평가 결과입니다. */
+struct FFRShotModifierEvaluation
+{
+	TWeakObjectPtr<UFRPerkDefinition> SourcePerk;
+	FGameplayTag ModifierTag;
+	FText FailureReason;
+	bool bActivated = false;
+};
+
+DECLARE_MULTICAST_DELEGATE_OneParam(FOnFRShotModifiersEvaluated, const TArray<FFRShotModifierEvaluation>&);
+
 UCLASS()
 class FORTROGUE_API AFRBattleCharacter : public APawn, public IAbilitySystemInterface
 {
@@ -143,6 +154,8 @@ public:
 
 	UFUNCTION(BlueprintCallable, Category = "FortRogue|Combat")
 	int32 FireSelectedWeapon();
+
+	FOnFRShotModifiersEvaluated& OnShotModifiersEvaluated();
 
 	UFUNCTION(BlueprintPure, Category = "FortRogue|Combat")
 	bool CanFireSelectedWeapon() const;
@@ -455,7 +468,11 @@ private:
 	float GetEffectiveShotPower() const;
 	float GetEffectiveShotPowerFor(float InShotPower) const;
 	FFRShotSpec BuildShotSpec(const FFRWeaponSpec& Weapon) const;
-	FFRShotSpec BuildShotSpecForAim(const FFRWeaponSpec& Weapon, float InAimAngle, float InShotPower) const;
+	FFRShotSpec BuildShotSpecForAim(
+		const FFRWeaponSpec& Weapon,
+		float InAimAngle,
+		float InShotPower,
+		TArray<FFRShotModifierEvaluation>* OutModifierEvaluations = nullptr) const;
 	int32 SpawnShotSpecProjectiles(const FFRShotSpec& ShotSpec, bool bIncreasePendingProjectileCount);
 	void GrantStartupAbilitySets();
 	void EnsureDefaultLoadout();
@@ -560,4 +577,5 @@ private:
 	int32 SpecialAttackIndex = INDEX_NONE;
 	float PendingAttackMultiplier = 1.0f;
 	int32 SelectedWeaponIndex = 0;
+	FOnFRShotModifiersEvaluated ShotModifiersEvaluatedEvent;
 };

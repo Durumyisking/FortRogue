@@ -8,14 +8,18 @@
 #include "FRMainGameHUDWidget.generated.h"
 
 class AFRGameMode;
+class AFRBattleCharacter;
 class UFRCommonTextButton;
 class UFRLoadoutSlotButton;
 class UFRRewardChoiceButton;
+class UFRShotModifierActivationEntryWidget;
 class UImage;
 class UProgressBar;
 class UTextBlock;
 class UTexture2D;
+class UVerticalBox;
 class UWidget;
+struct FFRShotModifierEvaluation;
 
 /**
  * 전투 HUD 위젯입니다. 무기/아이템 슬롯과 발사·보상 버튼은 CommonUI 기반
@@ -132,6 +136,18 @@ protected:
 	UPROPERTY(meta = (BindWidgetOptional))
 	TObjectPtr<UFRRewardChoiceButton> RewardChoice3Button;
 
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UWidget> ModifierActivationFrame;
+
+	UPROPERTY(meta = (BindWidgetOptional))
+	TObjectPtr<UVerticalBox> ModifierActivationPanel;
+
+	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|HUD|Shot Modifier")
+	TSubclassOf<UFRShotModifierActivationEntryWidget> ModifierActivationEntryWidgetClass;
+
+	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|HUD|Shot Modifier", meta = (ClampMin = "0.1", Units = "s"))
+	float ModifierActivationDisplaySeconds = 2.5f;
+
 private:
 	void BindButtonEvents();
 	void RefreshHUD();
@@ -145,6 +161,12 @@ private:
 	void HandleFireReleased();
 	void HandleWeaponSlotClicked(int32 SlotIndex);
 	void HandleItemSlotClicked(int32 SlotIndex);
+	void BindToPlayerCharacter(AFRBattleCharacter* Character);
+	void HandleShotModifiersEvaluated(const TArray<FFRShotModifierEvaluation>& Evaluations);
+	void ClearModifierActivationPanel();
 
 	bool bRewardInputModeActive = false;
+	TWeakObjectPtr<AFRBattleCharacter> BoundPlayerCharacter;
+	FDelegateHandle ShotModifiersEvaluatedHandle;
+	FTimerHandle ModifierActivationHideTimer;
 };

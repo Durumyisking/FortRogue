@@ -2457,6 +2457,28 @@ bool FFRDestructibleTerrainRuntimeTest::RunTest(const FString& Parameters)
 	{
 		ExhaustedTurnCharacter->AddWeaponDefinition(CreateTestWeaponDefinition(ExhaustedTurnCharacter));
 		ExhaustedTurnCharacter->SetTerrain(Terrain);
+		UFRPerkDefinition* ModifierEvaluationPerk = NewObject<UFRPerkDefinition>(ExhaustedTurnCharacter);
+		ModifierEvaluationPerk->DisplayName = FText::FromString(TEXT("Test Doctrine"));
+		FFRShotModifierSpec ActivatedModifier;
+		ActivatedModifier.ModifierTag = FRGameplayTags::ShotEffect_Damage;
+		ActivatedModifier.bUseAimAngleRange = true;
+		ActivatedModifier.MinAimAngle = 40.0f;
+		ActivatedModifier.MaxAimAngle = 50.0f;
+		ActivatedModifier.DamageBonus = 2.0f;
+		FFRShotModifierSpec InactiveModifier = ActivatedModifier;
+		InactiveModifier.MinAimAngle = 0.0f;
+		InactiveModifier.MaxAimAngle = 10.0f;
+		ModifierEvaluationPerk->ShotModifiers = { ActivatedModifier, InactiveModifier };
+		ExhaustedTurnCharacter->ApplyPerkDefinition(ModifierEvaluationPerk);
+
+		int32 ModifierEvaluationBroadcastCount = 0;
+		TArray<FFRShotModifierEvaluation> LastModifierEvaluations;
+		const FDelegateHandle ModifierEvaluationHandle = ExhaustedTurnCharacter->OnShotModifiersEvaluated().AddLambda(
+			[&ModifierEvaluationBroadcastCount, &LastModifierEvaluations](const TArray<FFRShotModifierEvaluation>& Evaluations)
+			{
+				++ModifierEvaluationBroadcastCount;
+				LastModifierEvaluations = Evaluations;
+			});
 		ExhaustedTurnCharacter->BeginTurn();
 		if (UFRCombatSet* CombatSet = GetCombatSet(ExhaustedTurnCharacter))
 		{
@@ -2483,6 +2505,18 @@ bool FFRDestructibleTerrainRuntimeTest::RunTest(const FString& Parameters)
 		ExhaustedTurnCharacter->UpdateShotCharge(10.0f);
 		TestEqual(TEXT("Shot charge can fill to one hundred percent"), ExhaustedTurnCharacter->GetShotChargeAlpha(), 1.0f);
 		TestEqual(TEXT("Facing change with exhausted movement budget fires to the requested side"), ExhaustedTurnCharacter->FireSelectedWeapon(), 1);
+		TestEqual(TEXT("Successful fire broadcasts modifier evaluations exactly once"), ModifierEvaluationBroadcastCount, 1);
+		TestEqual(TEXT("Modifier evaluation reports each perk modifier"), LastModifierEvaluations.Num(), 2);
+		if (LastModifierEvaluations.Num() == 2)
+		{
+			TestTrue(TEXT("First modifier evaluation preserves its source perk"), LastModifierEvaluations[0].SourcePerk.Get() == ModifierEvaluationPerk);
+			TestTrue(TEXT("Matching modifier is reported as activated"), LastModifierEvaluations[0].bActivated);
+			TestFalse(TEXT("Non-matching modifier is reported as inactive"), LastModifierEvaluations[1].bActivated);
+			TestTrue(TEXT("Inactive modifier reports its condition failure"), LastModifierEvaluations[1].FailureReason.ToString().Contains(TEXT("requires aim")));
+		}
+		TestEqual(TEXT("Rejected repeated fire spawns no projectile"), ExhaustedTurnCharacter->FireSelectedWeapon(), 0);
+		TestEqual(TEXT("Rejected repeated fire does not rebroadcast modifier evaluations"), ModifierEvaluationBroadcastCount, 1);
+		ExhaustedTurnCharacter->OnShotModifiersEvaluated().Remove(ModifierEvaluationHandle);
 		TestFalse(TEXT("Battle character reports selected weapon not fireable after firing"), ExhaustedTurnCharacter->CanFireSelectedWeapon());
 		AFRProjectile* ExhaustedTurnProjectile = nullptr;
 		for (TActorIterator<AFRProjectile> It(World); It; ++It)

@@ -552,7 +552,9 @@ int32 AFRBattleCharacter::FireSelectedWeapon()
 	}
 
 	const FFRWeaponSpec& Weapon = GetCurrentWeapon();
-	const FFRShotSpec ShotSpec = BuildShotSpec(Weapon);
+	TArray<FFRShotModifierEvaluation> ModifierEvaluations;
+	const FFRShotSpec ShotSpec = BuildShotSpecForAim(Weapon, AimAngle, ShotPower, &ModifierEvaluations);
+	ShotModifiersEvaluatedEvent.Broadcast(ModifierEvaluations);
 	const int32 ProjectileCount = ShotSpec.ProjectileCount;
 	const int32 SalvoCount = FMath::Max(1, ShotSpec.SalvoCount);
 	const float SalvoInterval = FMath::Max(0.0f, ShotSpec.SalvoInterval);
@@ -581,6 +583,11 @@ int32 AFRBattleCharacter::FireSelectedWeapon()
 	}
 
 	return ExpectedProjectiles;
+}
+
+FOnFRShotModifiersEvaluated& AFRBattleCharacter::OnShotModifiersEvaluated()
+{
+	return ShotModifiersEvaluatedEvent;
 }
 
 bool AFRBattleCharacter::CanFireSelectedWeapon() const
@@ -1971,8 +1978,17 @@ FFRShotSpec AFRBattleCharacter::BuildShotSpec(const FFRWeaponSpec& Weapon) const
 	return BuildShotSpecForAim(Weapon, AimAngle, ShotPower);
 }
 
-FFRShotSpec AFRBattleCharacter::BuildShotSpecForAim(const FFRWeaponSpec& Weapon, float InAimAngle, float InShotPower) const
+FFRShotSpec AFRBattleCharacter::BuildShotSpecForAim(
+	const FFRWeaponSpec& Weapon,
+	float InAimAngle,
+	float InShotPower,
+	TArray<FFRShotModifierEvaluation>* OutModifierEvaluations) const
 {
+	if (OutModifierEvaluations)
+	{
+		OutModifierEvaluations->Reset();
+	}
+
 	FFRShotSpec ShotSpec;
 	ShotSpec.WeaponTag = Weapon.WeaponTag;
 	ShotSpec.EffectTags = Weapon.ShotEffectTags;
@@ -2001,9 +2017,24 @@ FFRShotSpec AFRBattleCharacter::BuildShotSpecForAim(const FFRWeaponSpec& Weapon,
 		}
 	}
 	const float Wind = GetWorldWind();
-	auto ApplyShotModifier = [this, &ShotSpec, Wind, InAimAngle](const FFRShotModifierSpec& Modifier)
+	auto ApplyShotModifier = [this, &ShotSpec, Wind, InAimAngle, OutModifierEvaluations](
+		const FFRShotModifierSpec& Modifier,
+		UFRPerkDefinition* SourcePerk)
 	{
-		if (!Modifier.MeetsShotConditions(ShotSpec, InAimAngle, Wind, bFacingRight))
+		const bool bActivated = Modifier.MeetsShotConditions(ShotSpec, InAimAngle, Wind, bFacingRight);
+		if (OutModifierEvaluations && SourcePerk)
+		{
+			FFRShotModifierEvaluation& Evaluation = OutModifierEvaluations->AddDefaulted_GetRef();
+			Evaluation.SourcePerk = SourcePerk;
+			Evaluation.ModifierTag = Modifier.ModifierTag;
+			Evaluation.bActivated = bActivated;
+			if (!bActivated)
+			{
+				Evaluation.FailureReason = Modifier.GetShotConditionFailureSummary(ShotSpec, InAimAngle, Wind, bFacingRight);
+			}
+		}
+
+		if (!bActivated)
 		{
 			return;
 		}
@@ -2012,11 +2043,11 @@ FFRShotSpec AFRBattleCharacter::BuildShotSpecForAim(const FFRWeaponSpec& Weapon,
 	};
 	for (const FFRGrantedShotModifierEntry& Entry : GrantedShotModifierEntries)
 	{
-		ApplyShotModifier(Entry.Spec);
+		ApplyShotModifier(Entry.Spec, Entry.SourcePerk);
 	}
 	for (const FFRShotModifierSpec& Modifier : PendingShotModifiers)
 	{
-		ApplyShotModifier(Modifier);
+		ApplyShotModifier(Modifier, nullptr);
 	}
 	return ShotSpec;
 }

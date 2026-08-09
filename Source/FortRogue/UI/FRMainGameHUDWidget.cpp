@@ -2,14 +2,18 @@
 
 #include "UI/FRMainGameHUDWidget.h"
 
+#include "Combat/FRBattleCharacter.h"
 #include "Components/Image.h"
 #include "Components/ProgressBar.h"
 #include "Components/TextBlock.h"
+#include "Components/VerticalBox.h"
 #include "Engine/Texture2D.h"
 #include "FRGameMode.h"
 #include "FRPlayerController.h"
 #include "Game/FRTurnBasedGameState.h"
+#include "TimerManager.h"
 #include "UI/FRCommonButtonWidgets.h"
+#include "UI/FRShotModifierActivationEntryWidget.h"
 
 namespace
 {
@@ -70,10 +74,16 @@ void UFRMainGameHUDWidget::NativeOnInitialized()
 	PlayerViewModel = NewObject<UFRPlayerHUDViewModel>(this);
 	WindArrowVisualWidget = Cast<UImage>(GetWidgetFromName(TEXT("WindArrowVisual")));
 	BindButtonEvents();
+	ClearModifierActivationPanel();
 }
 
 void UFRMainGameHUDWidget::NativeDestruct()
 {
+	BindToPlayerCharacter(nullptr);
+	if (UWorld* World = GetWorld())
+	{
+		World->GetTimerManager().ClearTimer(ModifierActivationHideTimer);
+	}
 	SetRewardInputMode(false);
 	Super::NativeDestruct();
 }
@@ -260,7 +270,9 @@ void UFRMainGameHUDWidget::RefreshPlayerInfo(AFRGameMode* GameMode)
 		return;
 	}
 
-	PlayerViewModel->RefreshFromCharacter(GameMode ? GameMode->GetPlayerCharacter() : nullptr);
+	AFRBattleCharacter* PlayerCharacter = GameMode ? GameMode->GetPlayerCharacter() : nullptr;
+	BindToPlayerCharacter(PlayerCharacter);
+	PlayerViewModel->RefreshFromCharacter(PlayerCharacter);
 
 	SetTextBlockText(PlayerNameText, PlayerViewModel->PlayerName);
 	SetProgressBarPercent(PlayerHPBar, PlayerViewModel->HealthPercent);
@@ -334,5 +346,87 @@ void UFRMainGameHUDWidget::HandleItemSlotClicked(int32 SlotIndex)
 	if (AFRPlayerController* PlayerController = GetFortRoguePlayerController(*this))
 	{
 		PlayerController->UseHUDItem(SlotIndex);
+	}
+}
+
+void UFRMainGameHUDWidget::BindToPlayerCharacter(AFRBattleCharacter* Character)
+{
+	if (BoundPlayerCharacter.Get() == Character)
+	{
+		return;
+	}
+
+	if (AFRBattleCharacter* PreviousCharacter = BoundPlayerCharacter.Get())
+	{
+		PreviousCharacter->OnShotModifiersEvaluated().Remove(ShotModifiersEvaluatedHandle);
+	}
+	ShotModifiersEvaluatedHandle.Reset();
+	BoundPlayerCharacter = Character;
+
+	if (Character)
+	{
+		ShotModifiersEvaluatedHandle = Character->OnShotModifiersEvaluated().AddUObject(
+			this,
+			&UFRMainGameHUDWidget::HandleShotModifiersEvaluated);
+	}
+	else
+	{
+		ClearModifierActivationPanel();
+	}
+}
+
+void UFRMainGameHUDWidget::HandleShotModifiersEvaluated(const TArray<FFRShotModifierEvaluation>& Evaluations)
+{
+	ClearModifierActivationPanel();
+	if (!ModifierActivationPanel || !ModifierActivationEntryWidgetClass)
+	{
+		return;
+	}
+
+	for (const FFRShotModifierEvaluation& Evaluation : Evaluations)
+	{
+		UFRPerkDefinition* SourcePerk = Evaluation.SourcePerk.Get();
+		if (!SourcePerk)
+		{
+			continue;
+		}
+
+		UFRShotModifierActivationEntryWidget* EntryWidget = CreateWidget<UFRShotModifierActivationEntryWidget>(
+			GetOwningPlayer(),
+			ModifierActivationEntryWidgetClass);
+		if (!EntryWidget)
+		{
+			continue;
+		}
+
+		EntryWidget->SetEvaluation(SourcePerk, Evaluation.bActivated, Evaluation.FailureReason);
+		ModifierActivationPanel->AddChild(EntryWidget);
+	}
+
+	const bool bHasEntries = ModifierActivationPanel->GetChildrenCount() > 0;
+	if (ModifierActivationFrame)
+	{
+		ModifierActivationFrame->SetVisibility(bHasEntries ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	}
+	if (bHasEntries && GetWorld())
+	{
+		GetWorld()->GetTimerManager().SetTimer(
+			ModifierActivationHideTimer,
+			this,
+			&UFRMainGameHUDWidget::ClearModifierActivationPanel,
+			ModifierActivationDisplaySeconds,
+			false);
+	}
+}
+
+void UFRMainGameHUDWidget::ClearModifierActivationPanel()
+{
+	if (ModifierActivationPanel)
+	{
+		ModifierActivationPanel->ClearChildren();
+	}
+	if (ModifierActivationFrame)
+	{
+		ModifierActivationFrame->SetVisibility(ESlateVisibility::Collapsed);
 	}
 }
