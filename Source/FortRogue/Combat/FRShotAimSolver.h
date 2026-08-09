@@ -31,8 +31,24 @@ struct FFRShotAimSolverParams
 	TFunction<FVector(const FVector& LaunchDirection)> GetSpawnLocation;
 };
 
+/** 실제 투사체와 프리뷰가 공유하는 고정 스텝 탄도 샘플 파라미터입니다. */
+struct FFRBallisticTrajectoryParams
+{
+	FVector StartLocation = FVector::ZeroVector;
+	FVector InitialVelocity = FVector::ZeroVector;
+	FVector Acceleration = FVector::ZeroVector;
+	int32 SimulationSteps = 150;
+	float SimulationDeltaSeconds = 1.0f / 30.0f;
+};
+
 namespace FRShotAimSolver
 {
+	/** 투사체 런타임과 동일하게 속도를 먼저 갱신한 뒤 위치를 적분합니다. */
+	FORTROGUE_API void StepBallisticTrajectory(FVector& InOutLocation, FVector& InOutVelocity, const FVector& Acceleration, float DeltaSeconds);
+
+	/** 시작점을 포함해 SimulationSteps + 1개의 탄도 위치를 샘플링합니다. */
+	FORTROGUE_API void SampleBallisticTrajectory(const FFRBallisticTrajectoryParams& Params, TArray<FVector>& OutLocations);
+
 	/** 탄도 시뮬레이션으로 목표에 가장 근접하는 조준을 찾습니다. 찾으면 true를 돌려줍니다. */
 	FORTROGUE_API bool SolveBallisticAim(const FFRShotAimSolverParams& Params, float& OutAimAngle, float& OutShotPower);
 }

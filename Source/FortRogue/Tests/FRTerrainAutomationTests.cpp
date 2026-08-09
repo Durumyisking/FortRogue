@@ -2089,16 +2089,7 @@ bool FFRDestructibleTerrainRuntimeTest::RunTest(const FString& Parameters)
 			BodyFrame->SetRelativeScale3D(FVector::OneVector);
 		}
 		UWidgetComponent* AngleIndicatorWidget = Cast<UWidgetComponent>(Character->GetDefaultSubobjectByName(TEXT("AngleIndicatorWidget")));
-		TestNotNull(TEXT("Battle character angle indicator widget exists"), AngleIndicatorWidget);
-		if (AngleIndicatorWidget && BodyFrame)
-		{
-			TestTrue(TEXT("Battle character angle indicator is attached to the body frame"), AngleIndicatorWidget->GetAttachParent() == BodyFrame);
-			TestEqual(TEXT("Battle character angle indicator uses world widget space"), AngleIndicatorWidget->GetWidgetSpace(), EWidgetSpace::World);
-			TestEqual(TEXT("Battle character angle indicator uses a square draw size"), AngleIndicatorWidget->GetDrawSize(), FVector2D(128.0f, 128.0f));
-			TestEqual(TEXT("Battle character angle indicator pivots at its center"), AngleIndicatorWidget->GetPivot(), FVector2D(0.5f, 0.5f));
-			TestTrue(TEXT("Battle character angle indicator is offset toward the battle camera"), AngleIndicatorWidget->GetRelativeLocation().Y > 0.0f);
-			TestTrue(TEXT("Battle character angle indicator is two-sided for left/right facing"), AngleIndicatorWidget->GetTwoSided());
-		}
+		TestNull(TEXT("Battle character no longer creates an angle indicator widget"), AngleIndicatorWidget);
 		UWidgetComponent* HpWidget = Cast<UWidgetComponent>(Character->GetDefaultSubobjectByName(TEXT("HpWidget")));
 		TestNotNull(TEXT("Battle character HP widget exists"), HpWidget);
 		if (HpWidget)
@@ -2480,10 +2471,6 @@ bool FFRDestructibleTerrainRuntimeTest::RunTest(const FString& Parameters)
 			TestEqual(TEXT("Battle character sprite stays local while actor turns left"), ExhaustedTurnSprite->GetRelativeRotation(), FRotator::ZeroRotator);
 		}
 		TestEqual(TEXT("Exhausted movement budget does not move the character"), static_cast<float>(ExhaustedTurnCharacter->GetActorLocation().X), ExhaustedCharacterX);
-		if (const UWidgetComponent* ExhaustedAngleIndicator = Cast<UWidgetComponent>(ExhaustedTurnCharacter->GetDefaultSubobjectByName(TEXT("AngleIndicatorWidget"))))
-		{
-			TestTrue(TEXT("Left-facing angle indicator remains offset toward the battle camera"), ExhaustedAngleIndicator->GetComponentLocation().Y > ExhaustedTurnCharacter->GetActorLocation().Y);
-		}
 		TestEqual(TEXT("Exhausted movement budget still leaves the budget at zero"), ExhaustedTurnCharacter->GetMoveBudget(), 0.0f);
 		TestTrue(TEXT("Battle character reports selected weapon fireable before firing"), ExhaustedTurnCharacter->CanFireSelectedWeapon());
 		TestTrue(TEXT("Battle character reports shot charge can begin before firing"), ExhaustedTurnCharacter->CanBeginShotCharge());

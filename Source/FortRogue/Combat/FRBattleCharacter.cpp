@@ -21,20 +21,26 @@
 #include "Run/FRDefaultLoadoutDefinition.h"
 #include "Weapons/FRWeaponDefinition.h"
 #include "Components/BoxComponent.h"
+#include "Components/InstancedStaticMeshComponent.h"
 #include "Components/StaticMeshComponent.h"
 #include "Components/WidgetComponent.h"
 #include "Engine/GameInstance.h"
 #include "Engine/StaticMesh.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "Materials/MaterialInterface.h"
 #include "PaperFlipbook.h"
 #include "PaperSprite.h"
 #include "PaperFlipbookComponent.h"
-#include "UI/FRBattleCharacterAimIndicatorWidget.h"
 #include "UI/FRBattleCharacterStatusWidget.h"
 #include "UI/FRFloatingDamageTextActor.h"
 #include "UObject/ConstructorHelpers.h"
 
 namespace
 {
+constexpr int32 TrajectorySimulationSteps = 150;
+constexpr float TrajectorySimulationDeltaSeconds = 1.0f / 30.0f;
+constexpr float BasicShapeSphereDiameter = 100.0f;
+
 bool DoesShotModifierMatchTag(const FFRShotModifierSpec& Modifier, FGameplayTag ModifierTag)
 {
 	return (Modifier.ModifierTag.IsValid() && Modifier.ModifierTag.MatchesTagExact(ModifierTag))
@@ -136,22 +142,31 @@ AFRBattleCharacter::AFRBattleCharacter()
 	Muzzle->SetupAttachment(BodyFrame);
 	Muzzle->SetRelativeScale3D(FVector::OneVector);
 
+	TrajectoryPreview = CreateDefaultSubobject<UInstancedStaticMeshComponent>(TEXT("TrajectoryPreview"));
+	TrajectoryPreview->SetupAttachment(Root);
+	TrajectoryPreview->SetCollisionEnabled(ECollisionEnabled::NoCollision);
+	TrajectoryPreview->SetCanEverAffectNavigation(false);
+	TrajectoryPreview->SetCastShadow(false);
+	TrajectoryPreview->SetVisibility(false);
+
+	static ConstructorHelpers::FObjectFinder<UStaticMesh> TrajectorySphereMesh(TEXT("/Engine/BasicShapes/Sphere.Sphere"));
+	if (TrajectorySphereMesh.Succeeded())
+	{
+		TrajectoryPreview->SetStaticMesh(TrajectorySphereMesh.Object);
+	}
+
+	static ConstructorHelpers::FObjectFinder<UMaterialInterface> BasicShapeMaterial(TEXT("/Engine/BasicShapes/BasicShapeMaterial.BasicShapeMaterial"));
+	if (BasicShapeMaterial.Succeeded())
+	{
+		TrajectoryPreviewMaterial = BasicShapeMaterial.Object;
+		TrajectoryPreview->SetMaterial(0, TrajectoryPreviewMaterial);
+	}
+
 	TerrainMovement = CreateDefaultSubobject<UFRTerrainMovementComponent>(TEXT("TerrainMovement"));
 	TerrainMovement->OnSurfacePitchChanged.BindUObject(this, &AFRBattleCharacter::HandleSurfacePitchChanged);
 	TerrainMovement->OnSupportLost.BindUObject(this, &AFRBattleCharacter::HandleSupportLost);
 	TerrainMovement->OnFellToDeath.BindUObject(this, &AFRBattleCharacter::HandleFellToDeath);
 	TerrainMovement->CanApplyGravity.BindWeakLambda(this, [this]() { return !IsDefeated(); });
-
-	AngleIndicatorWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("AngleIndicatorWidget"));
-	AngleIndicatorWidget->SetupAttachment(BodyFrame);
-	AngleIndicatorWidget->SetCollisionEnabled(ECollisionEnabled::NoCollision);
-	AngleIndicatorWidget->SetWidgetSpace(EWidgetSpace::World);
-	AngleIndicatorWidget->SetDrawAtDesiredSize(false);
-	AngleIndicatorWidget->SetDrawSize(FVector2D(128.0f, 128.0f));
-	AngleIndicatorWidget->SetPivot(FVector2D(0.5f, 0.5f));
-	AngleIndicatorWidget->SetRelativeScale3D(FVector::OneVector);
-	AngleIndicatorWidget->SetTranslucentSortPriority(10);
-	AngleIndicatorWidget->SetTwoSided(true);
 
 	HpWidget = CreateDefaultSubobject<UWidgetComponent>(TEXT("HpWidget"));
 	HpWidget->SetupAttachment(Root);
@@ -184,6 +199,15 @@ void AFRBattleCharacter::BeginPlay()
 	UpdateCharacterRotation(GetActorPitchDegrees());
 	TerrainMovement->SnapToTerrain();
 	InitializeCharacterWidgets();
+	if (TrajectoryPreview && TrajectoryPreviewMaterial)
+	{
+		TrajectoryPreviewMaterialInstance = TrajectoryPreview->CreateDynamicMaterialInstance(0, TrajectoryPreviewMaterial);
+		if (TrajectoryPreviewMaterialInstance)
+		{
+			TrajectoryPreviewMaterialInstance->SetVectorParameterValue(TEXT("Color"), TrajectoryPreviewColor);
+		}
+	}
+	RefreshTrajectoryPreview();
 }
 
 void AFRBattleCharacter::Tick(float DeltaSeconds)
@@ -324,12 +348,14 @@ void AFRBattleCharacter::BeginTurn()
 	ShotChargeElapsed = 0.0f;
 	ShotPower = 0.0f;
 	CombatSet->ResetTurnBudget();
+	RefreshTrajectoryPreview();
 }
 
 void AFRBattleCharacter::EndTurn()
 {
 	bActiveTurn = false;
 	bChargingShot = false;
+	RefreshTrajectoryPreview();
 }
 
 void AFRBattleCharacter::MoveHorizontal(float Axis, float DeltaSeconds)
@@ -356,6 +382,7 @@ void AFRBattleCharacter::MoveHorizontal(float Axis, float DeltaSeconds)
 	}
 
 	CombatSet->SetMoveBudget(Budget - FMath::Abs(ActualDelta));
+	RefreshTrajectoryPreview();
 	if (SpriteAnimator)
 	{
 		SpriteAnimator->NotifyMoving();
@@ -381,6 +408,7 @@ void AFRBattleCharacter::AdjustPower(float Axis, float DeltaSeconds)
 	}
 
 	ShotPower = FMath::Clamp(ShotPower + Axis * 0.75f * DeltaSeconds, 0.0f, 1.0f);
+	RefreshTrajectoryPreview();
 }
 
 void AFRBattleCharacter::BeginShotCharge()
@@ -393,6 +421,7 @@ void AFRBattleCharacter::BeginShotCharge()
 	bChargingShot = true;
 	ShotChargeElapsed = 0.0f;
 	ShotPower = 0.0f;
+	RefreshTrajectoryPreview();
 }
 
 bool AFRBattleCharacter::CanBeginShotCharge() const
@@ -410,6 +439,7 @@ void AFRBattleCharacter::UpdateShotCharge(float DeltaSeconds)
 	ShotChargeElapsed += DeltaSeconds;
 	const float ChargeDuration = FMath::Max(ShotChargeSeconds, KINDA_SMALL_NUMBER);
 	ShotPower = FMath::Clamp(ShotChargeElapsed / ChargeDuration, 0.0f, 1.0f);
+	RefreshTrajectoryPreview();
 }
 
 int32 AFRBattleCharacter::ReleaseShotCharge()
@@ -428,6 +458,7 @@ void AFRBattleCharacter::SelectWeapon(int32 WeaponIndex)
 	if (CanSelectWeapon(WeaponIndex))
 	{
 		SelectedWeaponIndex = WeaponIndex;
+		RefreshTrajectoryPreview();
 	}
 }
 
@@ -512,6 +543,7 @@ int32 AFRBattleCharacter::FireSelectedWeapon()
 
 	bChargingShot = false;
 	bFiredThisTurn = true;
+	RefreshTrajectoryPreview();
 
 	if (SpriteAnimator)
 	{
@@ -850,6 +882,7 @@ bool AFRBattleCharacter::UseItemStack(FFRItemStack& ItemStack)
 	}
 	GrantAbilitySet(ItemDefinition->UseAbilitySet);
 	PendingShotModifiers.Append(ItemDefinition->UseShotModifiers);
+	RefreshTrajectoryPreview();
 	return true;
 }
 
@@ -1146,6 +1179,7 @@ void AFRBattleCharacter::AppendGrantedShotModifiers(const TArray<FFRShotModifier
 void AFRBattleCharacter::GrantShotModifiers(const TArray<FFRShotModifierSpec>& ShotModifiers)
 {
 	AppendGrantedShotModifiers(ShotModifiers, nullptr);
+	RefreshTrajectoryPreview();
 }
 
 void AFRBattleCharacter::GrantPendingShotModifiers(const TArray<FFRShotModifierSpec>& ShotModifiers)
@@ -1156,6 +1190,7 @@ void AFRBattleCharacter::GrantPendingShotModifiers(const TArray<FFRShotModifierS
 	}
 
 	PendingShotModifiers.Append(ShotModifiers);
+	RefreshTrajectoryPreview();
 }
 
 int32 AFRBattleCharacter::RemoveGrantedShotModifiersByTag(FGameplayTag ModifierTag)
@@ -1177,6 +1212,10 @@ int32 AFRBattleCharacter::RemoveGrantedShotModifiersByTag(FGameplayTag ModifierT
 		++RemovedCount;
 	}
 
+	if (RemovedCount > 0)
+	{
+		RefreshTrajectoryPreview();
+	}
 	return RemovedCount;
 }
 
@@ -1200,6 +1239,10 @@ int32 AFRBattleCharacter::RemovePendingShotModifiersByTag(FGameplayTag ModifierT
 		++RemovedCount;
 	}
 
+	if (RemovedCount > 0)
+	{
+		RefreshTrajectoryPreview();
+	}
 	return RemovedCount;
 }
 
@@ -1623,6 +1666,7 @@ void AFRBattleCharacter::HandleSurfacePitchChanged(float PitchDegrees)
 void AFRBattleCharacter::HandleSupportLost()
 {
 	bChargingShot = false;
+	RefreshTrajectoryPreview();
 }
 
 void AFRBattleCharacter::HandleFellToDeath()
@@ -1683,30 +1727,94 @@ void AFRBattleCharacter::UpdateAimDrivenComponents()
 		Muzzle->SetRelativeLocation(MuzzleLocalLocation);
 		Muzzle->SetRelativeRotation(AimLocalRotation);
 	}
-	if (AngleIndicatorWidget)
+	RefreshTrajectoryPreview();
+}
+
+void AFRBattleCharacter::RefreshTrajectoryPreview()
+{
+	if (!TrajectoryPreview)
 	{
-		const float CameraLocalYOffset = bFacingRight ? AimIndicatorCameraOffsetY : -AimIndicatorCameraOffsetY;
-		AngleIndicatorWidget->SetRelativeLocation(AimPivotLocalLocation + FVector(0.0f, CameraLocalYOffset, 0.0f));
-		AngleIndicatorWidget->SetRelativeRotation(FRotator(0.0f, bFacingRight ? 90.0f : -90.0f, 0.0f));
+		return;
 	}
+
+	if (bEnemy || !CanFireSelectedWeapon())
+	{
+		TrajectoryPreview->SetVisibility(false);
+		return;
+	}
+
+	const FFRShotSpec ShotSpec = BuildShotSpec(GetCurrentWeapon());
+	if (ShotSpec.LaunchSpeed <= KINDA_SMALL_NUMBER)
+	{
+		TrajectoryPreview->SetVisibility(false);
+		return;
+	}
+
+	const FVector LaunchDirection = GetProjectileLaunchDirection(0.0f);
+	FFRBallisticTrajectoryParams TrajectoryParams;
+	TrajectoryParams.StartLocation = GetProjectileSpawnLocation(LaunchDirection);
+	TrajectoryParams.InitialVelocity = LaunchDirection * ShotSpec.LaunchSpeed;
+	TrajectoryParams.Acceleration = FVector(GetWorldWind(), 0.0f, -ShotSpec.Gravity);
+	TrajectoryParams.SimulationSteps = TrajectorySimulationSteps;
+	TrajectoryParams.SimulationDeltaSeconds = TrajectorySimulationDeltaSeconds;
+
+	TArray<FVector> SampleLocations;
+	FRShotAimSolver::SampleBallisticTrajectory(TrajectoryParams, SampleLocations);
+	const int32 PointStepInterval = FMath::Max(1, FMath::RoundToInt(TrajectoryPreviewPointInterval / TrajectorySimulationDeltaSeconds));
+	const float PointScale = FMath::Max(1.0f, TrajectoryPreviewPointDiameter) / BasicShapeSphereDiameter;
+	const AFRDestructibleTerrain* Terrain = FindTerrain();
+	int32 FlightEndStep = FMath::Min(TrajectorySimulationSteps, SampleLocations.Num() - 1);
+	if (Terrain)
+	{
+		for (int32 StepIndex = 1; StepIndex <= FlightEndStep; ++StepIndex)
+		{
+			FVector ImpactLocation = FVector::ZeroVector;
+			if (Terrain->FindFirstSolidAlongWorldSegment(SampleLocations[StepIndex - 1], SampleLocations[StepIndex], ImpactLocation))
+			{
+				SampleLocations[StepIndex] = ImpactLocation;
+				FlightEndStep = StepIndex;
+				break;
+			}
+		}
+	}
+	const int32 LastPreviewStep = FMath::Clamp(
+		FMath::CeilToInt(static_cast<float>(FlightEndStep) * FMath::Clamp(TrajectoryPreviewFraction, 0.01f, 1.0f)),
+		1,
+		FlightEndStep);
+
+	int32 InstanceIndex = 0;
+	for (int32 StepIndex = 1; StepIndex <= LastPreviewStep && SampleLocations.IsValidIndex(StepIndex); ++StepIndex)
+	{
+		if (StepIndex % PointStepInterval != 0 && StepIndex != LastPreviewStep)
+		{
+			continue;
+		}
+
+		FVector PointLocation = SampleLocations[StepIndex];
+		PointLocation.Y += TrajectoryPreviewCameraOffsetY;
+		const FTransform PointTransform(FQuat::Identity, PointLocation, FVector(PointScale));
+		if (InstanceIndex < TrajectoryPreview->GetInstanceCount())
+		{
+			TrajectoryPreview->UpdateInstanceTransform(InstanceIndex, PointTransform, true, false, true);
+		}
+		else
+		{
+			TrajectoryPreview->AddInstance(PointTransform, true);
+		}
+		++InstanceIndex;
+	}
+
+	while (TrajectoryPreview->GetInstanceCount() > InstanceIndex)
+	{
+		TrajectoryPreview->RemoveInstance(TrajectoryPreview->GetInstanceCount() - 1);
+	}
+	TrajectoryPreview->MarkRenderStateDirty();
+	TrajectoryPreview->SetVisibility(InstanceIndex > 0);
 }
 
 void AFRBattleCharacter::InitializeCharacterWidgets()
 {
 	const UFRGameFlowSettings* GameFlowSettings = GetDefault<UFRGameFlowSettings>();
-
-	if (AngleIndicatorWidget)
-	{
-		if (!AngleIndicatorWidgetClass && GameFlowSettings)
-		{
-			AngleIndicatorWidgetClass = GameFlowSettings->DefaultAimIndicatorWidgetClass.LoadSynchronous();
-		}
-		if (AngleIndicatorWidgetClass)
-		{
-			AngleIndicatorWidget->SetWidgetClass(AngleIndicatorWidgetClass);
-		}
-		AngleIndicatorWidget->InitWidget();
-	}
 
 	if (HpWidget)
 	{
@@ -1727,10 +1835,6 @@ void AFRBattleCharacter::InitializeCharacterWidgets()
 void AFRBattleCharacter::RefreshCharacterWidgets()
 {
 	UpdateAimDrivenComponents();
-	if (UFRBattleCharacterAimIndicatorWidget* AimWidget = AngleIndicatorWidget ? Cast<UFRBattleCharacterAimIndicatorWidget>(AngleIndicatorWidget->GetUserWidgetObject()) : nullptr)
-	{
-		AimWidget->SetBattleCharacter(this);
-	}
 	if (UFRBattleCharacterStatusWidget* HealthWidget = HpWidget ? Cast<UFRBattleCharacterStatusWidget>(HpWidget->GetUserWidgetObject()) : nullptr)
 	{
 		HealthWidget->SetBattleCharacter(this);

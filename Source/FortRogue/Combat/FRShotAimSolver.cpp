@@ -28,6 +28,28 @@ float GetTrajectoryDistanceSquaredXZ(const FVector& First, const FVector& Second
 }
 }
 
+void FRShotAimSolver::StepBallisticTrajectory(FVector& InOutLocation, FVector& InOutVelocity, const FVector& Acceleration, float DeltaSeconds)
+{
+	const float SafeDeltaSeconds = FMath::Max(0.0f, DeltaSeconds);
+	InOutVelocity += Acceleration * SafeDeltaSeconds;
+	InOutLocation += InOutVelocity * SafeDeltaSeconds;
+}
+
+void FRShotAimSolver::SampleBallisticTrajectory(const FFRBallisticTrajectoryParams& Params, TArray<FVector>& OutLocations)
+{
+	const int32 SimulationSteps = FMath::Max(0, Params.SimulationSteps);
+	OutLocations.Reset(SimulationSteps + 1);
+
+	FVector Location = Params.StartLocation;
+	FVector Velocity = Params.InitialVelocity;
+	OutLocations.Add(Location);
+	for (int32 StepIndex = 0; StepIndex < SimulationSteps; ++StepIndex)
+	{
+		StepBallisticTrajectory(Location, Velocity, Params.Acceleration, Params.SimulationDeltaSeconds);
+		OutLocations.Add(Location);
+	}
+}
+
 bool FRShotAimSolver::SolveBallisticAim(const FFRShotAimSolverParams& Params, float& OutAimAngle, float& OutShotPower)
 {
 	if (!Params.BuildShotSpec || !Params.GetLaunchDirection || !Params.GetSpawnLocation)
@@ -61,8 +83,7 @@ bool FRShotAimSolver::SolveBallisticAim(const FFRShotAimSolverParams& Params, fl
 			for (int32 StepIndex = 0; StepIndex < Params.SimulationSteps; ++StepIndex)
 			{
 				const FVector PreviousLocation = SimulatedLocation;
-				SimulatedVelocity += FVector(Params.Wind, 0.0f, -CandidateShotSpec.Gravity) * Params.SimulationDeltaSeconds;
-				SimulatedLocation += SimulatedVelocity * Params.SimulationDeltaSeconds;
+				StepBallisticTrajectory(SimulatedLocation, SimulatedVelocity, FVector(Params.Wind, 0.0f, -CandidateShotSpec.Gravity), Params.SimulationDeltaSeconds);
 				const FVector ClosestPoint = GetClosestPointOnTrajectorySegmentXZ(PreviousLocation, SimulatedLocation, Params.TargetLocation);
 				CandidateScore = FMath::Min(CandidateScore, GetTrajectoryDistanceSquaredXZ(ClosestPoint, Params.TargetLocation));
 

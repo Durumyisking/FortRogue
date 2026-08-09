@@ -17,9 +17,11 @@ class UFRAbilitySystemComponent;
 class UFRCombatSet;
 class UFRDefaultLoadoutDefinition;
 class UFRBattleCharacterStatusWidget;
-class UFRBattleCharacterAimIndicatorWidget;
 class UFRTerrainMovementComponent;
 class UFRCharacterSpriteAnimator;
+class UInstancedStaticMeshComponent;
+class UMaterialInstanceDynamic;
+class UMaterialInterface;
 class UWidgetComponent;
 class UBoxComponent;
 class UPaperFlipbookComponent;
@@ -440,6 +442,7 @@ private:
 	void RefreshHurtboxToSpriteBounds(float InSpriteScale);
 
 	void UpdateAimDrivenComponents();
+	void RefreshTrajectoryPreview();
 	void InitializeCharacterWidgets();
 	void RefreshCharacterWidgets();
 	void SpawnFloatingDamageText(float DamageAmount);
@@ -480,17 +483,14 @@ private:
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "FortRogue|Combat", meta = (AllowPrivateAccess = "true", ToolTip = "투사체 생성 위치와 발사 방향의 기준이 되는 총구입니다. BodyFrame 스케일을 따라 위치 오프셋도 함께 커집니다."))
 	TObjectPtr<USceneComponent> Muzzle;
 
+	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "FortRogue|Combat|Trajectory Preview", meta = (AllowPrivateAccess = "true", ToolTip = "조준 중 예상 탄도를 월드 공간 점선으로 표시하는 인스턴스 컴포넌트입니다."))
+	TObjectPtr<UInstancedStaticMeshComponent> TrajectoryPreview;
+
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "FortRogue|Terrain", meta = (AllowPrivateAccess = "true", ToolTip = "지형 이동/중력/낙사 판정을 담당하는 컴포넌트입니다."))
 	TObjectPtr<UFRTerrainMovementComponent> TerrainMovement;
 
 	UPROPERTY(VisibleAnywhere, Category = "FortRogue|UI")
-	TObjectPtr<UWidgetComponent> AngleIndicatorWidget;
-
-	UPROPERTY(VisibleAnywhere, Category = "FortRogue|UI")
 	TObjectPtr<UWidgetComponent> HpWidget;
-
-	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|UI", meta = (ToolTip = "각도 인디케이터 위젯 클래스입니다. 비워두면 프로젝트 설정(FortRogue Game Flow)의 기본 클래스를 사용합니다."))
-	TSubclassOf<UFRBattleCharacterAimIndicatorWidget> AngleIndicatorWidgetClass;
 
 	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|UI", meta = (ToolTip = "체력 표시 위젯 클래스입니다. 비워두면 프로젝트 설정(FortRogue Game Flow)의 기본 클래스를 사용합니다."))
 	TSubclassOf<UFRBattleCharacterStatusWidget> HpWidgetClass;
@@ -501,8 +501,23 @@ private:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "FortRogue|Combat|Aim", meta = (AllowPrivateAccess = "true", ClampMin = "0.0", ToolTip = "AimPivotLocalLocation에서 조준 방향으로 떨어진 총구 끝 거리입니다. BodyFrame 스케일을 적용받습니다."))
 	float MuzzleForwardOffset = 70.0f;
 
-	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "FortRogue|Combat|Aim", meta = (AllowPrivateAccess = "true", ClampMin = "0.0", ToolTip = "각도 인디케이터가 캐릭터 스프라이트에 가려지지 않도록 전투 카메라 방향으로 빼는 거리입니다."))
-	float AimIndicatorCameraOffsetY = 2.0f;
+	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|Combat|Trajectory Preview", meta = (ToolTip = "궤적 점에 사용할 머티리얼입니다. 비워두면 엔진 BasicShapeMaterial을 사용합니다."))
+	TObjectPtr<UMaterialInterface> TrajectoryPreviewMaterial;
+
+	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|Combat|Trajectory Preview", meta = (ClampMin = "0.01", ClampMax = "1.0", ToolTip = "예상 충돌까지의 실제 비행시간 중 표시할 앞부분 비율입니다."))
+	float TrajectoryPreviewFraction = 0.3f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|Combat|Trajectory Preview", meta = (ClampMin = "0.033", ToolTip = "월드 공간 궤적 점 사이의 시간 간격입니다. 초 단위입니다."))
+	float TrajectoryPreviewPointInterval = 0.1f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|Combat|Trajectory Preview", meta = (ClampMin = "1.0", ToolTip = "궤적 점의 월드 공간 지름입니다."))
+	float TrajectoryPreviewPointDiameter = 9.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|Combat|Trajectory Preview", meta = (ClampMin = "0.0", ToolTip = "궤적 점을 지형과 캐릭터보다 카메라 쪽으로 이동시키는 Y 오프셋입니다."))
+	float TrajectoryPreviewCameraOffsetY = 12.0f;
+
+	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|Combat|Trajectory Preview", meta = (ToolTip = "Color 벡터 파라미터가 있는 머티리얼에 적용할 궤적 색입니다."))
+	FLinearColor TrajectoryPreviewColor = FLinearColor(0.15f, 0.8f, 1.0f, 1.0f);
 
 	UPROPERTY(EditDefaultsOnly, Category = "FortRogue|UI")
 	TSubclassOf<AFRFloatingDamageTextActor> FloatingDamageTextActorClass;
@@ -524,6 +539,9 @@ private:
 
 	UPROPERTY()
 	TArray<FFRAcquiredPerkEntry> AcquiredPerkEntries;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UMaterialInstanceDynamic> TrajectoryPreviewMaterialInstance;
 
 	FText CharacterDisplayName;
 	bool bEnemy = false;

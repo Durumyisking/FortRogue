@@ -4,6 +4,7 @@
 
 #include "Combat/FRBattleCharacter.h"
 #include "Combat/FRDestructibleTerrain.h"
+#include "Combat/FRShotAimSolver.h"
 #include "FRGameMode.h"
 #include "Components/SphereComponent.h"
 #include "Engine/StaticMesh.h"
@@ -120,10 +121,10 @@ void AFRProjectile::Tick(float DeltaSeconds)
 	AFRGameMode* GameMode = GetWorld()->GetAuthGameMode<AFRGameMode>();
 	const float Wind = GameMode ? GameMode->GetWind() : 0.0f;
 	ApplyHoming(DeltaSeconds);
-	Velocity += FVector(Wind, 0.0f, -Gravity) * DeltaSeconds;
 
 	const FVector OldLocation = GetActorLocation();
-	const FVector NewLocation = OldLocation + Velocity * DeltaSeconds;
+	FVector NewLocation = OldLocation;
+	FRShotAimSolver::StepBallisticTrajectory(NewLocation, Velocity, FVector(Wind, 0.0f, -Gravity), DeltaSeconds);
 	SetActorLocation(NewLocation);
 
 	bool bHasImpact = false;
