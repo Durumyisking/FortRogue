@@ -1,0 +1,5 @@
+{
+  "boost": { "name": "강화 장약", "description": "다음 발 피해 +25%", "effect": { "type": "nextShotDamageMultiplier", "amount": 1.25 } },
+  "repair": { "name": "수리 키트", "description": "HP +35", "effect": { "type": "heal", "amount": 35 } },
+  "jetpack": { "name": "제트팩", "description": "위치 이동", "effect": { "type": "relocate", "range": 220 } }
+}

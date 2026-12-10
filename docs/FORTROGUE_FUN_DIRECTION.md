@@ -141,7 +141,7 @@ UI 원칙:
 
 ### 런 구조
 
-데모 기준 7스테이지:
+웹 시연판은 [전환 의도](intent/html-game-transition.md)에 따라 10개 스테이지를 구성한다. 아래는 스테이지 역할을 배치하는 예시다.
 
 | Stage | 타입 | 목적 |
 | --- | --- | --- |
@@ -151,7 +151,7 @@ UI 원칙:
 | 4 | Elite or Event | 빌드가 약한 부분을 시험한다. |
 | 5 | Multi-Enemy Fight | 광역/우선순위 판단을 시험한다. |
 | 6 | Shop/Event/Hard Fight | 회복, 구매, 위험 보상 선택을 만든다. |
-| 7 | Boss | Act의 지형 규칙을 완성형으로 보여준다. |
+| 10 | Boss | Act의 지형 규칙을 완성형으로 보여준다. |
 
 정식 구조는 Act 단위로 늘린다. 한 Act는 7-9스테이지가 적당하다.
 
@@ -379,18 +379,18 @@ Perk 타입:
 
 ## 10. 우선순위
 
-### Demo MVP
+### 시연 콘텐츠 후보
 
 데모에서 필요한 최소 재미:
 
 - 플레이어 캐릭터 4명: Miner, Engineer, Gunslinger, Scavenger
 - 기본 Shell 6개: Standard, Heavy, Drill, Builder, Split, Cluster
-- Perk 24개: 공용 12개, 캐릭터 전용 각 3개
+- [Perk 분석](PERK_CONCEPTS.md)을 바탕으로 실제 작동하는 90종 규모의 Perk 풀
 - 적 8종: Grunt, Mortar, Burrower, Builder, Scout, Sniper, Bomber, Shield Carrier
 - 맵 템플릿 6개
 - 보스 1종
 - 이벤트 3종: Forge, Black Market, Weather Station
-- 7스테이지 런
+- 10개 스테이지 런과 마지막 보스전
 
 ### 만들지 말아야 할 것
 
@@ -402,7 +402,7 @@ Perk 타입:
 
 ## 11. 구현 방향
 
-현재 구조를 바탕으로 추가하면 좋은 데이터 개념:
+콘텐츠 데이터를 구성할 때 고려할 개념:
 
 | 개념 | 필요 이유 |
 | --- | --- |
@@ -415,7 +415,7 @@ Perk 타입:
 | Stage Modifier | 바람, 지형 내구도, 특수 오브젝트 같은 방 규칙. |
 | Shell Upgrade Chain | Shell을 버리는 대신 변형/강화하는 보상 체인. |
 
-기존 `WeaponDefinition`, `PerkDefinition`, `RewardChoice`, `ShotModifier`, `ProjectileEffects`는 유지해도 된다. 다만 캐릭터성을 살리려면 캐릭터 쪽에 `고유 규칙`, `고정 Core`, `보상 성향`이 추가되어야 한다.
+`WeaponDefinition`, `PerkDefinition`, `RewardChoice`, `ShotModifier`, `ProjectileEffects`는 전투와 보상 데이터를 표현한다. 캐릭터성을 살리려면 캐릭터 쪽에 `고유 규칙`, `고정 Core`, `보상 성향`이 추가되어야 한다.
 
 ## 12. 최종 기준
 

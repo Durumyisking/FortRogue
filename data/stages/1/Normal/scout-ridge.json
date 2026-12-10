@@ -1,0 +1,7 @@
+{
+  "id": "scout-ridge",
+  "background": "assets/backgrounds/scout-valley.svg",
+  "terrainId": "scout-ridge",
+  "playerX": 235,
+  "enemies": [{ "enemyId": "scout-tank", "x": 915 }]
+}

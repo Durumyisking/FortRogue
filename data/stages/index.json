@@ -1,0 +1,8 @@
+{
+  "1": {
+    "Normal": ["data/stages/1/Normal/scout-patrol.json", "data/stages/1/Normal/scout-ridge.json"],
+    "Elite": [], "Boss": [], "rewards": "data/stages/1/rewards.json"
+  },
+  "2": { "Normal": [], "Elite": [], "Boss": [], "rewards": "data/stages/2/rewards.json" },
+  "3": { "Normal": [], "Elite": [], "Boss": [], "rewards": "data/stages/3/rewards.json" }
+}

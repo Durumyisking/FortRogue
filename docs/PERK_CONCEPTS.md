@@ -4,7 +4,7 @@
 
 ## 목적
 
-이 문서는 FortRogue에서 사용할 Perk 콘셉트 풀을 관리한다. 실제 `UFRPerkDefinition` 데이터 에셋으로 옮기기 전, 이름, 희귀도, 플레이 의도, 구현 후보를 한곳에서 검토하기 위한 초안이다.
+이 문서는 FortRogue에서 사용할 Perk 콘셉트 풀을 관리한다. 이름, 희귀도, 플레이 의도, 구현 후보를 한곳에서 검토한다.
 
 FortRogue의 Perk은 단순한 스탯 보상이 아니라 캐릭터 고유 규칙, Shell, 지형, 각도, 바람, 보상 선택을 연결하는 빌드 엔진이어야 한다.
 
@@ -16,28 +16,28 @@ FortRogue의 Perk은 단순한 스탯 보상이 아니라 캐릭터 고유 규�
 - Rare는 조건과 시너지를 열지만 설명이 짧아야 한다.
 - Epic은 새 기믹, 트레이드오프, 턴 운영 변화를 만든다.
 - Legendary는 수치가 큰 보상이 아니라 룰 자체를 바꾼다.
-- 실제 데이터화 시 `PerkTag`는 현재 코드 기준 `Trait.*` 카테고리에서 시작한다.
+- 실제 데이터화 시 `PerkTag`는 `Trait.*` 카테고리에서 시작한다.
 - Shell 조건은 `Weapon.*` 또는 `ShotEffect.*` 태그 조건으로 관리한다.
 
 ## 구현 준비도
 
 | 준비도 | 의미 |
 | --- | --- |
-| P0 | 현재 스탯 보너스, `ShotModifier`, 기존 `ProjectileEffects`로 데이터화 가능 |
-| P1 | AbilitySet, 전투 이벤트 후킹, 지형 파괴량/직격 판정 등 추가 로직 필요 |
+| P0 | 기본 스탯 보너스, `ShotModifier`, `ProjectileEffects` 조합으로 정의 가능 |
+| P1 | 전투 이벤트, 지형 파괴량·직격 판정 등 추가 규칙 필요 |
 | P2 | 신규 ProjectileEffect 또는 새 전투 규칙 구현 필요 |
 
 ## ShellEffect 조합 기준
 
-현재 코드 이름은 `UFRProjectileEffectBase`지만, 설계상 목표는 `ProjectileEffect`보다 넓은 `ShellEffect` 조합 방식이다. Shell은 여러 effect 조각을 순서대로 조립해서 만들고, `FFRShotSpec`은 그 조립 결과로 나온 최종 런타임 값이다.
+포탄은 `ShellEffect`를 조합해 정의한다. Shell은 여러 effect 조각을 순서대로 조립해서 만들고, `ShotSpec`은 그 조립 결과로 나온 최종 런타임 값이다.
 
 결정:
 
-- 새 효과를 만들 때 `FFRShotModifierSpec`에 단순 수치 필드를 계속 추가하지 않는다.
-- `ShotModifier`는 장기적으로 "조건 + ShellEffect 묶음" 역할로 축소한다.
-- `HitDamage`, `Damage`, `BlastRadius`, `TerrainDamage`, `LaunchSpeed`, `Gravity`, `ProjectileCount` 같은 값은 최종 `FFRShotSpec`에는 남긴다.
+- 새 효과를 만들 때 `ShotModifier`에 단순 수치 필드를 계속 추가하지 않는다.
+- `ShotModifier`는 발동 조건과 ShellEffect 묶음을 정의한다.
+- `HitDamage`, `Damage`, `BlastRadius`, `TerrainDamage`, `LaunchSpeed`, `Gravity`, `ProjectileCount` 같은 값은 최종 `ShotSpec`에는 남긴다.
 - 위 값을 바꾸는 데이터는 `BonusHitDamage`, `ExplosionDamageBonus`, `TerrainDamageMultiplier` 같은 ShellEffect 파라미터로 둔다.
-- 기존 `ShotModifier` 수치 필드는 당장 삭제하지 않고, 새 데이터 설계에서는 ShellEffect 방식으로 우선 작성한다.
+- 발사 전 무기 기본 효과, 런에서 획득한 보정, 다음 발 전용 보정 순으로 적용한다. 다음 발 전용 보정은 실제 발사 후 소모한다.
 
 ### ShellEffect 단계
 
@@ -45,7 +45,7 @@ ShellEffect는 어느 단계에 개입하는지에 따라 나눈다.
 
 | 단계 | 역할 | 예시 |
 | --- | --- | --- |
-| Spec Effect | 발사 전 `FFRShotSpec` 값을 만든다 | DirectHitDamage, ExplosionPayload, TerrainCarvePayload, TerrainFillPayload, FlightProfile |
+| Spec Effect | 발사 전 `ShotSpec` 값을 만든다 | DirectHitDamage, ExplosionPayload, TerrainCarvePayload, TerrainFillPayload, FlightProfile |
 | Fire Pattern Effect | 발사 입력 하나가 투사체를 어떻게 스폰하는지 정한다 | SingleShot, MultiProjectile, Salvo, Burst, Spread |
 | Runtime Projectile Effect | 비행 중 투사체 상태를 매 Tick 바꾼다 | Homing, Roller, Bounce, WindBend, ForcePull |
 | Impact Effect | 충돌 시 추가 결과를 만든다 | Split, DrillImpact, TerrainCreateImpact, TerrainColumn, ExtraExplosion, HazardZone |
@@ -105,7 +105,7 @@ ShotModifier가 새로 가져가면 안 되는 것:
 - `Split child 피해 +20%`는 Split effect 내부 child ShellEffect 또는 child ShotModifier로 처리한다.
 - `Split child 수 +1`은 Split effect 전용 파라미터다.
 - `SalvoCount +1`은 Fire Pattern Effect다. 투사체 충돌 효과가 아니므로 현재 이름 그대로라면 `ProjectileEffect`에 넣지 않는다.
-- `직격하면 다음 턴 강화`처럼 결과 이벤트가 필요하면 Run Event Effect 또는 AbilitySet으로 처리한다.
+- `직격하면 다음 턴 강화`처럼 결과 이벤트가 필요하면 Run Event Effect로 처리한다.
 - `보상 선택지 +1`, `상점 가격 감소`, `캐릭터 보상 가중치`는 Run Event Effect 또는 보상 시스템 modifier로 처리한다.
 
 ## 축 분류
@@ -146,7 +146,7 @@ ShotModifier가 새로 가져가면 안 되는 것:
 | C17 | Blast Padding | Armor | 자신의 폭발에 가까운 지형 피해 위험을 줄이는 방향의 방어형 퍽. | P1: 자기 피해/지형 안정 로직 |
 | C18 | Crate Sense | Economy | 가까운 상자 위치를 더 명확히 보여주거나 보상 획득 반경을 늘린다. | P1: 상자 감지/획득 로직 |
 | C19 | Spare Parts | Economy | 아이템 보상 수량이 소폭 증가한다. | P1: Reward/Item amount hook |
-| C20 | Emergency Patch | Armor | 스테이지마다 첫 피격 후 소량 회복한다. | P1: AbilitySet |
+| C20 | Emergency Patch | Armor | 스테이지마다 첫 피격 후 소량 회복한다. | P1: 피격·턴 이벤트 |
 | C21 | Ridge Footing | Mobility | 높은 지형에 있을 때 이동 예산이 조금 증가한다. | P1: 위치 높이 조건 |
 | C22 | Ground Reader | Terrain | 약한 지형 위의 적에게 주는 피해가 증가한다. | P1: 지형 내구도 조건 |
 | C23 | Wind Notes | Wind | 바람 방향으로 쏜 탄의 탄속이 소폭 증가한다. | P0: bRequireWindAligned |
@@ -155,7 +155,7 @@ ShotModifier가 새로 가져가면 안 되는 것:
 | C26 | Short Fuse | Cannon | 가까운 거리 명중 시 폭발 반경이 증가한다. | P1: 거리 조건 |
 | C27 | Long Fuse | Cannon | 먼 거리 명중 시 피해가 증가한다. | P1: 거리 조건 |
 | C28 | Salvage Habit | Economy | 전투 보상 선택지 중 기본형 퍽 등장 가중치가 증가한다. | P1: RewardWeight bias |
-| C29 | Safe Charge | Armor | 차지 중 피격되거나 턴 손실 시 소량 방어막을 얻는다. | P1: AbilitySet |
+| C29 | Safe Charge | Armor | 차지 중 피격되거나 턴 손실 시 소량 방어막을 얻는다. | P1: 피격·턴 이벤트 |
 | C30 | Familiar Shell | Character | Signature Core 계열 Shell의 기본 수치가 소폭 증가한다. | P1: 캐릭터 Core 조건 |
 
 ## Rare (30)
@@ -165,7 +165,7 @@ ShotModifier가 새로 가져가면 안 되는 것:
 | R01 | Low Angle Doctrine | Cannon | 25도 이하로 명중하면 피해와 넉백이 증가한다. | P0/P1: angle + knockback |
 | R02 | High Ground Routine | Mobility | 적보다 높은 지형에서 쏘면 폭발 반경이 증가한다. | P1: 높이 비교 조건 |
 | R03 | Buried Prize | Terrain | 지형을 많이 파괴한 샷 이후 상자/돈 보상 확률이 증가한다. | P1: 파괴량 기록 |
-| R04 | Emergency Scaffold | Terrain | 체력이 낮을 때 피격되면 발밑에 작은 발판을 만든다. | P1: AbilitySet + TerrainCreate |
+| R04 | Emergency Scaffold | Terrain | 체력이 낮을 때 피격되면 발밑에 작은 발판을 만든다. | P1: 피격 이벤트 + TerrainCreate |
 | R05 | Split Shrapnel | Projectile | Split child가 작은 추가 폭발을 가진다. | P0: Split child modifier |
 | R06 | Child Labor | Projectile | Split child가 지형 파괴량을 조금 더 가진다. | P0: child Drill/TerrainDamage |
 | R07 | Drill Followthrough | Terrain | Drill Shell이 적 아래 지형을 파면 다음 샷 피해가 증가한다. | P1: 파괴 위치 조건 |
@@ -180,7 +180,7 @@ ShotModifier가 새로 가져가면 안 되는 것:
 | R16 | Snap Aim | Mobility | 이동하지 않은 턴의 직격 피해가 증가한다. | P1: movement spent condition |
 | R17 | Reposition Drill | Mobility | 발사하지 않고 이동만 한 턴 이후 다음 샷 탄속이 증가한다. | P1: turn action history |
 | R18 | Cracked Floor Tactics | Terrain | 약한 지형 위의 적에게 폭발 반경이 증가한다. | P1: terrain health condition |
-| R19 | Shielded Fuse | Armor | 큰 폭발 반경 Shell을 쏠 때 자신에게 임시 방어막을 준다. | P1: AbilitySet + blast condition |
+| R19 | Shielded Fuse | Armor | 큰 폭발 반경 Shell을 쏠 때 자신에게 임시 방어막을 준다. | P1: 발사 이벤트 + 반경 조건 |
 | R20 | Second Fuse | Cannon | 한 스테이지에서 첫 빗나간 샷 이후 다음 샷 피해가 증가한다. | P1: miss tracking |
 | R21 | Lucky Chamber | Economy | 보상 화면에 낮은 확률로 추가 선택지가 하나 열린다. | P1: RewardChoiceCount hook |
 | R22 | Crate Hook | Economy | 가까운 상자를 자동 획득할 수 있다. | P1: crate pickup |
@@ -246,7 +246,7 @@ ShotModifier가 새로 가져가면 안 되는 것:
 
 ## 보류 기준
 
-- 새로운 ProjectileEffect가 필요한 Perk은 해당 Effect 설계가 끝나기 전까지 데이터 에셋으로 만들지 않는다.
+- 새로운 ProjectileEffect가 필요한 Perk은 해당 Effect 설계가 끝나기 전까지 콘텐츠 풀 편입을 보류한다.
 - 지형 파괴량, 직격, 낙사, 이전 턴 행동처럼 이벤트 기록이 필요한 Perk은 먼저 전투 로그/조건 API를 정리한다.
 - Reward Bias Perk은 캐릭터별 보상 풀 설계가 확정된 뒤 실제 가중치로 옮긴다.
 - UI에서 조건 실패 이유를 설명할 수 없는 Perk은 보상 풀에 넣지 않는다.

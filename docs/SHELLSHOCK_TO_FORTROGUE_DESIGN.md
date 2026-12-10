@@ -5,7 +5,7 @@
 참고 문서:
 - `docs/SHELLSHOCK_LIVE_REFERENCE.md`
 - `docs/PRODUCT_VISION.md`
-- `docs/GAS_ABILITY_DATA.md`
+- [Perk 분석](PERK_CONCEPTS.md)
 
 ## 1. 해석
 
@@ -22,7 +22,7 @@
 
 | ShellShock 요소 | FortRogue에서의 위치 | 설명 |
 | --- | --- | --- |
-| 무기 계열 Tier 1-4 | `UFortRogueWeaponDefinition` + 해금/보상 등급 | 같은 탄 원형이 런 중 강화되거나 상위 변형으로 등장한다. |
+| 무기 계열 Tier 1-4 | 무기 정의 + 해금/보상 등급 | 같은 탄 원형이 런 중 강화되거나 상위 변형으로 등장한다. |
 | 레벨 해금 무기 | 런 보상 풀, 장기 해금 풀 | 플레이어 레벨 대신 런 진행, Act, 난이도, 업적 해금으로 배치한다. |
 | Mission/Challenge 무기 | 특수 보상, 조건부 해금, 보스 보상 | 특정 빌드나 플레이 조건을 달성했을 때 풀에 들어오는 보상으로 쓴다. |
 | Gear Shop 무기 | 상점/휴식 지점/희귀 보상 | 런 중 제한 자원으로 구매하는 선택지로 둔다. |
@@ -37,20 +37,20 @@
 | --- | --- | --- | --- |
 | Standard Shell | Shot, Big Shot, Heavy Shot | 기준 피해와 기준 폭발 반경 | ProjectileEffects 없음 |
 | Cluster Shell | Three-Ball, Five-Ball, Guppies, Fleet, Bees 계열 | 넓은 지역 압박, 명중 안정성 | `ProjectileCount` 또는 Split effect |
-| Split Shell | Splitter, Breaker, Bounsplode, Bumper 계열 | 첫 충돌 후 자식 탄 생성 | `UFRProjectileEffectSplit` |
-| Drill Shell | Digger, Tunneler, Driller, Penetrator 계열 | 지형을 파서 각도/낙사 문제 해결 | `UFRProjectileEffectDrill` |
-| Builder Shell | Builder, Wall, Fortress, Health Aura 일부 | 지형 생성, 방어, 발판 만들기 | `UFRProjectileEffectTerrainCreate` |
+| Split Shell | Splitter, Breaker, Bounsplode, Bumper 계열 | 첫 충돌 후 자식 탄 생성 | 착탄 시 분열 |
+| Drill Shell | Digger, Tunneler, Driller, Penetrator 계열 | 지형을 파서 각도/낙사 문제 해결 | 지형 굴착 |
+| Builder Shell | Builder, Wall, Fortress, Health Aura 일부 | 지형 생성, 방어, 발판 만들기 | 착탄 시 지형 생성 |
 | Roller Shell | Roller, Back-Roller, Dual-Roller, Permaroller | 지면을 타고 흐르는 압박 | 신규 GroundRoll effect 후보 |
 | Bounce Shell | One-Bounce, Three-Bounce, Bounder, Bouncy Ball | 반사 각도 계산을 보상 | 신규 Bounce effect 후보 |
 | Precision Shell | Sniper, Pinpoint, Laser Beam, Taser | 작지만 강한 단일 명중 | 작은 반경, 높은 피해, 조건부 치명타 |
 | Arc Bomb | Grenade, Banana, Flower, Water Balloon | 고각 포물선과 착탄 예측 | 높은 중력, 중간 반경 |
-| Air Support | Air Strike, Helicopter Strike, AC-130, Artillery | 지형 뒤 적을 위에서 압박 | ImpactSpawns 또는 AbilitySet |
+| Air Support | Air Strike, Helicopter Strike, AC-130, Artillery | 지형 뒤 적을 위에서 압박 | 낙하 투사체 생성 |
 | Beam/Line Shot | Laser Beam, Radar/Sonar/Lidar 감각 | 직선 관통 또는 스캔형 공격 | 신규 Ray/Line effect 후보 |
 | Gravity/Control Shell | Gravies, Black Hole, Magnets, Imploder | 적/탄/지형을 끌거나 밀기 | 신규 ForceField effect 후보 |
 | Homing Shell | Homing Missile, Drone, Recruiter 일부 | 조준 부담을 줄이는 희귀 공격 | 신규 Homing effect 후보 |
 | Fire/Area Hazard | Flame, Napalm, Carpet Fire, Acid Rain | 지형 위 위험 지대 생성 | 신규 HazardZone effect 후보 |
 | Risk Shell | Kamikaze, Suicide Bomber, Fury/Rage | 큰 보상과 명확한 손해 | ShotModifier + 자기 피해/불리한 조건 |
-| Trick Shell | Portal Gun, Relocator, Confuser, Puzzler | 전투 룰을 잠깐 비트는 희귀 효과 | AbilitySet 또는 전용 ProjectileEffect |
+| Trick Shell | Portal Gun, Relocator, Confuser, Puzzler | 전투 룰을 잠깐 비트는 희귀 효과 | 전술 규칙 변경 또는 전용 탄 효과 |
 
 ## 4. 데모 우선 무기 12개
 
@@ -66,7 +66,7 @@
 | P0 | Cluster Shell | 여러 발 산개 | ProjectileCount 또는 Split effect |
 | P1 | Roller Shell | 지면을 타는 탄 | GroundRoll effect 필요 |
 | P1 | Bounce Shell | 반사 활용 | Bounce effect 필요 |
-| P1 | Air Support | 상단 낙하 공격 | AbilitySet 또는 Spawn effect 필요 |
+| P1 | Air Support | 상단 낙하 공격 | 낙하 투사체 생성 필요 |
 | P1 | Precision Shell | 작은 반경, 높은 피해 | 기존 스탯 + 조건부 보상으로 가능 |
 | P2 | Gravity Shell | 끌어당김/밀어냄 | ForceField effect 필요 |
 | P2 | Hazard Shell | 장판/잔류 피해 | HazardZone effect 필요 |
@@ -139,7 +139,7 @@ ShellShock식 "많은 무기"는 FortRogue에서 "무기 + 보상 조합"으로 
 
 ## 9. 구현 우선순위
 
-### P0: 현재 구조로 바로 만들 수 있는 것
+### P0: 우선 구현 후보
 
 - Standard Shell, Heavy Shell, Precision Shell
 - Drill Shell
@@ -164,14 +164,14 @@ ShellShock식 "많은 무기"는 FortRogue에서 "무기 + 보상 조합"으로 
 - Confuse/Puzzle 계열 상태 이상
 - 상점/휴식 지점 기반 Gear Shop 변환
 
-## 10. 데이터 에셋 작성 예시
+## 10. 콘텐츠 데이터 예시
 
 ### Weapon: Drill Shell
 
 - DisplayName: Drill Shell
 - Description: 지형을 깊게 파서 엄폐를 무너뜨리고 낙사를 노린다.
 - WeaponTag: `Weapon.Drill`
-- ProjectileEffects: `UFRProjectileEffectDrill`
+- ProjectileEffects: 지형 굴착
 - RewardTag: `Weapon.Drill`
 
 ### Perk: Excavation Prize
@@ -196,19 +196,18 @@ ShellShock식 "많은 무기"는 FortRogue에서 "무기 + 보상 조합"으로 
 | 무기 수만 늘어남 | 선택은 많지만 플레이가 비슷해진다. | 계열별 역할을 먼저 고정하고, 같은 역할의 중복 무기는 Tier/스킨/상위 변형으로 묶는다. |
 | ShellShock 복제품처럼 보임 | FortRogue의 싱글 로그라이크 정체성이 흐려진다. | 이름, 보상 구조, 런 진행, 적/맵 문제를 FortRogue식으로 설계한다. |
 | 보상이 단순 수치화됨 | 다음 샷 판단이 바뀌지 않는다. | ShotModifier와 ProjectileEffect 중심으로 보상 작성. |
-| 새 Effect가 과도하게 늘어남 | 구현과 검수가 무거워진다. | P0는 기존 효과로 끝내고, P1부터 effect를 하나씩 추가한다. |
+| 새 Effect가 과도하게 늘어남 | 구현과 검수가 무거워진다. | P0는 기본 효과를 조합하고, P1부터 필요한 효과를 하나씩 추가한다. |
 | Luck 축이 랜덤 보상으로만 보임 | 실력보다 운이라는 인상이 커진다. | 선택지 수, 상자 접근, 아이템 변환처럼 플레이어 선택을 늘리는 방향으로 설계한다. |
 
 ## 12. 다음 작업
 
-1. P0 무기 6개를 실제 `UFortRogueWeaponDefinition` 데이터로 만든다.
+1. P0 무기 6개를 실제 무기 정의 데이터로 만든다.
 2. Armor/Mobility/Cannon/Salvage 각 3개씩, 총 12개 P0 퍽을 만든다.
-3. P0 무기와 퍽을 `RewardPool`에 넣고 7스테이지 런에서 등장하도록 검수한다.
+3. P0 무기와 퍽을 `RewardPool`에 넣고 10개 스테이지의 웹 시연 런에서 등장하도록 검수한다.
 4. 한 런에서 최소 3개의 다른 빌드가 실제로 생기는지 플레이 테스트한다.
 
 완료 기준:
 
 - 데모 런에서 플레이어가 최소 5개 이상의 구분되는 무기 선택을 본다.
 - 보상 선택 후 다음 스테이지의 조준/이동/무기 선택이 바뀐다.
-- P0 범위는 새 C++ 기능 없이 데이터 중심으로 만들 수 있다.
 

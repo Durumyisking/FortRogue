@@ -1,0 +1,3 @@
+{
+  "scout-tank": { "name": "정찰 탱크", "health": 64, "weaponId": "shell", "shotDamage": 18, "shotColor": "#ff9d8e" }
+}

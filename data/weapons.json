@@ -1,0 +1,14 @@
+{
+  "shell": {
+    "name": "기본탄", "description": "포탄 한 발 발사", "usage": { "type": "unlimited" },
+    "damage": 34, "radius": 44, "carve": 36, "spread": [0], "color": "#ffcc83"
+  },
+  "scatter": {
+    "name": "산개탄", "description": "세 방향으로 포탄 발사", "usage": { "type": "ammo", "shots": 3 },
+    "damage": 21, "radius": 30, "carve": 25, "spread": [-8, 0, 8], "color": "#a7ecff"
+  },
+  "heavy": {
+    "name": "중포탄", "description": "넓은 폭발", "usage": { "type": "cooldown", "turns": 2 },
+    "damage": 50, "radius": 69, "carve": 60, "spread": [0], "color": "#ff9d8e"
+  }
+}

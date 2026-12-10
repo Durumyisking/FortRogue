@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <symbol id="health" viewBox="0 0 40 40">
+    <path d="M20 33 7 21C-2 11 12 3 20 12c8-9 22-1 13 9Z" fill="currentColor" fill-opacity=".18"/>
+    <path d="M9 21h7l3-6 4 10 3-4h5"/>
+  </symbol>
+  <symbol id="battle" viewBox="0 0 40 40">
+    <path d="M8 25h24l4 4-4 5H8l-4-5Z" fill="currentColor" fill-opacity=".24"/>
+    <path d="m9 25 6-8h10l6 8m-7-7 8-9 3 3-7 8"/>
+    <path d="M12 29h1m6 0h2m6 0h1"/>
+  </symbol>
+  <symbol id="elite" viewBox="0 0 40 40">
+    <path d="m20 4 15 8v12l-15 13L5 24V12Z" fill="currentColor" fill-opacity=".14"/>
+    <path d="m9 23 4-5h14l4 5-3 5H12Zm5-5-3-8 4-1 4 9m2 0 4-9 4 1-3 8m-10 5h8"/>
+  </symbol>
+  <symbol id="event" viewBox="0 0 40 40">
+    <path d="M20 4 36 20 20 36 4 20Z" fill="currentColor" fill-opacity=".16"/>
+    <path d="M15.5 16.5a4.6 4.6 0 1 1 7.7 3.4c-2.2 1.6-3.2 2.3-3.2 4.1m0 4h.05" stroke-width="2.5"/>
+  </symbol>
+  <symbol id="shop" viewBox="0 0 40 40">
+    <path d="M7 17h26v16H7zM4 16l5-9h22l5 9-2 5h-5l-4-3-5 3-5-3-4 3H6Z" fill="currentColor" fill-opacity=".15"/>
+    <path d="m13 8-3 8m8-8-1 8m5-8 1 8m4-8 3 8M13 32v-7h10v7m5-6h2"/>
+  </symbol>
+  <symbol id="treasure" viewBox="0 0 40 40">
+    <path d="M6 16 11 9h18l5 7v15l-4 3H10l-4-3Z" fill="currentColor" fill-opacity=".2"/>
+    <path d="M6 19h28M12 10v24m16-24v24m-11-16h6v7h-6z"/>
+  </symbol>
+  <symbol id="rest" viewBox="0 0 40 40">
+    <path d="M19 29c-8-1-11-6-8-12 1 3 3 3 4 3-1-7 5-9 6-15 4 3 7 7 6 12 2-1 3-2 3-4 5 7 1 14-4 16 1-3-1-6-5-9 0 5-4 5-2 9Z" fill="currentColor" fill-opacity=".25"/>
+    <path d="m8 32 23 5m1-5L9 37"/>
+  </symbol>
+  <symbol id="boss" viewBox="0 0 40 40">
+    <path d="M20 1 36 9v17l-16 13L4 26V9Z" opacity=".52"/>
+    <path d="M5 26h30l3 5-4 4H6l-4-4Z" fill="#131d2a"/>
+    <path d="M8 26v-9h7v-5l5-4 5 4v5h7v9Z" fill="currentColor" fill-opacity=".23"/>
+    <path d="m9 20-5-7 2-2 5 6m20 3 5-7-2-2-5 6m-9-5V4M15 21h10m-15 9h2m7 0h2m7 0h2"/>
+  </symbol>
+  <symbol id="perk" viewBox="0 0 40 40">
+    <path d="m20 4 14 8v16l-14 8-14-8V12Z" fill="currentColor" fill-opacity=".15"/>
+    <path d="m20 11 2.5 6.5L29 20l-6.5 2.5L20 29l-2.5-6.5L11 20l6.5-2.5Z"/>
+  </symbol>
+  <symbol id="perk-barrel" viewBox="0 0 40 40">
+    <path d="m8 24 17-17 7 7-17 17H8Zm14-14 7 7M13 19l7 7M7 24l-3 7 5 5 7-5" fill="currentColor" fill-opacity=".2"/>
+    <path d="M30 4v8m-4-4h8" stroke-width="2.6"/>
+  </symbol>
+  <symbol id="perk-fuse" viewBox="0 0 40 40">
+    <path d="m20 11 2.8 6.2L29 20l-6.2 2.8L20 29l-2.8-6.2L11 20l6.2-2.8Z" fill="currentColor" fill-opacity=".25"/>
+    <path d="M20 4v3m0 26v3M4 20h3m26 0h3M8.7 8.7l2.3 2.3m18 18 2.3 2.3m0-22.6-2.3 2.3M11 29l-2.3 2.3"/>
+  </symbol>
+  <symbol id="perk-arc" viewBox="0 0 40 40">
+    <path d="M6 32C9 15 17 7 24 9c5 1 8 6 10 13" stroke-dasharray="1.2 3.4" stroke-width="2.6"/>
+    <path d="m29 20 6 6 1-8M6 32h13M6 32V19"/>
+  </symbol>
+</svg>

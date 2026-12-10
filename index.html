@@ -25,6 +25,15 @@
     button:disabled { cursor: not-allowed; opacity: .52; }
     :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
     .shell { width: min(1344px, 100%); margin-inline: auto; padding: 0 36px 30px; }
+    .shell:has(.lab-layout:not([hidden]), .character-screen:not([hidden]), .act-screen:not([hidden])) {
+      --stage-gutter: clamp(8px, 1vw, 18px);
+      --stage-max-width: calc(max(320px, 100dvh - 80px) * 16 / 9);
+      --lab-tools-width: 276px;
+      width: 100%;
+      padding: 0 var(--stage-gutter) 10px;
+    }
+    .shell:has(.lab-layout:not([hidden]), .character-screen:not([hidden]), .act-screen:not([hidden])) .header { min-height: 58px; }
+    .shell:has(.lab-layout:not([hidden]), .character-screen:not([hidden]), .act-screen:not([hidden])) main { padding-top: 10px; }
 
     .header {
       display: flex;
@@ -62,17 +71,24 @@
     .tab[aria-selected="true"] { color: var(--cyan); background: #152b32; border-color: #28504f; }
 
     main { padding-top: 23px; }
+    .battlefield-layout {
+      container-type: inline-size;
+      position: relative;
+      width: min(100%, var(--stage-max-width));
+      margin-inline: auto;
+    }
     .lab-layout[data-mode="test"] {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 276px;
+      grid-template-columns: minmax(0, var(--stage-max-width)) var(--lab-tools-width);
       align-items: start;
+      justify-content: center;
       gap: 12px;
     }
     .arena {
       position: relative;
       overflow: hidden;
-      aspect-ratio: 1200 / 520;
-      min-height: 350px;
+      width: 100%;
+      aspect-ratio: 16 / 9;
       border: 1px solid #33425a;
       border-radius: 15px;
       background: #0d1529;
@@ -80,7 +96,7 @@
 
     canvas { display: block; width: 100%; height: 100%; }
     canvas:focus-visible { outline-offset: -5px; }
-    .arena[data-mode="test"] canvas { cursor: crosshair; touch-action: none; }
+    .arena:is([data-mode="test"], [data-mode="battle"], [data-mode="preview"]) canvas { cursor: crosshair; touch-action: none; }
 
     .screen {
       position: absolute;
@@ -107,6 +123,10 @@
     }
     .menu-copy h1 span { color: var(--cyan); }
     .menu-copy p { margin: 17px 0 25px; color: #bbc9df; font-size: clamp(14px, 1.6vw, 19px); }
+    .menu-actions, .run-combat-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .run-combat-actions { justify-content: center; width: min(100%, var(--stage-max-width)); margin: 8px auto 0; }
+    .run-combat-actions .soft { min-height: 36px; }
+    #battle-home { margin-left: auto; }
     .screen button { pointer-events: auto; }
 
     .primary, .soft, .control {
@@ -130,19 +150,6 @@
     .soft { padding-inline: 13px; }
     .soft:hover, .control:hover, .control[data-held] { color: var(--cyan); border-color: #578181; background: #1a333d; }
 
-    .range-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      padding: clamp(13px, 2.2vw, 25px);
-      gap: 12px;
-    }
-    .range-top h1 { margin: 0 0 5px; font-size: clamp(19px, 2.35vw, 28px); letter-spacing: -.045em; }
-    .range-top p { margin: 0; color: var(--muted); font-size: 13px; }
-    .range-top #shot-status { color: #d6e8f6; font-variant-numeric: tabular-nums; }
-    .range-top #tank-status { margin-top: 5px; color: var(--cyan); }
-    .range-top .soft { min-height: 39px; background: #101b2c; }
-
     .lab-tools {
       display: grid;
       gap: 14px;
@@ -152,6 +159,9 @@
       border-radius: 11px;
     }
     .lab-tools h2 { margin: 0 0 8px; font-size: 14px; }
+    .lab-tool-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .lab-tool-heading h2 { margin: 0; }
+    .lab-tool-heading .soft { min-height: 36px; font-size: 12px; }
     .placement-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
     .placement-grid .soft { padding: 4px 7px; min-height: 36px; font-size: 12px; }
     .placement-grid .soft[aria-pressed="true"] { color: var(--cyan); border-color: #5c9e96; background: #1a363d; }
@@ -169,43 +179,13 @@
       border: 1px solid #2c3d52; border-radius: 6px; font-size: 12px; cursor: pointer;
     }
     .perk-options input { margin: 0; width: 16px; height: 16px; accent-color: var(--cyan); }
-    .perk-options span { color: var(--muted); }
+    .perk-options .perk-effect { color: var(--muted); }
 
-    .controls {
-      display: grid;
-      grid-template-columns: max-content max-content minmax(132px, 1fr) minmax(155px, 220px);
-      align-items: end;
-      gap: 12px 27px;
-      margin-top: 10px;
-      padding: 14px 17px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      border-radius: 11px;
+    @media (width > 940px) {
+      .lab-tools { max-height: max(320px, calc(100dvh - 80px)); overflow-y: auto; }
     }
-
-    .field-label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
-    .field-label output { color: #eff6ff; font-weight: 750; font-variant-numeric: tabular-nums; }
-    .control-pair { display: flex; gap: 5px; }
-    .control { min-width: 45px; padding: 0 9px; font-size: 18px; user-select: none; }
-    .power .field-label { justify-content: space-between; }
-    .power-track {
-      display: grid;
-      align-items: center;
-      min-height: 46px;
-      padding: 0 12px;
-      border: 1px solid #35465b;
-      border-radius: 7px;
-      background: #131e30;
-    }
-    meter { width: 100%; height: 14px; appearance: none; }
-    meter::-webkit-meter-bar { background: #202e44; border: 0; border-radius: 3px; }
-    meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, #5de5d4, #ffe18d); border-radius: 3px; }
-    meter::-moz-meter-bar { background: linear-gradient(90deg, #5de5d4, #ffe18d); border-radius: 3px; }
-    .key-help { display: flex; flex-wrap: wrap; gap: 8px 23px; margin: 13px 0 0; color: var(--muted); font-size: 12px; }
-    kbd { color: #e9f6ff; font: 700 12px ui-monospace, monospace; margin-right: 5px; }
-
     @media (max-width: 940px) {
-      .lab-layout[data-mode="test"] { grid-template-columns: minmax(0, 1fr); }
+      .lab-layout[data-mode="test"] { grid-template-columns: minmax(0, var(--stage-max-width)); }
     }
     @media (max-width: 700px) {
       .shell { padding-inline: 17px; }
@@ -214,11 +194,7 @@
       .brand svg { width: 22px; height: 22px; }
       .tab { font-size: 12px; padding-inline: 8px; }
       main { padding-top: 14px; }
-      .arena { aspect-ratio: 1.15; min-height: 270px; }
       .menu-screen { padding: 19px 7% 15%; }
-      .controls { grid-template-columns: 1fr 1fr; align-items: end; gap: 10px 14px; padding: 12px; }
-      .control-pair .control { flex: 1 1 45px; }
-      .key-help { gap: 7px 14px; }
     }
     @media (max-width: 355px) {
       .shell { padding-inline: 11px; }
@@ -228,6 +204,8 @@
       .menu-copy h1 { font-size: 43px; }
     }
   </style>
+  <link rel="stylesheet" href="game/main-play.css">
+  <link rel="stylesheet" href="game/combat-hud.css">
 </head>
 <body>
   <div class="shell">
@@ -242,65 +220,160 @@
       <div class="tabs" role="tablist" aria-label="플레이 모드">
         <button class="tab" id="main-tab" role="tab" aria-selected="true" aria-controls="main-panel" data-mode="main" type="button">메인플레이</button>
         <button class="tab" id="test-tab" role="tab" aria-selected="false" aria-controls="test-panel" data-mode="test" type="button" tabindex="-1">테스트플레이</button>
+        <button class="tab" id="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" data-mode="preview" type="button" tabindex="-1">UI시안</button>
       </div>
     </header>
 
     <main>
+      <div id="main-panel" role="tabpanel" aria-labelledby="main-tab">
+        <section class="character-screen" id="character-screen" aria-labelledby="character-title" hidden>
+          <svg class="hangar" viewBox="0 0 1200 675" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <path d="M315 476V175l94-106h622l99 106v301" fill="#173e47" fill-opacity=".22" stroke="#4a7880" stroke-opacity=".38" stroke-width="2"/>
+            <path d="M364 454V194l76-87h561l80 87v260M510 109v349m417-349v349" fill="none" stroke="#36535f" stroke-width="2"/>
+            <path d="M440 108h186m246 0h128M365 194v75m716-75v75" fill="none" stroke="#7cddca" stroke-opacity=".62" stroke-width="4"/>
+            <path d="M0 0h236l-35 152-63 59v250L0 511zm1200 0h-102l47 130 55 44z" fill="#09131f" fill-opacity=".8"/>
+            <path d="M0 495l280-27h920v207H0z" fill="#0a1925"/>
+            <path d="M0 495l280-27h920M0 559h1200M0 634h1200M217 675l318-207m-68 207 179-207m52 207 63-207m188 207-73-207m294 207-172-207" fill="none" stroke="#294654" stroke-width="1.4"/>
+            <path d="M348 565l121-78h528l118 78-88 19H425z" fill="#122e3a" stroke="#325966" stroke-width="2"/>
+            <path d="M426 584h600m-558-97h76m380 0h72" fill="none" stroke="#6fd1c1" stroke-opacity=".71" stroke-width="3"/>
+          </svg>
+          <div class="run-heading">
+            <h1 id="character-title" tabindex="-1">캐릭터 선택</h1>
+            <button class="run-back" id="return-home" type="button">← <span>뒤로</span></button>
+          </div>
+          <div class="character-stage">
+            <div class="character-info">
+              <div id="character-details" hidden>
+                <strong id="character-name"></strong>
+                <p><svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#health"/></svg><span>체력 <b id="character-health"></b></span></p>
+              </div>
+              <p id="character-message" role="status"></p>
+            </div>
+            <div class="tank-preview" aria-hidden="true">
+              <canvas class="preview-tank" id="character-preview" width="768" height="480"></canvas>
+            </div>
+          </div>
+          <div class="character-footer">
+            <div class="character-roster" id="character-roster" role="group" aria-label="캐릭터 목록"></div>
+            <button class="run-confirm" id="confirm-character" type="button" disabled>경로 선택 <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+        <section class="act-screen" id="act-screen" aria-labelledby="act-title" hidden>
+          <div class="run-heading">
+            <h1 id="act-title" tabindex="-1">1막 지도</h1>
+            <p class="act-health"><svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#health"/></svg><span id="act-health"></span></p>
+            <button class="run-back" id="map-home" type="button">← <span>메인 메뉴</span></button>
+          </div>
+          <div class="act-layout">
+            <p id="act-message" class="act-message" role="status"></p>
+            <div class="map-board">
+              <div class="map-scroll" id="map-scroll" role="region" aria-label="1층에서 보스까지 이어지는 지도" tabindex="0">
+                <div class="map-body">
+                  <div class="map-floors" id="map-floors" aria-hidden="true"></div>
+                  <div class="map-route" id="map-route"></div>
+                </div>
+              </div>
+            </div>
+            <aside class="map-tools" aria-label="지도 탐색">
+              <ul class="map-legend" id="map-legend" aria-label="지도 범례"></ul>
+              <div class="map-jumps">
+                <button type="button" id="map-to-boss" aria-controls="map-scroll"><span aria-hidden="true">↑</span> 보스</button>
+                <button type="button" id="map-to-start" aria-controls="map-scroll"><span aria-hidden="true">↓</span> 1층</button>
+              </div>
+            </aside>
+          </div>
+        </section>
+      </div>
+      <section id="test-panel" role="tabpanel" aria-labelledby="test-tab" hidden></section>
+      <section id="preview-panel" role="tabpanel" aria-labelledby="preview-tab" hidden>
+        <p id="preview-loading" role="status"></p>
+      </section>
       <div class="lab-layout" id="lab-layout" data-mode="main">
-        <div>
+        <div class="battlefield-layout">
           <div class="arena" id="arena" data-mode="main">
             <canvas id="battlefield" aria-label="FortRogue 전투 실험실 전장" tabindex="-1"></canvas>
-            <section class="screen menu-screen" id="main-panel" role="tabpanel" aria-labelledby="main-tab">
+            <section class="screen menu-screen" id="home-screen">
               <div class="menu-copy">
                 <h1>Fort<span>Rogue</span></h1>
                 <p>턴제 포격 로그라이크</p>
-                <button class="primary" id="enter-range" type="button">실험실 열기 <span aria-hidden="true">→</span></button>
+                <div class="menu-actions">
+                  <button class="primary" id="continue-run" type="button" hidden>이어하기</button>
+                  <button class="primary" id="enter-main" type="button">새 게임</button>
+                </div>
+                <p id="save-message" role="status" hidden></p>
               </div>
             </section>
-            <section class="screen" id="test-panel" role="tabpanel" aria-labelledby="test-tab" hidden>
-              <div class="range-top">
-                <div>
-                  <h1>전투 실험실</h1>
-                  <p id="shot-status" role="status">발사 준비</p>
-                  <p id="tank-status">내 탱크 HP 100 / 100</p>
+            <section class="screen" id="combat-screen" aria-labelledby="combat-title" hidden>
+              <div class="combat-hud">
+                <div class="combat-health">
+                  <div class="health-meter" id="combat-player"></div>
+                  <div class="combat-perks" id="combat-perks" hidden>
+                    <div class="combat-perk-line" id="combat-perk-line" role="group" aria-label="보유 Perk">
+                      <details class="combat-perk-overflow" id="combat-perk-overflow" hidden>
+                        <summary class="combat-perk-icon" aria-label="숨은 Perk"><span aria-hidden="true">…</span></summary>
+                        <div id="combat-perk-list" role="group" aria-label="숨은 Perk"></div>
+                      </details>
+                    </div>
+                    <div class="combat-perk-tooltip" id="combat-perk-tooltip" role="tooltip" hidden>
+                      <strong></strong>
+                      <span></span>
+                    </div>
+                  </div>
                 </div>
-                <button class="soft" id="reset" type="button">전장 초기화</button>
+                <div class="combat-status">
+                  <h1 id="combat-title">1층 전투</h1>
+                  <p id="battle-turn" role="status" hidden></p>
+                  <p id="battle-shot" role="status" hidden></p>
+                  <p id="shot-status" role="status" hidden>발사 준비</p>
+                </div>
+                <div class="health-meter combat-health" id="combat-enemy" data-enemy></div>
+                <div id="combat-turn-marker" aria-hidden="true" hidden></div>
+              </div>
+              <div class="battle-result" id="battle-result" hidden>
+                <div>
+                  <h2 id="battle-outcome"></h2>
+                  <p id="battle-reward-summary" aria-live="polite" hidden></p>
+                  <div id="battle-reward-choices" role="group" aria-label="전투 보상" hidden></div>
+                  <button class="primary" id="return-map" type="button">지도로 돌아가기</button>
+                </div>
               </div>
             </section>
           </div>
 
           <div id="range-controls" hidden>
-            <div class="controls" aria-label="탱크 조작">
-              <div>
-                <div class="field-label">이동</div>
-                <div class="control-pair">
-                  <button class="control" data-action="left" aria-label="왼쪽 이동" type="button">←</button>
-                  <button class="control" data-action="right" aria-label="오른쪽 이동" type="button">→</button>
-                </div>
+            <div class="controls" role="group" aria-label="탱크 조작">
+              <div class="move-controls">
+                <button class="control" data-action="left" data-key="A" aria-label="왼쪽 이동" type="button">←</button>
+                <button class="control" data-action="right" data-key="D" aria-label="오른쪽 이동" type="button">→</button>
               </div>
-              <div>
-                <div class="field-label">조준각 <output id="angle">42°</output></div>
-                <div class="control-pair">
-                  <button class="control" data-action="down" aria-label="조준각 줄이기" type="button">−</button>
-                  <button class="control" data-action="up" aria-label="조준각 늘리기" type="button">+</button>
-                </div>
+              <div class="aim-controls">
+                <button class="control" data-action="down" data-key="S" aria-label="조준각 줄이기" type="button">−</button>
+                <output id="angle" aria-label="조준각">42°</output>
+                <button class="control" data-action="up" data-key="W" aria-label="조준각 늘리기" type="button">+</button>
               </div>
-              <div class="power">
-                <div class="field-label">발사 파워 <output id="power">55%</output></div>
-                <div class="power-track"><meter id="power-meter" aria-label="발사 파워" min="0" max="100" value="55"></meter></div>
-              </div>
-              <button class="primary" id="fire" data-action="fire" type="button">차지 · 발사</button>
-            </div>
-            <div class="key-help">
-              <span><kbd>A / D</kbd>이동</span>
-              <span><kbd>W / S</kbd>조준</span>
-              <span><kbd>Space</kbd>길게 눌러 차지, 놓으면 발사</span>
+              <meter id="power-meter" class="visually-hidden" aria-label="발사 파워" min="0" max="100" value="55"></meter>
+              <button class="primary" id="fire" data-action="fire" type="button" title="길게 눌러 차지, 놓으면 발사 (Space)" aria-keyshortcuts="Space">
+                <span class="fire-label visually-hidden">차지 · 발사</span>
+                <span class="fire-icon" aria-hidden="true"></span>
+                <span class="fire-power" aria-hidden="true">55%</span>
+              </button>
             </div>
           </div>
         </div>
+        <div class="run-combat-actions" id="run-combat-actions" hidden>
+          <div class="lab-field"><select id="run-weapon" aria-label="무기"></select></div>
+          <div class="lab-field item-row">
+            <select id="run-item" aria-label="아이템"></select>
+            <button class="soft" id="use-run-item" type="button">사용</button>
+          </div>
+          <button class="soft" id="battle-home" type="button">메인 메뉴</button>
+        </div>
         <aside class="lab-tools" id="lab-tools" aria-label="실험실 설정" hidden>
           <div>
-            <h2>배치 도구</h2>
+            <div class="lab-tool-heading">
+              <h2>배치 도구</h2>
+              <button class="soft" id="reset" type="button">전장 초기화</button>
+            </div>
             <div class="placement-grid" role="group" aria-label="배치 모드">
               <button class="soft" data-tool="aim" aria-pressed="true" type="button">조준</button>
               <button class="soft" data-tool="dummy" aria-pressed="false" type="button">더미</button>
@@ -314,30 +387,18 @@
             <p class="tool-help" id="placement-hint" aria-live="polite">전장을 클릭해 조준합니다.</p>
           </div>
           <label class="lab-field" for="weapon">무기
-            <select id="weapon">
-              <option value="shell">기본탄</option>
-              <option value="scatter">산개탄 · 3발</option>
-              <option value="heavy">중포탄 · 넓은 폭발</option>
-            </select>
+            <select id="weapon"></select>
           </label>
           <div class="lab-field">
             <label for="item">아이템</label>
             <div class="item-row">
-              <select id="item">
-                <option value="boost">강화 장약 · 다음 발</option>
-                <option value="repair">수리 키트 · HP +35</option>
-                <option value="jetpack">제트팩 · 위치 이동</option>
-              </select>
+              <select id="item"></select>
               <button class="soft" id="use-item" type="button">사용</button>
             </div>
           </div>
           <div>
             <h2>Perk</h2>
-            <div class="perk-options">
-              <label><input type="checkbox" value="barrel"> 강화 포신 <span>피해 +8</span></label>
-              <label><input type="checkbox" value="fuse"> 광역 신관 <span>반경 +25%</span></label>
-              <label><input type="checkbox" value="arc"> 고각 연습 <span>60° 이상 직격 반경 +35%</span></label>
-            </div>
+            <div class="perk-options"></div>
           </div>
           <button class="soft" id="restore-targets" type="button">더미 체력 초기화</button>
         </aside>
@@ -345,6 +406,19 @@
     </main>
   </div>
 
+  <template id="health-meter-template">
+    <div class="health-line">
+      <span class="health-name"></span>
+      <span class="health-readout"><strong></strong><span class="health-max"></span></span>
+    </div>
+    <div class="health-track" role="meter" aria-valuemin="0">
+      <span class="health-trail"></span>
+      <span class="health-fill"></span>
+    </div>
+  </template>
+  <script src="game/health-meter.js"></script>
+  <script src="game/act-map.js"></script>
+  <script src="game/combat-content.js"></script>
   <script>
     const arena = document.querySelector("#arena");
     const canvas = document.querySelector("#battlefield");
@@ -355,20 +429,64 @@
     const controls = document.querySelector("#range-controls");
     const actionButtons = [...controls.querySelectorAll("[data-action]")];
     const angleOutput = document.querySelector("#angle");
-    const powerOutput = document.querySelector("#power");
     const powerMeter = document.querySelector("#power-meter");
     const fireButton = document.querySelector("#fire");
+    const fireCaption = fireButton.querySelector(".fire-label");
+    const firePower = fireButton.querySelector(".fire-power");
     const shotStatus = document.querySelector("#shot-status");
-    const tankStatus = document.querySelector("#tank-status");
     const lab = document.querySelector("#lab-tools");
     const labLayout = document.querySelector("#lab-layout");
+    const previewLoading = document.querySelector("#preview-loading");
     const toolButtons = [...lab.querySelectorAll("[data-tool]")];
-    const perkInputs = [...lab.querySelectorAll(".perk-options input")];
+    const perkOptions = lab.querySelector(".perk-options");
     const placementHint = document.querySelector("#placement-hint");
     const weaponSelect = document.querySelector("#weapon");
     const itemSelect = document.querySelector("#item");
     const useItem = document.querySelector("#use-item");
     const restoreTargets = document.querySelector("#restore-targets");
+    const characterScreen = document.querySelector("#character-screen");
+    const characterRoster = document.querySelector("#character-roster");
+    const characterMessage = document.querySelector("#character-message");
+    const characterDetails = document.querySelector("#character-details");
+    const characterName = document.querySelector("#character-name");
+    const characterHealth = document.querySelector("#character-health");
+    const confirmCharacter = document.querySelector("#confirm-character");
+    const characterPreview = document.querySelector("#character-preview");
+    const characterContext = characterPreview.getContext("2d");
+    const actScreen = document.querySelector("#act-screen");
+    const actMessage = document.querySelector("#act-message");
+    const actHealth = document.querySelector("#act-health");
+    const mapScroll = document.querySelector("#map-scroll");
+    const mapRoute = document.querySelector("#map-route");
+    const combatScreen = document.querySelector("#combat-screen");
+    const combatTitle = document.querySelector("#combat-title");
+    const battleTurn = document.querySelector("#battle-turn");
+    const battleShot = document.querySelector("#battle-shot");
+    const battleResult = document.querySelector("#battle-result");
+    const battleOutcome = document.querySelector("#battle-outcome");
+    const battleRewardSummary = document.querySelector("#battle-reward-summary");
+    const battleRewardChoices = document.querySelector("#battle-reward-choices");
+    const returnMap = document.querySelector("#return-map");
+    const continueRun = document.querySelector("#continue-run");
+    const saveMessage = document.querySelector("#save-message");
+    const runCombatActions = document.querySelector("#run-combat-actions");
+    const runWeapon = document.querySelector("#run-weapon");
+    const runItem = document.querySelector("#run-item");
+    const useRunItem = document.querySelector("#use-run-item");
+    const battleHome = document.querySelector("#battle-home");
+    const turnMarker = document.querySelector("#combat-turn-marker");
+    const combatPerks = document.querySelector("#combat-perks");
+    const combatPerkLine = document.querySelector("#combat-perk-line");
+    const combatPerkOverflow = document.querySelector("#combat-perk-overflow");
+    const combatPerkMore = combatPerkOverflow.querySelector("summary");
+    const combatPerkList = document.querySelector("#combat-perk-list");
+    const combatPerkTooltip = document.querySelector("#combat-perk-tooltip");
+    let combatPerkButtons = [];
+    let inlinePerkCount = -1;
+    let inspectedPerk;
+    const playerHealth = createHealthMeter(document.querySelector("#combat-player"));
+    const enemyMeter = document.querySelector("#combat-enemy");
+    const enemyHealth = createHealthMeter(enemyMeter);
 
     const WORLD_WIDTH = 1200;
     const WORLD_HEIGHT = 520;
@@ -378,15 +496,19 @@
     const TERRAIN_STEP = 3;
     const SHELL_STEP = 1 / 240;
     const SHOT_RADIUS = 3;
+    const MAX_IMPACT_DAMAGE = 100;
     const BARREL_LENGTH = 33;
+    const BARREL_HEIGHT = 21;
+    const TANK_GROUND_GAP = 1;
     const PORTAL_RADIUS = 19;
     const START_TANK = { x: 264, angle: 42, power: 55, hp: 100 };
-
-    const weapons = {
-      shell: { damage: 34, radius: 44, carve: 36, spread: [0], color: "#ffcc83" },
-      scatter: { damage: 21, radius: 30, carve: 25, spread: [-8, 0, 8], color: "#a7ecff" },
-      heavy: { damage: 50, radius: 69, carve: 60, spread: [0], color: "#ff9d8e" }
+    const SAVE_KEY = "fortrogue.save";
+    const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+    const ROOM_LABELS = {
+      battle: "전투", elite: "정예", event: "이벤트", shop: "상점", treasure: "보물", rest: "휴식", boss: "보스"
     };
+
+    const FIRST_STAGE = "1";
 
     const toolHelp = {
       aim: "전장을 클릭해 조준합니다.",
@@ -406,8 +528,28 @@
 
     const held = new Map();
     const activePerks = new Set();
-    const terrain = new Float32Array(WORLD_WIDTH / TERRAIN_STEP + 1).fill(GROUND);
+    const reducedCombatMotion = matchMedia("(prefers-reduced-motion: reduce)");
+    let terrain = new Float32Array(WORLD_WIDTH / TERRAIN_STEP + 1).fill(GROUND);
     let mode = "main";
+    let mainPage = "home";
+    let catalogRequest;
+    let stageRequest;
+    let catalog;
+    let stage;
+    let selectedCharacter;
+    let selectedArt;
+    const characterArtRequests = new Map();
+    let run;
+    const save = readSave();
+    const mapNodes = new Map();
+    const highlightedMapElements = [];
+    let hoveredMapNode;
+    let focusedMapNode;
+    let highlightedMapNode;
+    let mapDrag;
+    let suppressMapClick = false;
+    let battle;
+    const fields = {};
     let tank = { ...START_TANK };
     let dummies = [{ x: 666, hp: 100 }];
     let obstacles = [];
@@ -431,6 +573,471 @@
 
     function radians(degrees) {
       return degrees * Math.PI / 180;
+    }
+
+    async function readData(path) {
+      const response = await fetch(path);
+      if (!response.ok) throw new Error(response.status + " " + path);
+      return response.json();
+    }
+
+    function loadCatalog() {
+      catalogRequest ??= Promise.all(["characters", "weapons", "perks", "items"].map(id => readData(`data/${id}.json`)))
+        .then(([characters, weapons, perks, items]) => {
+          for (const [select, definitions] of [[weaponSelect, weapons], [itemSelect, items]]) {
+            select.replaceChildren(...Object.entries(definitions).map(([id, definition]) =>
+              new Option(`${definition.name} · ${definition.description}`, id)));
+          }
+          for (const [id, perk] of Object.entries(perks)) {
+            if (!perk.lab) continue;
+            const label = document.createElement("label");
+            const input = document.createElement("input");
+            input.type = "checkbox";
+            input.value = id;
+            const name = document.createElement("span");
+            name.textContent = perk.name;
+            const description = document.createElement("span");
+            description.className = "perk-effect";
+            description.textContent = perk.description;
+            label.append(input, name, description);
+            perkOptions.append(label);
+          }
+          catalog = { characters, weapons, perks, items };
+        }).catch(error => {
+          catalogRequest = undefined;
+          throw error;
+        });
+      return catalogRequest;
+    }
+
+    function loadStage() {
+      stageRequest ??= Promise.all([readData("data/stages/index.json"), readData("data/terrains.json"), readData("data/enemies.json")])
+        .then(async ([stages, terrains, enemies]) => {
+          const definition = stages[FIRST_STAGE];
+          const [rewards, encounters] = await Promise.all([
+            readData(definition.rewards),
+            Promise.all(definition.Normal.map(async path => {
+              const preset = await readData(path);
+              return { ...preset, points: terrains[preset.terrainId], backdrop: await loadImage(preset.background) };
+            }))
+          ]);
+          stage = { rewards, encounters, enemies };
+        }).catch(error => {
+          stageRequest = undefined;
+          throw error;
+        });
+      return stageRequest;
+    }
+
+    async function loadImage(path) {
+      if (!path) throw new Error("Missing image path");
+      const image = new Image();
+      image.src = path;
+      await image.decode();
+      return image;
+    }
+
+    function loadCharacterArt(character) {
+      if (!characterArtRequests.has(character.id)) {
+        const art = Promise.all([loadImage(character.assets?.hull), loadImage(character.assets?.barrel)])
+          .then(([hull, barrel]) => ({ hull, barrel }))
+          .catch(error => {
+            characterArtRequests.delete(character.id);
+            throw error;
+          });
+        characterArtRequests.set(character.id, art);
+      }
+      return characterArtRequests.get(character.id);
+    }
+
+    function readSave() {
+      try {
+        const stored = JSON.parse(localStorage.getItem(SAVE_KEY));
+        if (stored && typeof stored === "object" && !Array.isArray(stored)) return stored;
+      } catch {
+        // A blocked or unreadable save still allows a session with the default roster.
+      }
+      return {};
+    }
+
+    function writeSave() {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+      } catch {
+        // The current session can still resume from its in-memory save.
+      }
+    }
+
+    function loadUnlockedCharacters(definitions) {
+      const unlocked = { ...save.unlockedCharacters };
+      for (const character of definitions) {
+        if (typeof unlocked[character.id] !== "boolean") unlocked[character.id] = character.unlockedByDefault;
+      }
+      save.unlockedCharacters = unlocked;
+      writeSave();
+      return unlocked;
+    }
+
+    function saveRun(field) {
+      const { act, path, character, hp, loadout } = run;
+      save.run = {
+        version: 1,
+        characterId: character.id,
+        map: act.map(row => row.map(({ column, type, next }) => ({ column, type, next: next.map(node => node.column) }))),
+        path: path.map(node => node.column),
+        hp: field?.tank.hp ?? hp,
+        loadout: {
+          perks: [...loadout.perks], weapons: [...loadout.weapons].map(([id, state]) => [id, { ...state }]),
+          items: [...loadout.items], scrap: loadout.scrap
+        }
+      };
+      if (field) {
+        const { node, turn, phase, result, status, reward, weaponId } = field.battle;
+        save.run.combat = {
+          column: node.column, turn, phase, result, status, reward: reward && { ...reward }, weaponId,
+          tank: { ...field.tank }, dummies: field.dummies.map(enemy => ({ ...enemy })),
+          terrain: [...field.terrain], boosted: field.boosted
+        };
+      }
+      writeSave();
+    }
+
+    async function resumeRun() {
+      const saved = save.run;
+      if (saved?.version !== 1) return;
+      continueRun.disabled = true;
+      saveMessage.hidden = true;
+      try {
+        await Promise.all([loadCatalog(), loadStage()]);
+        const character = catalog.characters.find(({ id, enabled }) => enabled && id === saved.characterId);
+        const art = await loadCharacterArt(character);
+        const act = saved.map.map((row, index) => row.map(({ column, type }) => ({ floor: index + 1, column, type, next: [] })));
+        saved.map.forEach((row, index) => row.forEach(({ next }, position) => {
+          act[index][position].next = next.map(column => act[index + 1].find(node => node.column === column));
+        }));
+        const path = saved.path.map((column, index) => act[index].find(node => node.column === column));
+        const { perks, weapons, items, scrap } = saved.loadout;
+        const loadout = {
+          perks: new Set(perks), weapons: new Map(weapons.map(([id, state]) => [id, { ...state }])),
+          items: new Map(items), scrap
+        };
+        const restoredRun = { act, path, character, art, hp: saved.hp, loadout };
+        if (save.run !== saved || mainPage !== "home" || mode !== "main") return;
+        if (saved.combat) {
+          const { column, tank, dummies, terrain, boosted, reward, ...state } = saved.combat;
+          const node = act[path.length].find(room => room.column === column);
+          const field = createBattleField(character, art, stage.encounters[node.floor - 1], node, loadout, saved.hp);
+          Object.assign(field, { tank: { ...tank }, dummies: dummies.map(enemy => ({ ...enemy })), terrain: Float32Array.from(terrain), boosted });
+          Object.assign(field.battle, state, { reward: reward && { ...reward } });
+          fields.battle = field;
+        }
+        run = restoredRun;
+        if (saved.combat) showMainPage("battle");
+        else openActMap();
+      } catch {
+        saveMessage.textContent = "저장된 게임을 불러올 수 없습니다.";
+        saveMessage.hidden = false;
+      } finally {
+        continueRun.disabled = false;
+      }
+    }
+
+    function renderCharacters() {
+      characterRoster.replaceChildren();
+      const available = catalog.characters.filter(character => character.enabled);
+      const unlocked = loadUnlockedCharacters(available);
+      if (!available.includes(selectedCharacter) || unlocked[selectedCharacter.id] !== true) {
+        selectedCharacter = available.find(character => unlocked[character.id] === true);
+      }
+      for (const character of available) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "character-option";
+        button.disabled = unlocked[character.id] !== true;
+        button.setAttribute("aria-pressed", String(character === selectedCharacter));
+        button.title = button.disabled ? `${character.name} · 잠김` : character.name;
+        button.setAttribute("aria-label", button.title);
+        if (character.assets?.hull) {
+          const portrait = document.createElement("img");
+          portrait.src = character.assets.hull;
+          portrait.alt = "";
+          button.append(portrait);
+        } else {
+          button.append(runIcon("battle"));
+        }
+        button.addEventListener("click", () => {
+          characterRoster.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
+          selectedCharacter = character;
+          button.setAttribute("aria-pressed", "true");
+          updateCharacterPreview();
+        });
+        characterRoster.append(button);
+      }
+      updateCharacterPreview();
+    }
+
+    async function updateCharacterPreview() {
+      const character = selectedCharacter;
+      selectedArt = undefined;
+      confirmCharacter.disabled = true;
+      characterScreen.removeAttribute("data-ready");
+      characterContext.clearRect(0, 0, characterPreview.width, characterPreview.height);
+      characterMessage.textContent = character ? "" : "선택할 수 있는 캐릭터가 없습니다.";
+      characterDetails.hidden = !character;
+      if (!character) return;
+      characterName.textContent = character.name;
+      characterHealth.textContent = maximumHealth(character, perkEffects(character.startingPerkIds, catalog.perks));
+
+      try {
+        const art = await loadCharacterArt(character);
+        if (selectedCharacter !== character) return;
+        characterContext.save();
+        characterContext.translate(characterPreview.width / 2, characterPreview.height * .76);
+        characterContext.scale(8, 8);
+        drawCharacterArt(characterContext, art, START_TANK.angle);
+        characterContext.restore();
+        selectedArt = art;
+        characterScreen.setAttribute("data-ready", "");
+        confirmCharacter.disabled = false;
+      } catch {
+        if (selectedCharacter === character) characterMessage.textContent = "캐릭터 데이터를 불러올 수 없습니다.";
+      }
+    }
+
+    async function openCharacters() {
+      showMainPage("characters");
+      if (!catalog || !stage) {
+        characterMessage.textContent = "캐릭터 데이터 불러오는 중";
+        try {
+          await Promise.all([loadCatalog(), loadStage()]);
+        } catch {
+          characterMessage.textContent = location.protocol === "file:"
+            ? ""
+            : "캐릭터 데이터를 불러올 수 없습니다. 새 게임을 다시 눌러 주세요.";
+          return;
+        }
+      }
+      if (mainPage === "characters" && mode === "main") renderCharacters();
+    }
+
+    function runIcon(type) {
+      const icon = document.createElementNS(SVG_NAMESPACE, "svg");
+      icon.classList.add("run-icon");
+      icon.setAttribute("viewBox", "0 0 40 40");
+      icon.setAttribute("aria-hidden", "true");
+      const use = document.createElementNS(SVG_NAMESPACE, "use");
+      use.setAttribute("href", "game/run-icons.svg#" + type);
+      icon.append(use);
+      return icon;
+    }
+
+    function mapPosition(node) {
+      const x = node.column + .5;
+      const y = ACT_FLOORS + 1.5 - node.floor;
+      if (node.type === "boss" || node.floor === 1) return { x, y };
+      return {
+        x: x + ((node.column * 11 + node.floor * 7) % 5 - 2) * .095,
+        y: y + ((node.column * 7 + node.floor * 11) % 5 - 2) * .07
+      };
+    }
+
+    function syncMapHighlight() {
+      const root = mapScroll.hasAttribute("data-dragging") ? undefined : hoveredMapNode ?? focusedMapNode;
+      if (root === highlightedMapNode) return;
+      for (const element of highlightedMapElements) element.classList.remove("is-highlighted");
+      highlightedMapElements.length = 0;
+      highlightedMapNode = root;
+      mapRoute.toggleAttribute("data-highlight", Boolean(root));
+      if (!root) return;
+
+      const queue = [root];
+      const seen = new Set();
+      while (queue.length) {
+        const node = queue.pop();
+        if (seen.has(node)) continue;
+        seen.add(node);
+        const { element, links } = mapNodes.get(node);
+        highlightedMapElements.push(element, ...links);
+        queue.push(...node.next);
+      }
+      for (const element of highlightedMapElements) element.classList.add("is-highlighted");
+    }
+
+    function availableBattles() {
+      const { act, path } = run;
+      const next = path.at(-1)?.next ?? act[0];
+      return next.filter(node => node.type === "battle" && stage.encounters[node.floor - 1]);
+    }
+
+    function runMaxHealth(character, loadout) {
+      return maximumHealth(character, perkEffects(loadout.perks, catalog.perks));
+    }
+
+    function renderAct() {
+      const { act, path, character, hp, loadout } = run;
+      const available = availableBattles();
+      hoveredMapNode = undefined;
+      focusedMapNode = undefined;
+      syncMapHighlight();
+      mapNodes.clear();
+      const lines = document.createElementNS(SVG_NAMESPACE, "svg");
+      lines.classList.add("map-connections");
+      lines.setAttribute("viewBox", `0 0 ${ACT_WIDTH} ${ACT_FLOORS + 1}`);
+      lines.setAttribute("preserveAspectRatio", "none");
+      lines.setAttribute("aria-hidden", "true");
+      mapRoute.replaceChildren(lines);
+      for (const row of act) {
+        for (const [index, node] of row.entries()) {
+          const unlocked = available.includes(node);
+          const visited = path.includes(node);
+          const { x, y } = mapPosition(node);
+          const label = ROOM_LABELS[node.type];
+          const name = node.type === "boss" ? label : `${node.floor}층 ${label} · 경로 ${index + 1}`;
+          const element = document.createElement(unlocked ? "button" : "span");
+          element.className = "map-node";
+          element.style.left = x / ACT_WIDTH * 100 + "%";
+          element.style.top = y / (ACT_FLOORS + 1) * 100 + "%";
+          element.dataset.room = node.type;
+          element.append(runIcon(node.type));
+          if (visited) element.dataset.result = "✓";
+          element.title = name;
+          element.setAttribute("aria-label", visited ? `${name} · 승리` : name);
+          if (unlocked) {
+            element.type = "button";
+            element.addEventListener("click", () => startBattle(node));
+            element.addEventListener("pointerenter", event => {
+              if (event.pointerType !== "mouse") return;
+              hoveredMapNode = node;
+              syncMapHighlight();
+            });
+            element.addEventListener("pointerleave", () => {
+              if (hoveredMapNode === node) hoveredMapNode = undefined;
+              syncMapHighlight();
+            });
+            element.addEventListener("focus", () => {
+              if (!element.matches(":focus-visible")) return;
+              focusedMapNode = node;
+              syncMapHighlight();
+            });
+            element.addEventListener("blur", () => {
+              if (focusedMapNode === node) focusedMapNode = undefined;
+              syncMapHighlight();
+            });
+          } else {
+            element.setAttribute("role", "img");
+          }
+          mapRoute.append(element);
+          const links = [];
+          mapNodes.set(node, { element, links });
+          for (const destination of node.next) {
+            const next = mapPosition(destination);
+            const bend = (y - next.y) * .42;
+            const line = document.createElementNS(SVG_NAMESPACE, "path");
+            line.setAttribute("d", `M ${x} ${y} C ${x} ${y - bend}, ${next.x} ${next.y + bend}, ${next.x} ${next.y}`);
+            if (visited && (path.includes(destination) || available.includes(destination))) line.classList.add("is-open");
+            lines.append(line);
+            links.push(line);
+          }
+        }
+      }
+      actHealth.textContent = `${character.name}  ${hp} / ${runMaxHealth(character, loadout)}`;
+      actMessage.textContent = available.length
+        ? `진입할 ${available[0].floor}층 전투를 선택하세요${path.length ? ` · 고철 ${loadout.scrap}` : ""}`
+        : `${path.at(-1).floor}층 전투 승리 · 고철 ${loadout.scrap}`;
+    }
+
+    function openActMap() {
+      renderAct();
+      showMainPage("map");
+      const next = availableBattles()[0] ?? run.path.at(-1);
+      mapScroll.scrollTop = mapNodes.get(next).element.offsetTop - mapScroll.clientHeight / 2;
+    }
+
+    function showMainPage(page) {
+      mainPage = page;
+      selectMode(page === "battle" ? "battle" : "main", page === "battle");
+      if (page === "characters") document.querySelector("#character-title").focus();
+      if (page === "map") document.querySelector("#act-title").focus({ preventScroll: true });
+      if (page === "home") (continueRun.hidden ? document.querySelector("#enter-main") : continueRun).focus();
+    }
+
+    function captureField() {
+      return { terrain, tank, dummies, obstacles, pendingPortal, tool, cursor, jetpack, boosted,
+        volley, shotQueue, impacts, floatingDamage, battle };
+    }
+
+    function restoreField(field) {
+      ({ terrain, tank, dummies, obstacles, pendingPortal, tool, cursor, jetpack, boosted,
+        volley, shotQueue, impacts, floatingDamage, battle } = field);
+    }
+
+    function createBattleField(character, art, encounter, node = null,
+      loadout = createRunLoadout(character, catalog.weapons), hp) {
+      const heights = new Float32Array(terrain.length);
+      const points = encounter.points;
+      let segment = 1;
+      for (let column = 0; column < heights.length; column++) {
+        const x = column * TERRAIN_STEP;
+        while (segment < points.length - 1 && x > points[segment][0]) segment++;
+        const [leftX, leftY] = points[segment - 1];
+        const [rightX, rightY] = points[segment];
+        const t = (x - leftX) / (rightX - leftX);
+        heights[column] = leftY + (rightY - leftY) * t * t * (3 - 2 * t);
+      }
+      const enemies = encounter.enemies.map(({ enemyId, x }) => {
+        const definition = stage.enemies[enemyId];
+        return { ...definition, x, hp: definition.health, angle: 141 };
+      });
+      const maxHp = runMaxHealth(character, loadout);
+      const weaponId = readyWeapon(loadout, 1);
+      const firstWeapon = catalog.weapons[weaponId];
+      return {
+        terrain: heights, tank: { ...START_TANK, x: encounter.playerX, hp: hp ?? maxHp, maxHp, power: 74 },
+        dummies: enemies, obstacles: [], pendingPortal: null, tool: "aim", cursor: null, jetpack: false,
+        boosted: false, volley: null, shotQueue: [], impacts: [], floatingDamage: [],
+        battle: { node, character, art, encounter, loadout, weaponId, phase: "player", turn: 1, enemyIndex: 0,
+          enemyDelay: 0, result: null, status: firstWeapon ? `${firstWeapon.name} · 발사 준비` : "발사 준비" }
+      };
+    }
+
+    function startBattle(node) {
+      if (mode !== "main" || mainPage !== "map" || !availableBattles().includes(node)) return;
+      const { character, art, loadout, hp } = run;
+      for (const weapon of loadout.weapons.values()) weapon.readyTurn = 1;
+      const field = createBattleField(character, art, stage.encounters[node.floor - 1], node, loadout, hp);
+      fields.battle = field;
+      saveRun(field);
+      showMainPage("battle");
+    }
+
+    async function openPreview(focusBattlefield) {
+      if (fields.preview) {
+        selectMode("preview", focusBattlefield);
+        return;
+      }
+      previewLoading.textContent = "전투 불러오는 중";
+      selectMode("preview");
+      try {
+        await Promise.all([loadCatalog(), loadStage()]);
+        const character = catalog.characters.find(character => character.enabled && character.unlockedByDefault);
+        if (!character) throw new Error("Preview character unavailable");
+        const art = await loadCharacterArt(character);
+        fields.preview ??= createBattleField(character, art, stage.encounters[0]);
+      } catch {
+        previewLoading.textContent = "전투를 불러올 수 없습니다. UI시안 탭을 다시 눌러 주세요.";
+        return;
+      }
+      if (mode === "preview" && !battle) {
+        restoreField(fields.preview);
+        selectMode("preview", focusBattlefield && document.activeElement === document.querySelector("#preview-tab"));
+      }
+    }
+
+    function restartPreview() {
+      clearInput();
+      fields.preview = createBattleField(battle.character, battle.art, battle.encounter);
+      restoreField(fields.preview);
+      selectMode("preview", true);
     }
 
     function surfaceAt(x) {
@@ -459,24 +1066,20 @@
       return changed;
     }
 
-    function shotSpec() {
-      const weapon = weapons[weaponSelect.value];
-      const damageBonus = activePerks.has("barrel") ? 8 : 0;
-      return {
-        ...weapon,
-        damage: (weapon.damage + damageBonus) * (boosted ? 1.25 : 1),
-        radius: weapon.radius * (activePerks.has("fuse") ? 1.25 : 1),
-        arc: activePerks.has("arc") && Math.min(tank.angle, 180 - tank.angle) >= 60
-      };
+    function shotSpec(weaponId) {
+      const ids = new Set(battle?.loadout.perks);
+      if (mode !== "battle") for (const id of activePerks) ids.add(id);
+      return applyShotEffects(catalog.weapons[weaponId], perkEffects(ids, catalog.perks, weaponId), tank.angle, boosted);
     }
 
-    function makeShell(spec, spread, power) {
-      const angle = radians(clamp(tank.angle + spread, 3, 177));
+    function makeShell(spec, spread, power, shooter = tank) {
+      const angle = radians(clamp(shooter.angle + spread, 3, 177));
       const speed = 120 + 560 * power / 100;
       return {
         spec,
-        x: tank.x + Math.cos(angle) * BARREL_LENGTH,
-        y: surfaceAt(tank.x) - 22 - Math.sin(angle) * BARREL_LENGTH,
+        shooter,
+        x: shooter.x + Math.cos(angle) * BARREL_LENGTH,
+        y: surfaceAt(shooter.x) - TANK_GROUND_GAP - BARREL_HEIGHT - Math.sin(angle) * BARREL_LENGTH,
         vx: Math.cos(angle) * speed,
         vy: -Math.sin(angle) * speed,
         age: 0,
@@ -529,6 +1132,11 @@
 
     function advanceShell(shell, dt) {
       shell.age += dt;
+      if (shell.drillEnd !== undefined) {
+        shell.y = Math.min(shell.drillEnd, shell.y + shell.spec.drill.speed * dt);
+        if (shell.y === shell.drillEnd) return { type: "impact", direct: null };
+        return null;
+      }
       shell.x += shell.vx * dt;
       shell.y += (shell.vy + GRAVITY * dt / 2) * dt;
       shell.vy += GRAVITY * dt;
@@ -537,13 +1145,18 @@
         if (hitObstacle(shell, obstacle)) return { type: obstacle.type };
       }
 
-      const contact = target => target.hp > 0 &&
+      const contact = target => target.hp > 0 && (target !== shell.shooter || shell.age > .2) &&
         Math.hypot(shell.x - target.x, shell.y - targetCenter(target)) < 21 + SHOT_RADIUS;
-      const direct = dummies.find(contact) || (shell.age > .2 && contact(tank) ? tank : null);
+      const direct = dummies.find(contact) || (contact(tank) ? tank : null);
       if (direct) return { type: "impact", direct };
       const surface = surfaceAt(shell.x);
       if (shell.y >= surface) {
         shell.y = surface;
+        if (shell.spec.drill && surface < FLOOR) {
+          shell.drillEnd = Math.min(FLOOR, surface + shell.spec.drill.depth);
+          shell.drillSurface = surface;
+          return null;
+        }
         return { type: "impact", direct: null };
       }
       return null;
@@ -551,7 +1164,7 @@
 
     function resolveImpact(shell, direct) {
       const { spec, x, y } = shell;
-      const radius = spec.radius * (direct && spec.arc ? 1.35 : 1);
+      const radius = spec.radius * (direct ? spec.directRadiusMultiplier ?? 1 : 1);
       const effect = { x, y, radius, age: 0, color: spec.color };
       impacts.push(effect);
       volley.impacts++;
@@ -561,16 +1174,28 @@
         const centerY = targetCenter(target);
         const distance = Math.hypot(x - target.x, y - centerY);
         if (target !== direct && distance >= radius) continue;
-        const damage = target === direct ? spec.damage : Math.max(1, spec.damage * (1 - distance / radius));
+        const isDirect = target === direct;
+        const damage = isDirect ? spec.damage : Math.max(1, spec.damage * (1 - distance / radius));
         const applied = Math.min(target.hp, Math.round(damage));
+        const strength = isDirect ? Math.min(1, applied / MAX_IMPACT_DAMAGE) ** .7 : 0;
         target.hp -= applied;
-        floatingDamage.push({ x: target.x, y: centerY - 22, amount: applied, age: 0,
-          direct: target === direct, offset: volley.hits % 3 * 13 });
+        const labelY = isDirect ? Math.min(centerY - 22, y - 17 - strength * 18) : centerY - 22;
+        floatingDamage.push({ x: target.x, y: labelY, amount: applied, age: 0,
+          strength, offset: volley.hits % 3 * 13 });
         volley.damage += applied;
         volley.hits++;
-        if (target === direct) volley.directs++;
+        if (isDirect) {
+          volley.directs++;
+          effect.hit = { target, strength, direction: Math.atan2(shell.vy, shell.vx) };
+        }
       }
       const carveRadius = spec.carve * radius / spec.radius;
+      // Connect the underground blast to the entry point in the height field.
+      if (shell.drillSurface !== undefined) {
+        for (let depth = shell.drillSurface; depth < y; depth += carveRadius) {
+          if (editTerrain(x, depth, carveRadius, false)) volley.carved = true;
+        }
+      }
       if (editTerrain(x, y, carveRadius, false)) volley.carved = true;
     }
 
@@ -578,60 +1203,124 @@
       return charge ? charge.power : tank.power;
     }
 
+    function canAim() {
+      return (mode === "test" && Boolean(catalog)) || (battle?.phase === "player" && !volley);
+    }
+
+    function setShotStatus(message) {
+      if (battle) battle.status = message;
+      else shotStatus.textContent = message;
+    }
+
     function clearInput() {
       held.clear();
       charge = null;
       brush = null;
-      if (shotStatus.textContent === "충전 중") shotStatus.textContent = "발사 준비";
+      if ((battle?.status ?? shotStatus.textContent) === "충전 중") setShotStatus("발사 준비");
       syncControls();
     }
 
     function selectMode(next, focusBattlefield = false) {
-      if (mode !== next) clearInput();
+      if (mode !== next) {
+        clearInput();
+        if (mode !== "preview" || battle) fields[mode === "main" ? "test" : mode] = captureField();
+        const field = fields[next === "main" ? "test" : next];
+        if (field) restoreField(field);
+        else battle = null;
+      }
       mode = next;
       arena.dataset.mode = next;
       labLayout.dataset.mode = next;
+      const selectedMode = next === "battle" ? "main" : next;
       for (const tab of tabs) {
-        const selected = tab.dataset.mode === next;
+        const selected = tab.dataset.mode === selectedMode;
         tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
-        document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+        const panel = document.getElementById(tab.getAttribute("aria-controls"));
+        panel.hidden = !selected;
+        if (selected && labLayout.parentElement !== panel) panel.append(labLayout);
       }
-      controls.hidden = next !== "test";
+      characterScreen.hidden = next !== "main" || mainPage !== "characters";
+      actScreen.hidden = next !== "main" || mainPage !== "map";
+      labLayout.hidden = (next === "main" && mainPage !== "home") || (next === "preview" && !battle);
+      previewLoading.hidden = Boolean(battle);
+      document.querySelector("#home-screen").hidden = next !== "main";
+      continueRun.hidden = save.run?.version !== 1;
+      combatScreen.hidden = next === "main";
+      const floor = battle?.node?.floor ?? 1;
+      combatTitle.textContent = next === "test" ? "전투 실험실" : `${floor}층 전투`;
+      shotStatus.hidden = next !== "test";
+      battleTurn.hidden = battleShot.hidden = !battle;
+      controls.hidden = next === "main";
+      runCombatActions.hidden = next !== "battle";
       lab.hidden = next !== "test";
-      canvas.tabIndex = next === "test" ? 0 : -1;
-      if (next === "test" && focusBattlefield) canvas.focus({ preventScroll: true });
-      render();
+      canvas.tabIndex = next === "main" ? -1 : 0;
+      canvas.setAttribute("aria-label", battle ? `FortRogue ${floor}층 전장` : "FortRogue 전투 실험실 전장");
+      syncRunLoadout();
+      syncBattleReward();
+      syncCombatPerks();
+      syncControls();
+      if (!labLayout.hidden && next !== "main" && focusBattlefield) {
+        (battleResult.hidden ? canvas : battleRewardChoices.hidden ? returnMap : battleRewardChoices.firstElementChild)
+          .focus({ preventScroll: true });
+      }
+      if (!labLayout.hidden) render();
     }
 
     function fire() {
-      if (volley || jetpack || tank.hp === 0) return;
+      if (!canAim() || volley || jetpack || tank.hp === 0) return;
+      const id = currentWeaponId();
+      if (!id) return;
       tank.power = currentPower();
-      const spec = shotSpec();
-      shotQueue = spec.spread.map(spread => makeShell(spec, spread, tank.power));
-      volley = { elapsed: 0, damage: 0, directs: 0, hits: 0, carved: false, impacts: 0 };
+      const spec = shotSpec(id);
+      launchVolley(spec.spread.map(spread => makeShell(spec, spread, tank.power)));
+      if (battle) spendWeapon(battle.loadout, id, catalog.weapons[id], battle.turn);
+      syncRunLoadout();
       charge = null;
       boosted = false;
-      shotStatus.textContent = "탄 비행 중";
+      setShotStatus("탄 비행 중");
       syncControls();
     }
 
+    function launchVolley(shells) {
+      shotQueue = shells;
+      volley = { elapsed: 0, damage: 0, directs: 0, hits: 0, carved: false, impacts: 0 };
+    }
+
+    function fireEnemy() {
+      const enemy = dummies[battle.enemyIndex];
+      const offset = [-15, 23, 0][(battle.turn - 1) % 3];
+      const targetX = tank.x + offset;
+      const targetY = targetCenter(tank);
+      const time = 1.26 + (enemy.x - targetX) / WORLD_WIDTH * .5;
+      const vy = (targetY - surfaceAt(enemy.x) + TANK_GROUND_GAP + BARREL_HEIGHT) / time - GRAVITY * time / 2;
+      enemy.angle = Math.atan2(-vy, (targetX - enemy.x) / time) * 180 / Math.PI;
+      const spec = { ...catalog.weapons[enemy.weaponId], damage: enemy.shotDamage, color: enemy.shotColor };
+      const shell = makeShell(spec, 0, 0, enemy);
+      shell.vx = (targetX - shell.x) / time;
+      shell.vy = (targetY - shell.y) / time - GRAVITY * time / 2;
+      launchVolley([shell]);
+      setShotStatus("적 포탄 비행 중");
+    }
+
     function beginInput(token, action) {
-      if (held.has(token)) return;
+      if (!canAim() || held.has(token)) return;
       if (action === "fire") {
-        if (volley || charge || jetpack || tank.hp === 0) return;
-        charge = { token, power: 12 };
-        shotStatus.textContent = "충전 중";
+        if (volley || charge || jetpack || tank.hp === 0 || !currentWeaponId()) return;
+        charge = { token, power: 12, elapsed: 0 };
+        setShotStatus("충전 중");
       }
       held.set(token, action);
       syncControls();
     }
 
     function moveTank(distance) {
-      if (tank.hp > 0 && !volley) tank.x = clamp(tank.x + distance, 40, WORLD_WIDTH - 40);
+      const boundary = battle ? dummies[0].x - 54 : WORLD_WIDTH - 40;
+      if (tank.hp > 0 && !volley) tank.x = clamp(tank.x + distance, 40, boundary);
     }
 
     function nudge(action) {
+      if (!canAim()) return;
       if (action === "left" || action === "right") {
         moveTank(action === "right" ? 12 : -12);
       } else {
@@ -646,8 +1335,9 @@
       if (charge?.token === token) {
         if (cancelled) {
           charge = null;
-          shotStatus.textContent = "발사 준비";
+          setShotStatus("발사 준비");
         } else {
+          if (battle && charge.elapsed < .16) charge = null;
           fire();
         }
       }
@@ -659,24 +1349,206 @@
       return Number(actions.includes(positive)) - Number(actions.includes(negative));
     }
 
+    function syncCombatPerks() {
+      const owned = new Set(battle?.loadout.perks);
+      if (mode === "test" || mode === "preview") for (const id of activePerks) owned.add(id);
+      hidePerkTooltip();
+      combatPerkOverflow.open = false;
+      combatPerks.hidden = owned.size === 0;
+      combatPerkButtons = [...owned].map(id => {
+        const { name, description: effect, icon } = catalog.perks[id];
+        const button = document.createElement("button");
+        button.className = "combat-perk-icon";
+        button.type = "button";
+        button.dataset.icon = icon || "perk";
+        button.setAttribute("aria-label", name);
+        button.append(runIcon(button.dataset.icon));
+        button.addEventListener("pointerenter", event => {
+          if (event.pointerType === "mouse") showPerkTooltip(button, name, effect);
+        });
+        button.addEventListener("pointerleave", () => {
+          if (inspectedPerk === button && !button.matches(":focus-visible")) hidePerkTooltip();
+        });
+        button.addEventListener("focus", () => showPerkTooltip(button, name, effect));
+        button.addEventListener("blur", () => {
+          if (inspectedPerk === button) hidePerkTooltip();
+        });
+        button.addEventListener("click", () => showPerkTooltip(button, name, effect));
+        return button;
+      });
+      inlinePerkCount = -1;
+      layoutCombatPerks();
+    }
+
+    function layoutCombatPerks() {
+      const row = combatPerkLine.getBoundingClientRect();
+      if (!row.width) return;
+      const style = getComputedStyle(combatPerkLine);
+      const size = parseFloat(style.getPropertyValue("--perk-slot"));
+      const gap = parseFloat(style.columnGap);
+      const slots = Math.max(1, Math.floor((row.width + gap) / (size + gap)));
+      const overflow = combatPerkButtons.length > slots;
+      const count = overflow ? slots - 1 : combatPerkButtons.length;
+      if (overflow) {
+        const availableHeight = arena.getBoundingClientRect().bottom - row.bottom - 4;
+        combatPerkList.style.maxHeight = clamp(availableHeight, 0, 208) + "px";
+      }
+      if (count === inlinePerkCount) return;
+      inlinePerkCount = count;
+      hidePerkTooltip();
+      combatPerkOverflow.open = false;
+      combatPerkOverflow.hidden = !overflow;
+      combatPerkLine.replaceChildren(...combatPerkButtons.slice(0, count), combatPerkOverflow);
+      combatPerkList.replaceChildren(...combatPerkButtons.slice(count));
+    }
+
+    function showPerkTooltip(button, name, effect) {
+      if (inspectedPerk === button) return;
+      hidePerkTooltip();
+      inspectedPerk = button;
+      button.setAttribute("aria-describedby", combatPerkTooltip.id);
+      combatPerkTooltip.firstElementChild.textContent = name;
+      combatPerkTooltip.lastElementChild.textContent = effect;
+      combatPerkTooltip.hidden = false;
+      const icon = button.getBoundingClientRect();
+      const origin = combatPerks.getBoundingClientRect();
+      const bounds = arena.getBoundingClientRect();
+      const tip = combatPerkTooltip.getBoundingClientRect();
+      const left = clamp(icon.left, bounds.left + 4, bounds.right - tip.width - 4);
+      const top = icon.bottom + tip.height + 8 <= bounds.bottom
+        ? icon.bottom + 4
+        : Math.max(bounds.top + 4, icon.top - tip.height - 4);
+      combatPerkTooltip.style.left = left - origin.left + "px";
+      combatPerkTooltip.style.top = top - origin.top + "px";
+    }
+
+    function hidePerkTooltip() {
+      inspectedPerk?.removeAttribute("aria-describedby");
+      inspectedPerk = undefined;
+      combatPerkTooltip.hidden = true;
+    }
+
+    function syncCombatHealth() {
+      const radius = Math.max(34, 15 / (view?.cssScale ?? 1));
+      const hovered = cursor && dummies.find(enemy => enemy.hp > 0 &&
+        Math.hypot(enemy.x - cursor.x, targetCenter(enemy) - cursor.y) < radius);
+      const acting = battle?.phase === "enemy" ? dummies[battle.enemyIndex] : null;
+      const enemy = hovered || acting || dummies.find(enemy => enemy.hp > 0) || dummies[0];
+      arena.toggleAttribute("data-inspecting", Boolean(hovered));
+      playerHealth(tank, battle?.character.name ?? "내 탱크", tank.maxHp ?? START_TANK.hp);
+      enemyMeter.hidden = !enemy;
+      if (enemy) {
+        enemyHealth(enemy, enemy.name ?? "더미", enemy.health ?? START_TANK.hp);
+      }
+    }
+
+    function currentWeaponId() {
+      if (!battle) return weaponSelect.value;
+      const selected = battle.loadout.weapons.get(battle.weaponId);
+      return selected?.readyTurn <= battle.turn ? battle.weaponId : readyWeapon(battle.loadout, battle.turn);
+    }
+
+    function syncRunLoadout() {
+      if (mode !== "battle") return;
+      const { loadout, turn } = battle;
+      runWeapon.replaceChildren(...[...loadout.weapons].map(([id, { shots, readyTurn }]) => {
+        const waiting = readyTurn - turn;
+        const detail = waiting > 0 ? ` · ${waiting}턴 대기` : shots ? ` · ${shots}발` : "";
+        const option = new Option(catalog.weapons[id].name + detail, id);
+        option.disabled = waiting > 0;
+        return option;
+      }));
+      runWeapon.value = currentWeaponId() ?? "";
+      const selectedItem = runItem.value;
+      runItem.replaceChildren(...[...loadout.items].map(([id, count]) => new Option(`${catalog.items[id].name} ×${count}`, id)));
+      if (!runItem.options.length) runItem.add(new Option("아이템 없음", ""));
+      else if (loadout.items.has(selectedItem)) runItem.value = selectedItem;
+    }
+
+    function syncBattleReward() {
+      const reward = mode === "battle" ? battle?.reward : null;
+      const canChoose = reward?.choices.length > 0 && !reward.selected;
+      battleRewardSummary.hidden = !reward;
+      battleRewardChoices.hidden = !canChoose;
+      returnMap.textContent = mode === "preview" ? "다시 싸우기" : battle?.result === "패배" ? "메인 메뉴"
+        : canChoose ? "건너뛰고 지도로" : "지도로 돌아가기";
+      if (!reward) return;
+      battleRewardSummary.textContent = reward.selected ? `고철 +${reward.scrap} · ${reward.selected} 획득` : `고철 +${reward.scrap}`;
+      const definitions = { perk: catalog.perks, weapon: catalog.weapons, item: catalog.items };
+      battleRewardChoices.replaceChildren(...(canChoose ? reward.choices : []).map(choice => {
+        const definition = definitions[choice.type][choice.id];
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "soft";
+        const name = document.createElement("strong");
+        name.textContent = definition.name;
+        const detail = document.createElement("span");
+        detail.textContent = definition.description;
+        button.append(name, detail);
+        button.addEventListener("click", () => {
+          if (mode !== "battle" || battle.reward !== reward || reward.selected) return;
+          const { loadout } = battle;
+          switch (choice.type) {
+            case "perk": loadout.perks.add(choice.id); break;
+            case "weapon": loadout.weapons.set(choice.id, createWeaponState(definition)); break;
+            case "item": loadout.items.set(choice.id, (loadout.items.get(choice.id) ?? 0) + 1); break;
+          }
+          reward.selected = definition.name;
+          tank.maxHp = runMaxHealth(battle.character, loadout);
+          saveRun(captureField());
+          syncBattleReward();
+          syncCombatPerks();
+          syncRunLoadout();
+          returnMap.focus({ preventScroll: true });
+        });
+        return button;
+      }));
+    }
+
     function syncControls() {
       const angle = Math.round(tank.angle);
       const power = Math.round(currentPower());
       if (angleOutput.textContent !== angle + "°") angleOutput.textContent = angle + "°";
       if (powerMeter.value !== power) {
-        powerOutput.textContent = power + "%";
         powerMeter.value = power;
+        firePower.textContent = power + "%";
+        fireButton.style.setProperty("--fire-level", firePower.textContent);
       }
-      const hpText = "내 탱크 HP " + tank.hp + " / 100";
-      if (tankStatus.textContent !== hpText) tankStatus.textContent = hpText;
-      fireButton.disabled = Boolean(volley || jetpack || tank.hp === 0);
-      useItem.disabled = Boolean(volley);
+      if (mode !== "main") syncCombatHealth();
+      fireButton.disabled = !canAim() || !currentWeaponId() || Boolean(volley || jetpack || tank.hp === 0);
+      const fireLabel = charge ? "놓아서 발사" : "차지 · 발사";
+      if (fireCaption.textContent !== fireLabel) fireCaption.textContent = fireLabel;
+      useItem.disabled = !catalog || Boolean(volley);
       useItem.textContent = jetpack ? "취소" : "사용";
+      if (mode === "battle") {
+        const canEquip = canAim() && !charge;
+        runWeapon.disabled = !canEquip || !runWeapon.value || Boolean(jetpack);
+        runItem.disabled = !canEquip || !runItem.value || Boolean(jetpack);
+        useRunItem.disabled = !canEquip || !runItem.value;
+        useRunItem.textContent = jetpack ? "취소" : "사용";
+        battleHome.disabled = !canEquip && !battle.result;
+      }
       restoreTargets.disabled = Boolean(volley);
       const actions = [...held.values()];
       for (const button of actionButtons) {
         button.toggleAttribute("data-held", actions.includes(button.dataset.action));
+        if (button !== fireButton) button.disabled = Boolean(battle) && !canAim();
       }
+      const phase = battle?.phase ?? "player";
+      if (arena.dataset.phase !== phase) arena.dataset.phase = phase;
+      if (battle) {
+        const turn = battle.result || `${battle.turn}턴 · ${battle.phase === "player" ? "내 차례" : "적 차례"}`;
+        if (battleTurn.textContent !== turn) battleTurn.textContent = turn;
+        if (battleShot.textContent !== battle.status) battleShot.textContent = battle.status;
+        if (battle.result && battleOutcome.textContent !== battle.result) battleOutcome.textContent = battle.result;
+      }
+      // Let a finishing hit read before the result panel covers the battlefield.
+      const showResult = battle?.result && (reducedCombatMotion.matches ||
+        !impacts.some(effect => effect.hit?.target.hp === 0 && effect.age < .25));
+      const revealResult = battleResult.hidden && showResult;
+      battleResult.hidden = !showResult;
+      if (revealResult) (battleRewardChoices.hidden ? returnMap : battleRewardChoices.firstElementChild)
+        .focus({ preventScroll: true });
     }
 
     function finishVolley() {
@@ -684,8 +1556,44 @@
       const result = damage > 0
         ? (directs ? "직격" : "폭발 명중") + " · 총 피해 " + damage
         : hitGround ? "착탄 · 피해 없음" : "사격장 밖으로 벗어남";
-      shotStatus.textContent = result + (carved ? " · 지형 파괴" : "");
+      setShotStatus(result + (carved ? " · 지형 파괴" : ""));
       volley = null;
+      if (!battle) return;
+
+      if (!tank.hp || dummies.every(enemy => !enemy.hp)) {
+        held.clear();
+        battle.phase = "finished";
+        battle.result = tank.hp ? "승리" : "패배";
+        if (mode === "battle") {
+          if (tank.hp) {
+            if (stage.rewards.Normal) {
+              battle.reward = rollCombatReward(stage.rewards.Normal, battle.loadout, catalog.perks);
+              battle.loadout.scrap += battle.reward.scrap;
+            }
+            saveRun(captureField());
+          } else {
+            delete save.run;
+            writeSave();
+          }
+          syncBattleReward();
+        }
+      } else if (battle.phase === "player") {
+        held.clear();
+        battle.phase = "enemy";
+        battle.enemyIndex = dummies.findIndex(enemy => enemy.hp > 0);
+        battle.enemyDelay = .9;
+      } else {
+        const nextEnemy = dummies.findIndex((enemy, index) => index > battle.enemyIndex && enemy.hp > 0);
+        if (nextEnemy === -1) {
+          battle.phase = "player";
+          battle.turn++;
+          syncRunLoadout();
+          if (mode === "battle") saveRun(captureField());
+        } else {
+          battle.enemyIndex = nextEnemy;
+          battle.enemyDelay = .9;
+        }
+      }
     }
 
     function advanceVolley(dt) {
@@ -713,12 +1621,19 @@
       const horizontal = actionAxis("right", "left");
       if (horizontal) moveTank(horizontal * 214 * dt);
       tank.angle = clamp(tank.angle + actionAxis("up", "down") * 81 * dt, 5, 175);
-      if (charge) charge.power = Math.min(100, charge.power + dt * 74);
+      if (charge) {
+        charge.elapsed += dt;
+        charge.power = Math.min(100, 12 + charge.elapsed * 74);
+      }
       for (const effect of impacts) effect.age += dt;
       impacts = impacts.filter(effect => effect.age < .72);
       for (const damage of floatingDamage) damage.age += dt;
       floatingDamage = floatingDamage.filter(damage => damage.age < 1.25);
       if (volley) advanceVolley(dt);
+      else if (battle?.phase === "enemy") {
+        battle.enemyDelay -= dt;
+        if (battle.enemyDelay <= 0) fireEnemy();
+      }
       syncControls();
     }
 
@@ -782,7 +1697,8 @@
       canvas.width = Math.round(box.width * ratio);
       canvas.height = Math.round(box.height * ratio);
       const scale = canvas.width / WORLD_WIDTH;
-      view = { width: canvas.width, height: canvas.height, scale, offsetY: (canvas.height - WORLD_HEIGHT * scale) * .53 };
+      view = { width: canvas.width, height: canvas.height, scale, cssScale: box.width / WORLD_WIDTH,
+        offsetY: (canvas.height - WORLD_HEIGHT * scale) * .53 };
       ctx.setTransform(scale, 0, 0, scale, 0, view.offsetY);
       paintLandscape();
       background.width = view.width;
@@ -828,37 +1744,68 @@
       }
     }
 
-    function drawTank(x, angle, { large = false, dummy = false, hp = 100 } = {}) {
+    function drawCharacterArt(context, art, angle) {
+      context.save();
+      context.translate(0, -BARREL_HEIGHT);
+      context.rotate(-radians(angle));
+      context.drawImage(art.barrel, -1, -5, 36, 10);
+      context.restore();
+      context.drawImage(art.hull, -32, -29, 64, 32);
+    }
+
+    function drawTank(x, angle, { large = false, dummy = false, hp = 100, maxHp = 100, art, showHealth = true, impact } = {}) {
       const y = large ? GROUND : surfaceAt(x);
       const accent = dummy ? "#ff9d9a" : "#6debd8";
-      const light = dummy ? "#ffccc0" : "#abffed";
-      const metal = dummy ? "#9f505c" : "#307b7d";
       const scale = large ? 1.8 : 1;
       ctx.save();
-      ctx.translate(x, y - 1);
+      ctx.translate(x, y - TANK_GROUND_GAP);
       ctx.scale(scale, scale);
       ctx.globalAlpha *= hp ? 1 : .4;
-      ctx.lineWidth = 1.25;
-      ctx.lineJoin = "round";
-      ctx.shadowColor = accent;
-      ctx.shadowBlur = 9;
-      fillShape([[-29, -5], [-26, -12], [26, -12], [29, -5], [24, 0], [-24, 0]], "#132d3b", accent);
-      ctx.shadowBlur = 0;
-      for (const wheel of [-18, -9, 0, 9, 18]) circle(wheel, -6, 2.1, accent);
-
       ctx.save();
-      ctx.translate(0, -21);
-      ctx.rotate(-radians(angle));
-      fillShape([[0, -3.2], [31, -3.2], [33, -1.5], [33, 1.5], [31, 3.2], [0, 3.2]], metal, light);
-      ctx.restore();
+      if (impact) {
+        const { age, hit: { strength, direction } } = impact;
+        const flash = Math.max(0, 1 - age / (.07 + strength * .07));
+        if (flash) ctx.filter = `brightness(${1 + flash * (.75 + strength)})`;
+        if (!reducedCombatMotion.matches) {
+          const recovery = Math.max(0, 1 - age / (.16 + strength * .14));
+          const kick = (.18 + strength * .82) * recovery ** 2 * Math.cos(age * 31);
+          const sideways = Math.cos(direction) * kick;
+          ctx.translate(sideways * 14, 0);
+          ctx.rotate(sideways * .18);
+          ctx.scale(1 + kick * .12, 1 - kick * .24);
+        }
+      }
+      if (art) {
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 5;
+        drawCharacterArt(ctx, art, angle);
+        ctx.shadowBlur = 0;
+      } else {
+        const light = dummy ? "#ffccc0" : "#abffed";
+        const metal = dummy ? "#9f505c" : "#307b7d";
+        ctx.lineWidth = 1.25;
+        ctx.lineJoin = "round";
+        ctx.shadowColor = accent;
+        ctx.shadowBlur = 9;
+        fillShape([[-29, -5], [-26, -12], [26, -12], [29, -5], [24, 0], [-24, 0]], "#132d3b", accent);
+        ctx.shadowBlur = 0;
+        for (const wheel of [-18, -9, 0, 9, 18]) circle(wheel, -6, 2.1, accent);
 
-      fillShape([[-23, -12], [-17, -20], [14, -20], [24, -12]], metal, light);
-      fillShape([[-11, -20], [-6, -26], [8, -26], [13, -20]], metal, light);
-      if (!large) {
+        ctx.save();
+        ctx.translate(0, -BARREL_HEIGHT);
+        ctx.rotate(-radians(angle));
+        fillShape([[0, -3.2], [31, -3.2], [33, -1.5], [33, 1.5], [31, 3.2], [0, 3.2]], metal, light);
+        ctx.restore();
+
+        fillShape([[-23, -12], [-17, -20], [14, -20], [24, -12]], metal, light);
+        fillShape([[-11, -20], [-6, -26], [8, -26], [13, -20]], metal, light);
+      }
+      ctx.restore();
+      if (!large && showHealth) {
         ctx.fillStyle = "#091323";
         ctx.fillRect(-25, -49, 50, 5);
         ctx.fillStyle = accent;
-        ctx.fillRect(-25, -49, 50 * hp / 100, 5);
+        ctx.fillRect(-25, -49, 50 * hp / maxHp, 5);
       }
       ctx.restore();
     }
@@ -898,7 +1845,7 @@
     }
 
     function drawAim() {
-      const spec = shotSpec();
+      const spec = shotSpec(currentWeaponId());
       const preview = makeShell(spec, 0, currentPower());
       for (let i = 1; i < 188; i++) {
         const event = advanceShell(preview, SHELL_STEP);
@@ -926,6 +1873,10 @@
     }
 
     function drawImpact(effect) {
+      if (effect.hit) {
+        drawDirectImpact(effect);
+        return;
+      }
       const fade = 1 - effect.age / .72;
       const radius = effect.radius * (.35 + effect.age * 1.5);
       ctx.save();
@@ -967,17 +1918,79 @@
       ctx.restore();
     }
 
-    function drawDamage(damage) {
-      const y = Math.max(-24, damage.y - damage.age * 38 - damage.offset);
+    function drawDirectImpact({ x, y, age, color, hit: { direction, strength } }) {
+      const still = reducedCombatMotion.matches;
+      const progress = age / (.31 + strength * .24);
+      if (progress >= 1) return;
+      const fade = 1 - progress;
+      const reach = 23 + 70 * strength;
+      const radius = 10 + reach * (still ? .34 : 1 - fade ** 3);
+      const flash = Math.max(0, 1 - age / (.09 + strength * .08));
       ctx.save();
-      ctx.globalAlpha = Math.min(1, (1.25 - damage.age) / .42);
-      ctx.textAlign = "center";
-      ctx.font = (damage.direct ? "900 26px" : "800 22px") + " Segoe UI, sans-serif";
+      ctx.translate(x, y);
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 7 + 8 * strength;
+      ctx.globalAlpha = fade ** (1.9 - .65 * strength) * (.6 + .35 * strength);
+      ctx.lineWidth = 1.4 + 2.8 * strength * fade;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
+      ctx.stroke();
+
+      if (flash) {
+        ctx.save();
+        ctx.rotate(direction);
+        const length = (13 + strength * 28) * (.6 + .4 * flash);
+        const edge = length * .18;
+        ctx.globalAlpha = flash * .95;
+        fillShape([[-length, 0], [-edge, -edge], [0, -length * .63], [edge, -edge],
+          [length * .56, 0], [edge, edge], [0, length * .63], [-edge, edge]], "#fff5d4");
+        ctx.restore();
+      }
+
+      if (!still) {
+        const count = Math.round(7 + 16 * strength);
+        ctx.lineCap = "round";
+        for (let i = 0; i < count; i++) {
+          const angle = direction + Math.PI + (i / (count - 1) - .5) * 3.5;
+          const speed = (56 + 120 * strength) * (.65 + (i * 17 % 13) / 13);
+          const vx = Math.cos(angle) * speed;
+          const vy = Math.sin(angle) * speed - 24;
+          const endX = vx * age;
+          const endY = vy * age + 100 * age ** 2;
+          if (y + endY >= surfaceAt(x + endX)) continue;
+          const streak = Math.min(age, (.035 + strength * .075) * fade);
+          const startAge = age - streak;
+          ctx.strokeStyle = i % 3 ? color : "#fff5d4";
+          ctx.globalAlpha = fade * (.58 + i % 4 * .12);
+          ctx.lineWidth = (1.2 + 2.3 * strength) * (.5 + .5 * fade);
+          ctx.beginPath();
+          ctx.moveTo(vx * startAge, vy * startAge + 100 * startAge ** 2);
+          ctx.lineTo(endX, endY);
+          ctx.stroke();
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawDamage(damage) {
+      const { strength, age } = damage;
+      const still = strength > 0 && reducedCombatMotion.matches;
+      const y = Math.max(-24, damage.y - (still ? 0 : age * 38) - damage.offset);
+      const direction = damage.x < WORLD_WIDTH / 2 ? 1 : -1;
+      const x = damage.x + direction * Math.max(36, 24 / view.cssScale);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (1.25 - age) / .42);
+      ctx.textAlign = direction > 0 ? "left" : "right";
+      const pop = still ? 0 : Math.sin(Math.PI * Math.min(1, age / .21));
+      const size = strength ? Math.max(24, 10 / view.cssScale) + (12 + pop * 10) * strength : 22;
+      ctx.font = `${strength ? 900 : 800} ${size}px Segoe UI, sans-serif`;
       ctx.lineWidth = 4;
+      ctx.lineJoin = "round";
       ctx.strokeStyle = "#151025";
-      ctx.fillStyle = damage.direct ? "#fff0a3" : "#ffe5e2";
-      ctx.strokeText("−" + damage.amount, damage.x, y);
-      ctx.fillText("−" + damage.amount, damage.x, y);
+      ctx.fillStyle = strength ? "#fff0a3" : "#ffe5e2";
+      ctx.strokeText("−" + damage.amount, x, y);
+      ctx.fillText("−" + damage.amount, x, y);
       ctx.restore();
     }
 
@@ -1006,7 +2019,15 @@
     function render() {
       if (!view) return;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.drawImage(background, 0, 0);
+      if (battle) {
+        const image = battle.encounter.backdrop;
+        const scale = Math.max(view.width / image.naturalWidth, view.height / image.naturalHeight);
+        const width = image.naturalWidth * scale;
+        const height = image.naturalHeight * scale;
+        ctx.drawImage(image, (view.width - width) / 2, (view.height - height) / 2, width, height);
+      } else {
+        ctx.drawImage(background, 0, 0);
+      }
       ctx.setTransform(view.scale, 0, 0, view.scale, 0, view.offsetY);
       drawTerrain(mode === "main");
       if (mode === "main") {
@@ -1014,33 +2035,67 @@
         return;
       }
       for (const obstacle of obstacles) drawObstacle(obstacle);
-      if (tool === "aim" && !volley && !jetpack && tank.hp > 0) drawAim();
-      drawTank(tank.x, tank.angle, tank);
-      for (const dummy of dummies) drawTank(dummy.x, 141, { dummy: true, hp: dummy.hp });
+      if (canAim() && currentWeaponId() && tool === "aim" && !volley && !jetpack && tank.hp > 0) drawAim();
+      drawTank(tank.x, tank.angle, { hp: tank.hp, art: battle?.art, showHealth: false,
+        impact: impacts.findLast(effect => effect.hit?.target === tank) });
+      const showTargetHealth = mode === "test" && dummies.length > 1;
+      for (const dummy of dummies) drawTank(dummy.x, dummy.angle ?? 141,
+        { dummy: true, hp: dummy.hp, showHealth: showTargetHealth,
+          impact: impacts.findLast(effect => effect.hit?.target === dummy) });
       for (const shell of shotQueue) drawProjectile(shell);
       for (const impact of impacts) drawImpact(impact);
       for (const damage of floatingDamage) drawDamage(damage);
       drawPlacementPreview();
+      const actor = battle?.phase === "enemy" ? dummies[battle.enemyIndex] : tank;
+      turnMarker.hidden = Boolean(battle?.result) || !actor.hp;
+      if (!turnMarker.hidden) {
+        const y = surfaceAt(actor.x) - TANK_GROUND_GAP - BARREL_HEIGHT - BARREL_LENGTH - 6;
+        turnMarker.style.left = actor.x / WORLD_WIDTH * 100 + "%";
+        turnMarker.style.top = (y * view.scale + view.offsetY) / view.height * 100 + "%";
+      }
     }
 
     function frame(now) {
       const dt = Math.min((now - (lastFrame || now)) / 1000, .045);
       lastFrame = now;
-      if (mode === "test" && (held.size || volley || impacts.length || floatingDamage.length)) {
+      if ((mode === "test" || battle) && (held.size || volley || impacts.length || floatingDamage.length ||
+          battle?.phase === "enemy")) {
         update(dt);
         render();
       }
       requestAnimationFrame(frame);
     }
 
+    async function activateTab(tab, focusBattlefield = false) {
+      if (tab.dataset.mode === "test") {
+        selectMode("test", focusBattlefield);
+        if (!catalog) {
+          setShotStatus("전투 콘텐츠 불러오는 중");
+          try {
+            await loadCatalog();
+            shotStatus.textContent = "발사 준비";
+          } catch {
+            shotStatus.textContent = "전투 콘텐츠를 불러올 수 없습니다";
+          }
+          if (mode === "test") {
+            syncControls();
+            render();
+          }
+        }
+      }
+      else if (tab.dataset.mode === "preview") openPreview(focusBattlefield);
+      else if (mainPage === "characters") openCharacters();
+      else showMainPage(mainPage);
+    }
+
     for (const [index, tab] of tabs.entries()) {
-      tab.addEventListener("click", event => selectMode(tab.dataset.mode, event.detail > 0));
+      tab.addEventListener("click", event => activateTab(tab, event.detail > 0));
       tab.addEventListener("keydown", event => {
         const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length,
           Home: 0, End: tabs.length - 1 }[event.key];
         if (next === undefined) return;
         event.preventDefault();
-        selectMode(tabs[next].dataset.mode);
+        activateTab(tabs[next]);
         tabs[next].focus();
       });
     }
@@ -1113,13 +2168,16 @@
     }
 
     function warpTank(point) {
-      if (Math.abs(point.x - tank.x) > 220) {
-        placementHint.textContent = "제트팩 사거리를 벗어났습니다. 가까운 지점을 선택하세요.";
+      if (Math.abs(point.x - tank.x) > jetpack) {
+        const message = "제트팩 사거리를 벗어났습니다. 가까운 지점을 선택하세요.";
+        if (mode === "battle") setShotStatus(message);
+        else placementHint.textContent = message;
         return;
       }
       tank.x = clamp(point.x, 40, WORLD_WIDTH - 40);
       chooseTool("aim");
-      shotStatus.textContent = "제트팩 이동";
+      setShotStatus("제트팩 이동");
+      if (mode === "battle") consumeRunItem(runItem.value);
     }
 
     function actAt(point) {
@@ -1129,7 +2187,7 @@
       }
       switch (tool) {
         case "aim": {
-          const dy = Math.max(0, surfaceAt(tank.x) - 22 - point.y);
+          const dy = Math.max(0, surfaceAt(tank.x) - TANK_GROUND_GAP - BARREL_HEIGHT - point.y);
           tank.angle = clamp(Math.atan2(dy, point.x - tank.x) * 180 / Math.PI, 5, 175);
           break;
         }
@@ -1161,7 +2219,126 @@
       }
     }
 
-    document.querySelector("#enter-range").addEventListener("click", () => selectMode("test", true));
+    document.querySelector("#enter-main").addEventListener("click", openCharacters);
+    continueRun.addEventListener("click", resumeRun);
+    document.querySelector("#return-home").addEventListener("click", () => showMainPage("home"));
+    document.querySelector("#map-home").addEventListener("click", () => showMainPage("home"));
+    battleHome.addEventListener("click", () => {
+      if (canAim() || battle.result === "승리") saveRun(captureField());
+      showMainPage("home");
+    });
+    confirmCharacter.addEventListener("click", () => {
+      if (!selectedArt) return;
+      const loadout = createRunLoadout(selectedCharacter, catalog.weapons);
+      run = { act: generateActMap(), path: [], character: selectedCharacter, art: selectedArt,
+        hp: runMaxHealth(selectedCharacter, loadout), loadout };
+      saveMessage.hidden = true;
+      delete fields.battle;
+      saveRun();
+      openActMap();
+    });
+    combatPerkOverflow.addEventListener("pointerenter", event => {
+      if (event.pointerType === "mouse") combatPerkOverflow.open = true;
+    });
+    combatPerkOverflow.addEventListener("pointerleave", event => {
+      if (event.pointerType === "mouse" && !combatPerkOverflow.contains(document.activeElement)) {
+        combatPerkOverflow.open = false;
+      }
+    });
+    combatPerkOverflow.addEventListener("focusout", event => {
+      if (!combatPerkOverflow.contains(event.relatedTarget) && !combatPerkOverflow.matches(":hover")) {
+        combatPerkOverflow.open = false;
+      }
+    });
+    combatPerkOverflow.addEventListener("toggle", () => {
+      if (combatPerkOverflow.open) layoutCombatPerks();
+      else if (inspectedPerk && combatPerkList.contains(inspectedPerk)) hidePerkTooltip();
+    });
+    combatPerkList.addEventListener("scroll", hidePerkTooltip);
+    combatPerks.addEventListener("keydown", event => {
+      if (event.key === "Escape" && (combatPerkOverflow.open || inspectedPerk)) {
+        event.stopPropagation();
+        hidePerkTooltip();
+        if (combatPerkOverflow.open) {
+          combatPerkOverflow.open = false;
+          combatPerkMore.focus();
+        }
+      }
+    });
+    returnMap.addEventListener("click", () => {
+      if (mode === "preview") {
+        restartPreview();
+        return;
+      }
+      if (battle.result === "패배") {
+        showMainPage("home");
+        return;
+      }
+      run.hp = tank.hp;
+      run.path.push(battle.node);
+      saveRun();
+      openActMap();
+    });
+
+    const mapLegend = document.querySelector("#map-legend");
+    for (const [type, label] of Object.entries(ROOM_LABELS)) {
+      const item = document.createElement("li");
+      item.dataset.room = type;
+      item.append(runIcon(type), label);
+      mapLegend.append(item);
+    }
+    for (const [id, top] of [["map-to-boss", true], ["map-to-start", false]]) {
+      document.getElementById(id).addEventListener("click", () => {
+        mapScroll.scrollTo({
+          top: top ? 0 : mapScroll.scrollHeight,
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"
+        });
+      });
+    }
+    mapScroll.addEventListener("pointerdown", event => {
+      suppressMapClick = false;
+      if (event.pointerType !== "mouse" || event.button !== 0) return;
+      const scrollbarEdge = mapScroll.getBoundingClientRect().left + mapScroll.clientLeft + mapScroll.clientWidth;
+      if (event.clientX >= scrollbarEdge) return;
+      mapDrag = { id: event.pointerId, y: event.clientY, scrollTop: mapScroll.scrollTop };
+    });
+    window.addEventListener("pointermove", event => {
+      if (event.pointerId !== mapDrag?.id) return;
+      const distance = event.clientY - mapDrag.y;
+      if (!suppressMapClick) {
+        if (Math.abs(distance) < 6) return;
+        suppressMapClick = true;
+        mapScroll.setAttribute("data-dragging", "");
+        mapScroll.setPointerCapture(event.pointerId);
+        hoveredMapNode = undefined;
+        syncMapHighlight();
+      }
+      mapScroll.scrollTop = mapDrag.scrollTop - distance;
+    });
+    function endMapDrag(event) {
+      if (!mapDrag || (event.type !== "blur" && event.pointerId !== mapDrag.id)) return;
+      if (mapScroll.hasPointerCapture(mapDrag.id)) mapScroll.releasePointerCapture(mapDrag.id);
+      mapDrag = undefined;
+      mapScroll.removeAttribute("data-dragging");
+      syncMapHighlight();
+    }
+    window.addEventListener("pointerup", endMapDrag);
+    window.addEventListener("pointercancel", endMapDrag);
+    window.addEventListener("blur", endMapDrag);
+    mapScroll.addEventListener("lostpointercapture", endMapDrag);
+    mapScroll.addEventListener("click", event => {
+      if (!suppressMapClick || event.detail === 0) return;
+      event.stopImmediatePropagation();
+      event.preventDefault();
+      suppressMapClick = false;
+    }, true);
+    const mapFloors = document.querySelector("#map-floors");
+    for (let floor = ACT_FLOORS + 1; floor >= 1; floor--) {
+      const label = document.createElement("span");
+      label.textContent = floor > ACT_FLOORS ? "B" : String(floor).padStart(2, "0");
+      mapFloors.append(label);
+    }
+
     document.querySelector("#reset").addEventListener("click", () => {
       clearInput();
       terrain.fill(GROUND);
@@ -1182,51 +2359,81 @@
     for (const button of toolButtons) {
       button.addEventListener("click", () => chooseTool(button.dataset.tool));
     }
-    for (const input of perkInputs) {
-      input.addEventListener("change", () => {
-        if (input.checked) activePerks.add(input.value);
-        else activePerks.delete(input.value);
-        render();
-      });
-    }
+    perkOptions.addEventListener("change", ({ target: input }) => {
+      if (input.checked) activePerks.add(input.value);
+      else activePerks.delete(input.value);
+      syncCombatPerks();
+      render();
+    });
     weaponSelect.addEventListener("change", render);
     restoreTargets.addEventListener("click", () => {
       for (const dummy of dummies) dummy.hp = 100;
       floatingDamage = [];
       shotStatus.textContent = dummies.length ? "더미 체력 복구" : "전장에 더미를 배치하세요";
+      syncCombatHealth();
       render();
     });
 
-    useItem.addEventListener("click", () => {
-      if (volley) return;
+    function applyItem(item) {
       if (jetpack) {
         chooseTool("aim");
-        return;
+        if (mode === "battle") setShotStatus("제트팩 사용 취소");
+        return false;
       }
-      switch (itemSelect.value) {
-        case "boost":
-          boosted = true;
-          shotStatus.textContent = "강화 장약 준비 · 다음 발 피해 +25%";
-          break;
-        case "repair": {
-          const restored = Math.min(35, 100 - tank.hp);
+      switch (item.effect.type) {
+        case "nextShotDamageMultiplier":
+          if (mode === "battle" && boosted) return false;
+          boosted = item.effect.amount;
+          setShotStatus(`${item.name} 준비 · ${item.description}`);
+          return true;
+        case "heal": {
+          const restored = Math.min(item.effect.amount, (tank.maxHp ?? START_TANK.hp) - tank.hp);
           tank.hp += restored;
-          shotStatus.textContent = restored ? "내 탱크 HP +" + restored : "이미 최대 체력입니다";
-          break;
+          setShotStatus(restored ? "내 탱크 HP +" + restored : "이미 최대 체력입니다");
+          return restored > 0;
         }
-        case "jetpack":
+        case "relocate":
           clearInput();
           chooseTool("aim");
-          jetpack = true;
-          placementHint.textContent = "탱크 주변의 이동할 지점을 클릭하세요.";
-          break;
+          jetpack = item.effect.range;
+          if (mode === "battle") setShotStatus("탱크 주변의 이동할 지점을 클릭하세요.");
+          else placementHint.textContent = "탱크 주변의 이동할 지점을 클릭하세요.";
+          return false;
       }
+    }
+
+    useItem.addEventListener("click", () => {
+      if (volley) return;
+      applyItem(catalog.items[itemSelect.value]);
+      syncControls();
+      render();
+    });
+
+    function consumeRunItem(id) {
+      const { items } = battle.loadout;
+      const remaining = items.get(id) - 1;
+      if (remaining > 0) items.set(id, remaining);
+      else items.delete(id);
+      syncRunLoadout();
+      saveRun(captureField());
+    }
+
+    runWeapon.addEventListener("change", () => {
+      battle.weaponId = runWeapon.value;
+      setShotStatus(`${catalog.weapons[battle.weaponId].name} · 발사 준비`);
+      saveRun(captureField());
+      render();
+    });
+    useRunItem.addEventListener("click", () => {
+      if (useRunItem.disabled) return;
+      const id = runItem.value;
+      if (applyItem(catalog.items[id])) consumeRunItem(id);
       syncControls();
       render();
     });
 
     canvas.addEventListener("pointerdown", event => {
-      if (mode !== "test" || event.button !== 0 || !view || volley) return;
+      if (!canAim() || event.button !== 0 || !view || volley) return;
       canvas.focus({ preventScroll: true });
       cursor = pointFromEvent(event);
       actAt(cursor);
@@ -1239,8 +2446,10 @@
     });
 
     canvas.addEventListener("pointermove", event => {
-      if (mode !== "test" || !view) return;
+      if (!view || mode === "main" || (mode !== "test" && event.pointerType === "touch")) return;
       cursor = pointFromEvent(event);
+      syncCombatHealth();
+      if (mode !== "test") return;
       if (brush?.id === event.pointerId && !volley) {
         const { previous } = brush;
         const distance = Math.hypot(cursor.x - previous.x, cursor.y - previous.y);
@@ -1264,6 +2473,7 @@
     }
     canvas.addEventListener("pointerleave", () => {
       cursor = null;
+      if (mode !== "main") syncCombatHealth();
       render();
     });
 
@@ -1292,8 +2502,8 @@
 
     window.addEventListener("keydown", event => {
       const action = keys[event.code];
-      if (mode !== "test" || !action || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.target.closest("select, input, textarea, [role='tablist']")) return;
+      if (!canAim() || !action || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target.closest("select, input, textarea, summary, [role='tablist']")) return;
       if (action === "fire" && event.target.closest("button") && event.target !== fireButton) return;
       event.preventDefault();
       if (!event.repeat) beginInput(event.code, action);
@@ -1306,6 +2516,13 @@
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) clearInput();
     });
+    window.addEventListener("pagehide", () => {
+      if (mode !== "battle" || !canAim()) return;
+      clearInput();
+      saveRun(captureField());
+    });
+    selectMode("main");
+    new ResizeObserver(layoutCombatPerks).observe(combatPerkLine);
     new ResizeObserver(resize).observe(canvas);
     requestAnimationFrame(frame);
   </script>
