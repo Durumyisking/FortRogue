@@ -1,5 +1,7 @@
 # ShellShock Live Wiki Reference
 
+Steam판의 전투·모드·성장·경제 규칙은 [ShellShock Live 시스템 분석](SHELLSHOCK_LIVE_SYSTEMS.md)을 참고한다.
+
 자료 확인일: 2026-06-20 KST
 
 출처:
