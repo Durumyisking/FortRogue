@@ -1,24 +1,66 @@
+const BASE_WEAPON_SLOTS = 3;
+const ITEM_SLOTS = 4;
+
 function createRunLoadout(character, weapons) {
   return {
     perks: new Set(character.startingPerkIds),
-    weapons: new Map(character.startingWeaponIds.map(id => [id, createWeaponState(weapons[id])])),
-    items: new Map(),
+    weapons: character.startingWeaponIds.map(id => createWeaponState(id, weapons[id])),
+    items: [],
     scrap: 0
   };
 }
 
-function createWeaponState({ usage }) {
-  return { shots: usage.shots, readyTurn: 1 };
+function restoreRunLoadout({ perks, weapons, items, scrap }) {
+  return {
+    perks: new Set(perks),
+    weapons: weapons.map(weapon => Array.isArray(weapon) ? { id: weapon[0], ...weapon[1] } : weapon && { ...weapon }),
+    items: items.flatMap(item => Array.isArray(item) ? Array(item[1]).fill(item[0]) : [item]),
+    scrap
+  };
+}
+
+function weaponSlotLimit(loadout, perks) {
+  return BASE_WEAPON_SLOTS + perkAmount(perkEffects(loadout.perks, perks), "weaponSlotBonus");
+}
+
+function createWeaponState(id, { usage }) {
+  return { id, shots: usage.shots, readyTurn: 1 };
 }
 
 function readyWeapon(loadout, turn) {
-  return [...loadout.weapons].find(([, state]) => state.readyTurn <= turn)?.[0];
+  return loadout.weapons.find(weapon => weapon?.readyTurn <= turn)?.id;
 }
 
 function spendWeapon(loadout, id, { usage }, turn, cooldownReduction = 0) {
-  const state = loadout.weapons.get(id);
-  if (usage.type === "ammo" && --state.shots === 0) loadout.weapons.delete(id);
+  const index = loadout.weapons.findIndex(weapon => weapon?.id === id);
+  const state = loadout.weapons[index];
+  if (usage.type === "ammo" && --state.shots === 0) loadout.weapons[index] = null;
   if (usage.type === "cooldown") state.readyTurn = turn + Math.max(0, usage.turns - cooldownReduction) + 1;
+}
+
+function canReplaceRewardSlot(loadout, type, index) {
+  return type === "weapon" ? Boolean(loadout.weapons[index] && loadout.weapons[index].id !== "shell")
+    : Boolean(loadout.items[index]);
+}
+
+function grantCombatReward(loadout, { type, id }, catalog, replacementIndex) {
+  if (type === "perk") {
+    loadout.perks.add(id);
+    return true;
+  }
+  const weapon = type === "weapon";
+  const slots = weapon ? loadout.weapons : loadout.items;
+  const limit = weapon ? weaponSlotLimit(loadout, catalog.perks) : ITEM_SLOTS;
+  let index;
+  if (slots.filter(Boolean).length >= limit) {
+    if (!canReplaceRewardSlot(loadout, type, replacementIndex)) return false;
+    index = replacementIndex;
+  } else {
+    index = slots.indexOf(null);
+    if (index === -1) index = slots.length;
+  }
+  slots[index] = weapon ? createWeaponState(id, catalog.weapons[id]) : id;
+  return true;
 }
 
 function perkEffects(ids, perks, weaponId) {
@@ -116,6 +158,7 @@ function rollCombatReward(rule, loadout, perks, random = Math.random) {
   const { min, max } = rule.scrap;
   const scrap = min + Math.floor(random() * (max - min + 1)) + perkAmount(perkEffects(loadout.perks, perks), "scrapBonus");
   const options = new Map();
+  const ownedWeapons = new Set(loadout.weapons.filter(Boolean).map(weapon => weapon.id));
   const rarityWeights = rule.perkRarityWeights;
   for (const entry of rule.pool) {
     const { type } = entry;
@@ -123,11 +166,11 @@ function rollCombatReward(rule, loadout, perks, random = Math.random) {
       ? Object.keys(rarityWeights) : undefined);
     const matchingPerks = rarities && Object.keys(perks).filter(id => rarities.includes(perks[id].rarity));
     for (const id of entry.ids ?? matchingPerks ?? [entry.id]) {
-      if (type === "weapon" && loadout.weapons.has(id)) continue;
+      if (type === "weapon" && ownedWeapons.has(id)) continue;
       let weight = entry.weight ?? 1;
       if (type === "perk") {
         const perk = perks[id];
-        if (!perk || loadout.perks.has(id) || (perk.requiredWeaponId && !loadout.weapons.has(perk.requiredWeaponId))) continue;
+        if (!perk || loadout.perks.has(id) || (perk.requiredWeaponId && !ownedWeapons.has(perk.requiredWeaponId))) continue;
         if (rarityWeights) {
           if (!Object.hasOwn(rarityWeights, perk.rarity)) continue;
           weight *= rarityWeights[perk.rarity] * (perk.rewardWeight ?? 1);

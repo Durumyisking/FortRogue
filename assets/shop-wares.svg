@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <g id="round">
+      <path d="M-5 11V-10q0-5 5-11 5 6 5 11v21l-2 4h-6Z" fill="#142839"/>
+      <path d="M-5-9q0-5 5-12 5 7 5 12Z" fill="currentColor" fill-opacity=".58"/>
+      <path d="M-5 4h10m-10 5h10M0-7v8" stroke-opacity=".76"/>
+    </g>
+  </defs>
+  <symbol id="scatter" viewBox="0 0 72 58">
+    <g transform="translate(36 29)">
+      <use href="#round" transform="translate(-15 3) rotate(-21) scale(.92)"/>
+      <use href="#round" transform="translate(15 3) rotate(21) scale(.92)"/>
+      <use href="#round"/>
+    </g>
+    <path d="M6 14h5m-3-2v4m53-2h5m-2-2v4M21 52h30" stroke-opacity=".32"/>
+  </symbol>
+  <symbol id="heavy" viewBox="0 0 72 58">
+    <g transform="rotate(35 37 27)">
+      <path d="M27 39V19q0-8 10-16 10 8 10 16v20l-3 6H30Z" fill="#35222b"/>
+      <path d="M27 19q0-8 10-16 10 8 10 16Z" fill="currentColor" fill-opacity=".42"/>
+      <path d="M27 30h20v5H27z" fill="currentColor" fill-opacity=".20"/>
+      <path d="M32 39h10v5H32zM33 21v6m8-6v6" stroke-opacity=".65"/>
+      <path d="M25 46h24v4H25z" fill="#342530"/>
+    </g>
+    <path d="m12 23 6-6m37 30 6-6M11 34l3-3m44 3 3-3" stroke-opacity=".35"/>
+  </symbol>
+  <symbol id="PlatedHull" viewBox="0 0 72 58">
+    <path d="m36 5 20 10v28L36 54 16 43V15Z" fill="#2b2142"/>
+    <path d="m36 12 14 7v19L36 46 22 38V19Z" fill="currentColor" fill-opacity=".13"/>
+    <path d="m26 24 10-6 10 6-2 11-8 5-8-5Z" fill="#141d2b"/>
+    <path d="m30 28 6-4 6 4m-12 5 6-4 6 4"/>
+    <path d="M20 27h3m26 0h3M36 7v3m0 38v3" stroke-opacity=".62"/>
+  </symbol>
+  <symbol id="fuse" viewBox="0 0 72 58">
+    <circle cx="36" cy="29" r="19" fill="#282038" stroke-opacity=".75"/>
+    <circle cx="36" cy="29" r="14" stroke-dasharray="4 3" stroke-opacity=".56"/>
+    <path d="m36 18 3 8 8 3-8 3-3 8-3-8-8-3 8-3Z" fill="currentColor" fill-opacity=".40"/>
+    <path d="M36 5v7m0 34v7M12 29h6m36 0h6M19 12l4 4m26 26 4 4m0-34-4 4M23 42l-4 4"/>
+  </symbol>
+  <symbol id="repair" viewBox="0 0 72 58">
+    <path d="M29 16V9h14v7" stroke-width="2.6"/>
+    <path d="M14 20l5-5h34l5 5v22l-5 5H19l-5-5Z" fill="#213e3d"/>
+    <path d="M14 23h44v16H14z" fill="currentColor" fill-opacity=".16"/>
+    <path d="M33 23h6v5h5v6h-5v5h-6v-5h-5v-6h5Z" fill="currentColor"/>
+    <path d="M20 18v8m32-8v8M20 40v4m32-4v4" stroke-width="2.2"/>
+  </symbol>
+  <symbol id="jetpack" viewBox="0 0 72 58">
+    <path d="M30 12h12l4 8v23H26V20Z" fill="#20373b"/>
+    <path d="M14 21h12v19h-8l-4-5Zm44 0H46v19h8l4-5Z" fill="currentColor" fill-opacity=".20"/>
+    <path d="M30 21h12v11H30z" fill="#16282f"/>
+    <path d="M33 25h6m-6 4h6M30 38h12M14 28h12m20 0h12"/>
+    <path d="M18 43v7m5-7v4m26-4v4m5-4v7" stroke-opacity=".66"/>
+  </symbol>
+</svg>

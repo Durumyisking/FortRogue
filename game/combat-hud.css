@@ -500,6 +500,7 @@
 }
 .loadout-slot {
   --slot-ink: var(--hud-amber);
+  position: relative;
   flex: none;
   display: inline-flex;
   align-items: center;
@@ -513,8 +514,17 @@
   text-align: left;
   font-size: 13px;
   font-weight: 700;
-  touch-action: manipulation;
 }
+.loadout-slot:where(button:not(:disabled)) { cursor: grab; touch-action: none; user-select: none; }
+.loadout-key {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  color: var(--hud-muted);
+  font: 700 10px/1 var(--hud-numerals);
+  pointer-events: none;
+}
+.loadout-slot[data-empty] { opacity: .6; }
 .loadout-slot > .run-icon { color: var(--slot-ink); font-size: 24px; }
 .loadout-status {
   display: inline-flex;
@@ -552,13 +562,7 @@
 }
 #run-items .loadout-slot > .run-icon { grid-row: 1; font-size: 25px; }
 #run-items .loadout-slot > span { display: none; }
-#run-items .loadout-status {
-  position: absolute;
-  right: 2px;
-  bottom: 1px;
-  font-size: 10px;
-}
-#run-items .loadout-slot[data-active] {
+#run-items .loadout-slot:is([data-active], [data-inspected]) {
   border-color: var(--hud-amber);
   background: #3c3428;
   box-shadow: inset 0 -2px var(--hud-amber);
@@ -635,8 +639,15 @@
 .arena[data-weapon-hud="sockets"] #run-weapon .loadout-slot[data-cooldown] > .run-icon {
   stroke-dasharray: 3px 2px;
 }
+.arena[data-weapon-hud="sockets"] #run-weapon .loadout-slot[data-empty] {
+  border: 1px dashed #344a55;
+}
+#run-items .loadout-slot[data-empty] { border-style: dashed; }
+.loadout-slot[data-dragging] { cursor: grabbing; opacity: .45; }
+.loadout-slot[data-drop-target] { outline: 1px solid var(--slot-ink); outline-offset: -2px; }
 
-.arena:has(#battle-result:not([hidden])) :is(.battle-dock, #tank-statuses),
+.arena:not([data-replacing-reward]):has(#battle-result:not([hidden])) .battle-dock,
+.arena:has(#battle-result:not([hidden])) #tank-statuses,
 .arena:has(#battle-result:not([hidden])[data-outcome="loss"]) .combat-hud,
 .arena:has(#battle-result:not([hidden])[data-outcome="win"]) :is(
   .combat-hud > :not(.combat-player-status),
@@ -645,6 +656,28 @@
   visibility: hidden;
 }
 .arena:has(#battle-result:not([hidden])[data-outcome="win"]) .combat-hud { z-index: 3; background: none; }
+.arena[data-replacing-reward] .battle-dock { visibility: visible; z-index: 3; background: none; }
+.arena[data-replacing-reward] :is(.combat-hud, .battle-dock .controls, #equipped-weapon-name) { visibility: hidden; }
+.arena[data-replacing-reward] .battle-result {
+  place-items: center;
+  padding: 8px 8px 80px;
+  background: #060a14e8;
+}
+.arena[data-replacing-reward] .battle-result > :first-child { display: none; }
+.arena[data-replacing-reward] .combat-tooltip { z-index: 4; }
+.arena[data-replacing-reward] .loadout-slot:not([data-replacement-target]) { opacity: .28; }
+.arena[data-replacing-reward] :is(#run-weapon, #run-items) .loadout-slot[data-replacement-target] {
+  border: 1px solid var(--slot-ink);
+  border-radius: 3px;
+  background: #182a37;
+  box-shadow: inset 0 -2px var(--slot-ink);
+  opacity: 1;
+  cursor: pointer;
+}
+.arena[data-replacing-reward] .loadout-slot[data-replacement-target]:focus-visible {
+  outline: 2px solid #effffc;
+  outline-offset: -3px;
+}
 .battle-result {
   --outcome-ink: var(--hud-mint);
   --outcome-light: #e9fff9;
@@ -668,6 +701,20 @@
   overflow: auto;
   text-align: center;
 }
+.battle-result .reward-replacement {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  text-align: center;
+}
+#cancel-replacement {
+  width: min(100%, clamp(144px, 17cqw, 216px));
+  min-height: clamp(52px, 5cqw, 60px);
+  border-color: #536e79;
+  font-size: clamp(16px, 1.55cqw, 19px);
+  font-weight: 720;
+}
+#cancel-replacement:hover { border-color: var(--hud-mint); }
 .battle-result:not([data-reward-pending]) > div {
   position: relative;
   width: min(86%, 860px);
@@ -935,7 +982,7 @@
   }
   .battle-dock {
     --dock-stacked: 1;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 140px);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 188px);
     grid-template-areas: "controls controls" "loadout items";
     gap: 3px 5px;
   }
@@ -952,6 +999,9 @@
     width: max-content;
   }
   .aim-controls { grid-template-columns: auto minmax(36px, auto) auto; }
+  .battle-dock { grid-template-columns: minmax(0, 1fr) minmax(0, 154px); }
+  #run-items .loadout-slot { width: 34px; }
+  .arena[data-weapon-hud="sockets"] #run-weapon .loadout-slot { width: 40px; }
   .loadout-slot {
     display: grid;
     grid-template-columns: auto auto;

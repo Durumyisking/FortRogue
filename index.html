@@ -25,14 +25,14 @@
     button:disabled { cursor: not-allowed; opacity: .52; }
     :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
     .shell { width: min(1344px, 100%); margin-inline: auto; padding: 0 36px 30px; }
-    .shell:has(.lab-layout:not([hidden]), .character-screen:not([hidden]), .act-screen:not([hidden])) {
+    .shell:has(:is(.lab-layout, .character-screen, .act-screen, .shop-preview):not([hidden])) {
       --stage-gutter: clamp(8px, 1vw, 18px);
       --stage-max-width: calc(max(320px, 100dvh - 80px) * 16 / 9);
       width: 100%;
       padding: 0 var(--stage-gutter) 10px;
     }
-    .shell:has(.lab-layout:not([hidden]), .character-screen:not([hidden]), .act-screen:not([hidden])) .header { min-height: 58px; }
-    .shell:has(.lab-layout:not([hidden]), .character-screen:not([hidden]), .act-screen:not([hidden])) main { padding-top: 10px; }
+    .shell:has(:is(.lab-layout, .character-screen, .act-screen, .shop-preview):not([hidden])) .header { min-height: 58px; }
+    .shell:has(:is(.lab-layout, .character-screen, .act-screen, .shop-preview):not([hidden])) main { padding-top: 10px; }
 
     .header {
       display: flex;
@@ -159,6 +159,7 @@
   </style>
   <link rel="stylesheet" href="game/main-play.css">
   <link rel="stylesheet" href="game/combat-hud.css">
+  <link rel="stylesheet" href="game/shop-preview.css">
   <link rel="stylesheet" href="game/editor.css">
 </head>
 <body>
@@ -276,10 +277,38 @@
         <div class="preview-tools" id="preview-tools" role="group" aria-label="UI 시안 선택">
           <button class="tab" id="combat-preview-option" type="button" data-preview="combat" aria-pressed="false">전투 HUD</button>
           <button class="tab" type="button" data-preview="reward" aria-pressed="false">보상</button>
+          <button class="tab" id="shop-preview-option" type="button" data-preview="shop" aria-pressed="false">상점</button>
           <button class="tab" type="button" data-preview="win" aria-pressed="false">승리</button>
           <button class="tab" type="button" data-preview="loss" aria-pressed="false">패배</button>
         </div>
         <p id="preview-loading" role="status"></p>
+        <section class="battlefield-layout shop-preview" id="shop-preview" aria-labelledby="shop-heading" hidden>
+          <div class="arena shop-arena" data-mode="preview">
+            <header class="shop-header">
+              <h2 id="shop-heading">상점</h2>
+              <span class="scrap-amount shop-balance">
+                <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#scrap"/></svg>
+                <span class="visually-hidden">보유 고철 </span><span id="shop-scrap-value"></span>
+                <span class="shop-scrap-change" id="shop-scrap-change" aria-hidden="true"></span>
+              </span>
+            </header>
+            <div class="shop-stock" id="shop-stock"></div>
+            <footer class="shop-counter">
+              <div class="shop-detail">
+                <h3 id="shop-selection"></h3>
+                <p id="shop-effect"></p>
+              </div>
+              <button class="primary" id="shop-buy" type="button" aria-describedby="shop-selection shop-effect">
+                <span id="shop-buy-label">구매</span>
+                <span class="scrap-amount" id="shop-buy-price-wrap">
+                  <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#scrap"/></svg>
+                  <span class="visually-hidden">고철 </span><span id="shop-buy-price"></span>
+                </span>
+              </button>
+              <span class="visually-hidden" id="shop-status" role="status"></span>
+            </footer>
+          </div>
+        </section>
       </section>
       <div class="lab-layout" id="lab-layout">
         <div class="battlefield-layout">
@@ -363,6 +392,10 @@
                   <div id="battle-reward-choices" role="group" aria-label="전투 보상" hidden></div>
                   <button class="primary" id="return-map" type="button">지도로 돌아가기</button>
                 </div>
+                <div class="reward-replacement" id="reward-replacement" role="group" aria-labelledby="replacement-title" hidden>
+                  <h2 id="replacement-title" aria-live="polite"></h2>
+                  <button class="soft" id="cancel-replacement" type="button">취소</button>
+                </div>
               </div>
             </section>
             <div class="battle-dock" id="battle-dock" hidden>
@@ -441,6 +474,7 @@
   <script src="game/combat-content.js"></script>
   <script src="game/terrain.js"></script>
   <script src="game/projectile-effects.js"></script>
+  <script src="game/weapon-visuals.js"></script>
   <script src="game/editor.js"></script>
   <script>
     const arena = document.querySelector("#arena");
@@ -464,6 +498,18 @@
     const previewTools = document.querySelector("#preview-tools");
     const previewLoading = document.querySelector("#preview-loading");
     const combatPreviewOption = document.querySelector("#combat-preview-option");
+    const shopPreviewOption = document.querySelector("#shop-preview-option");
+    const shopPreview = document.querySelector("#shop-preview");
+    const shopStock = document.querySelector("#shop-stock");
+    const shopScrapValue = document.querySelector("#shop-scrap-value");
+    const shopScrapChange = document.querySelector("#shop-scrap-change");
+    const shopSelection = document.querySelector("#shop-selection");
+    const shopEffect = document.querySelector("#shop-effect");
+    const shopBuy = document.querySelector("#shop-buy");
+    const shopBuyLabel = document.querySelector("#shop-buy-label");
+    const shopBuyPrice = document.querySelector("#shop-buy-price");
+    const shopBuyPriceWrap = document.querySelector("#shop-buy-price-wrap");
+    const shopStatus = document.querySelector("#shop-status");
     const equippedWeaponName = document.querySelector("#equipped-weapon-name");
     const toolButtons = [...lab.querySelectorAll("[data-tool]")];
     const perkOptions = lab.querySelector(".perk-options");
@@ -494,6 +540,9 @@
     const battleShot = document.querySelector("#battle-shot");
     const battleResult = document.querySelector("#battle-result");
     const battleResultPanel = battleResult.firstElementChild;
+    const replacementPanel = document.querySelector("#reward-replacement");
+    const replacementTitle = document.querySelector("#replacement-title");
+    const cancelReplacement = document.querySelector("#cancel-replacement");
     const battleOutcome = document.querySelector("#battle-outcome");
     const battleOutcomeStage = document.querySelector("#battle-outcome-stage");
     const battleRewardSummary = document.querySelector("#battle-reward-summary");
@@ -529,7 +578,19 @@
     const tankActiveItems = document.querySelector("#tank-active-items");
     const enemyTankStatuses = new Map();
     const itemIcons = { heal: "health", nextShotDamageMultiplier: "perk-fuse", relocate: "jetpack" };
-    const weaponIcons = { heavy: "shell-heavy", salvo: "shell-salvo", precision: "shell-needle" };
+    const weaponIcons = {
+      shell: "shell", scatter: "shell-salvo", heavy: "shell-heavy", needle: "shell-needle",
+      mortar: "shell-mortar", broadsides: "shell-broadsides", "fan-barrage": "shell-fan-barrage",
+      skipshot: "shell-skipshot", ricochet: "shell-ricochet", creeper: "shell-creeper", roller: "shell-roller",
+      airburst: "shell-airburst", cluster: "shell-cluster", drill: "shell-drill", "deep-drill": "shell-deep-drill",
+      bulwark: "shell-bulwark", levee: "shell-levee", sticky: "shell-sticky", quake: "shell-quake",
+      thunderhead: "shell-thunderhead"
+    };
+    const shopPreviewStock = [
+      { kind: "weapons", label: "무기", icon: "shell", offers: [["scatter", 32], ["heavy", 56]] },
+      { kind: "perks", label: "특성", icon: "perk", offers: [["PlatedHull", 27], ["fuse", 38]] },
+      { kind: "items", label: "아이템", icon: "treasure", offers: [["repair", 18], ["jetpack", 24]] }
+    ];
     let displayedActiveItems = "";
 
     const DEFAULT_WORLD_WIDTH = 1200;
@@ -574,6 +635,8 @@
       KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right",
       KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", Space: "fire"
     };
+    const weaponSlotKeys = "1234567890";
+    const itemSlotKeys = "ZXCV";
 
     const held = new Map();
     const activePerks = new Set();
@@ -588,6 +651,7 @@
     let catalog;
     let stage;
     let previewRequest;
+    let shop;
     let selectedCharacter;
     let selectedArt;
     const characterArtRequests = new Map();
@@ -602,6 +666,10 @@
     let suppressMapClick = false;
     let battle;
     let testWeaponId;
+    let testWeapons;
+    let testItems;
+    let rewardReplacement;
+    let loadoutDrag;
     let testShotStatus = "발사 준비";
     const fields = {};
     let tank = { ...START_TANK, y: terrain.surface(START_TANK.x) };
@@ -642,7 +710,9 @@
     function loadCatalog() {
       catalogRequest ??= Promise.all(["characters", "weapons", "perks", "items"].map(id => readData(`data/${id}.json`)))
         .then(([characters, weapons, perks, items]) => {
-          testWeaponId = Object.keys(weapons)[0];
+          testWeapons = Object.keys(weapons);
+          testItems = Object.keys(items);
+          testWeaponId = testWeapons[0];
           for (const [id, perk] of Object.entries(perks)) {
             if (!perk.lab) continue;
             const label = document.createElement("label");
@@ -750,7 +820,7 @@
         encounterIds: path.map(node => node.encounterId),
         hp: field?.tank.hp ?? hp,
         loadout: {
-          perks: [...loadout.perks], weapons: [...loadout.weapons].map(([id, state]) => [id, { ...state }]),
+          perks: [...loadout.perks], weapons: loadout.weapons.map(weapon => weapon && { ...weapon }),
           items: [...loadout.items], scrap: loadout.scrap
         }
       };
@@ -784,11 +854,7 @@
         path.forEach((node, index) => {
           node.encounterId = saved.encounterIds?.[index] ?? stage.encounters.Normal[index]?.id;
         });
-        const { perks, weapons, items, scrap } = saved.loadout;
-        const loadout = {
-          perks: new Set(perks), weapons: new Map(weapons.map(([id, state]) => [id, { ...state }])),
-          items: new Map(items), scrap
-        };
+        const loadout = restoreRunLoadout(saved.loadout);
         const restoredRun = { act, path, character, art, hp: saved.hp, loadout };
         if (save.run !== saved || mainPage !== "home" || mode !== "main") return;
         if (saved.combat) {
@@ -907,13 +973,13 @@
       if (mainPage === "characters" && mode === "main") renderCharacters();
     }
 
-    function runIcon(type) {
+    function runIcon(type, sheet = "game/run-icons.svg", viewBox = "0 0 40 40") {
       const icon = document.createElementNS(SVG_NAMESPACE, "svg");
       icon.classList.add("run-icon");
-      icon.setAttribute("viewBox", "0 0 40 40");
+      icon.setAttribute("viewBox", viewBox);
       icon.setAttribute("aria-hidden", "true");
       const use = document.createElementNS(SVG_NAMESPACE, "use");
-      use.setAttribute("href", "game/run-icons.svg#" + type);
+      use.setAttribute("href", sheet + "#" + type);
       icon.append(use);
       return icon;
     }
@@ -1126,7 +1192,9 @@
     function startBattle(node) {
       if (mode !== "main" || mainPage !== "map" || !availableBattles().includes(node)) return;
       const { character, art, loadout, hp } = run;
-      for (const weapon of loadout.weapons.values()) weapon.readyTurn = 1;
+      for (const weapon of loadout.weapons) {
+        if (weapon) weapon.readyTurn = 1;
+      }
       const encounter = encounterForNode(node, run.path);
       node.encounterId = encounter.id;
       const field = createBattleField(character, art, encounter, node, loadout, hp);
@@ -1137,40 +1205,124 @@
 
     async function openPreview(option) {
       const request = previewRequest = Symbol();
+      const view = option.dataset.preview;
       previewLoading.textContent = "시안 불러오는 중";
       try {
-        await Promise.all([loadCatalog(), loadStage()]);
-        const character = catalog.characters.find(character => character.enabled && character.unlockedByDefault);
-        if (!character) throw new Error("Preview character unavailable");
-        const art = await loadCharacterArt(character);
-        if (previewRequest !== request) return;
+        if (view === "shop") {
+          await loadCatalog();
+          if (previewRequest !== request) return;
+          openShopPreview();
+          clearInput();
+          delete fields.preview;
+          battle = null;
+        } else {
+          await Promise.all([loadCatalog(), loadStage()]);
+          const character = catalog.characters.find(character => character.enabled && character.unlockedByDefault);
+          if (!character) throw new Error("Preview character unavailable");
+          const art = await loadCharacterArt(character);
+          if (previewRequest !== request) return;
 
-        const view = option.dataset.preview;
-        const field = createBattleField(character, art, stage.encounters.Normal[0]);
-        if (view !== "combat") {
-          field.battle.phase = "finished";
-          field.battle.result = view === "loss" ? "패배" : "승리";
-          if (view === "loss") field.tank.hp = 0;
-          else for (const enemy of field.dummies) enemy.hp = 0;
-        }
-        if (view === "reward" || view === "win") {
-          const { loadout } = field.battle;
-          field.battle.reward = rollCombatReward(stage.rewards.Normal, loadout, catalog.perks);
-          if (view === "win") field.battle.reward.choices = [];
-          loadout.scrap += field.battle.reward.scrap;
+          const field = createBattleField(character, art, stage.encounters.Normal[0]);
+          if (view !== "combat") {
+            field.battle.phase = "finished";
+            field.battle.result = view === "loss" ? "패배" : "승리";
+            if (view === "loss") field.tank.hp = 0;
+            else for (const enemy of field.dummies) enemy.hp = 0;
+          }
+          if (view === "reward" || view === "win") {
+            const { loadout } = field.battle;
+            field.battle.reward = rollCombatReward(stage.rewards.Normal, loadout, catalog.perks);
+            if (view === "win") field.battle.reward.choices = [];
+            loadout.scrap += field.battle.reward.scrap;
+          }
+          fields.preview = field;
+          restoreField(field);
         }
 
         previewTools.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
         option.setAttribute("aria-pressed", "true");
         previewLoading.textContent = "";
-        fields.preview = field;
-        restoreField(field);
         battleShot.textContent = "";
         battleResult.hidden = true;
         selectMode("preview");
       } catch {
         if (previewRequest === request) previewLoading.textContent = "시안을 불러올 수 없습니다. 화면을 다시 선택해 주세요.";
       }
+    }
+
+    function openShopPreview() {
+      shop = { scrap: 100, selected: null, offers: [] };
+      shopStatus.textContent = "";
+      shopScrapChange.getAnimations().forEach(animation => animation.cancel());
+      shopScrapChange.textContent = "";
+      shopStock.replaceChildren(...shopPreviewStock.map(({ kind, label, icon, offers }) => {
+        const shelf = document.createElement("section");
+        shelf.className = "shop-shelf";
+        shelf.dataset.kind = kind;
+        const heading = document.createElement("h3");
+        heading.append(runIcon(icon), label);
+        shelf.append(heading);
+        for (const [id, price] of offers) {
+          const definition = catalog[kind][id];
+          if (!definition) continue;
+          const { name, description, color } = definition;
+          const card = document.createElement("button");
+          card.type = "button";
+          card.className = "shop-card";
+          if (color) card.style.setProperty("--shop-ink", color);
+          const emblem = document.createElement("span");
+          emblem.className = "shop-emblem";
+          emblem.append(runIcon(id, "assets/shop-wares.svg", "0 0 72 58"));
+          const title = document.createElement("strong");
+          title.className = "shop-name";
+          title.textContent = name;
+          const detail = document.createElement("span");
+          detail.className = "visually-hidden";
+          detail.textContent = description;
+          const amount = document.createElement("span");
+          amount.className = "scrap-amount shop-price";
+          const priceLabel = document.createElement("span");
+          priceLabel.className = "visually-hidden";
+          priceLabel.textContent = "고철 ";
+          amount.append(runIcon("scrap"), priceLabel, price);
+          const sold = document.createElement("span");
+          sold.className = "shop-sold";
+          sold.textContent = "품절";
+          sold.hidden = true;
+          card.append(emblem, title, detail, amount, sold);
+          const offer = { name, description, price, card, amount, sold, purchased: false };
+          card.addEventListener("click", () => {
+            shop.selected = offer;
+            syncShopPreview();
+          });
+          shop.offers.push(offer);
+          shelf.append(card);
+        }
+        shelf.hidden = shelf.childElementCount === 1;
+        return shelf;
+      }));
+      shop.selected = shop.offers[0];
+      syncShopPreview();
+    }
+
+    function syncShopPreview() {
+      const { selected, scrap } = shop;
+      for (const offer of shop.offers) {
+        offer.card.setAttribute("aria-pressed", String(offer === selected));
+        offer.card.toggleAttribute("data-unaffordable", !offer.purchased && offer.price > scrap);
+        offer.card.toggleAttribute("data-sold", offer.purchased);
+        offer.amount.hidden = offer.purchased;
+        offer.sold.hidden = !offer.purchased;
+      }
+      shopScrapValue.textContent = scrap;
+      shopSelection.textContent = selected?.name ?? "";
+      shopEffect.textContent = selected?.description ?? "";
+      const soldOut = selected?.purchased;
+      const shortOnScrap = selected && selected.price > scrap;
+      shopBuy.setAttribute("aria-disabled", String(!selected || soldOut || shortOnScrap));
+      shopBuyLabel.textContent = !selected || soldOut ? "품절" : shortOnScrap ? "고철 부족" : "구매";
+      shopBuyPriceWrap.hidden = !selected || soldOut;
+      shopBuyPrice.textContent = selected?.price ?? "";
     }
 
     function closeResultPreview() {
@@ -1212,7 +1364,7 @@
       const enemies = dummies.filter(enemy => enemy.hp > 0);
       const target = enemies.reduce((nearest, enemy) => !nearest || Math.abs(tank.x - enemy.x) < Math.abs(tank.x - nearest.x)
         ? enemy : nearest, null);
-      return applyShotEffects(catalog.weapons[weaponId], playerEffects(weaponId), tank.angle, boosted, {
+      return applyShotEffects({ ...catalog.weapons[weaponId], weaponId }, playerEffects(weaponId), tank.angle, boosted, {
         turn: battle?.turn ?? 1, power: currentPower(), hp: tank.hp, maxHp: tank.maxHp ?? START_TANK.hp,
         targetDistance: target ? Math.abs(tank.x - target.x) : Infinity,
         elevation: target ? target.y - tank.y : 0, enemyCount: enemies.length
@@ -1358,11 +1510,14 @@
       return { type: "impact", direct: null };
     }
 
-    function resolveImpact(shell, direct) {
+    function resolveImpact(shell, direct, children) {
       const { spec, x, y } = shell;
       const radius = spec.radius * (direct ? spec.directRadiusMultiplier ?? 1 : 1);
       const effect = { x, y, radius, age: 0, color: spec.color };
-      impacts.push(effect);
+      if (spec.weaponId === "quake") {
+        effect.type = "quake";
+        effect.surface = sampleWeaponSurface(terrain, x, y, radius);
+      }
       volley.impacts++;
       const reduction = shell.shooter === tank ? 0 : perkAmount(playerEffects(), "incomingDamageReduction");
       // Sample the tank positions before modifying the surface under them.
@@ -1399,7 +1554,29 @@
       }
       if (carveRadius > 0) destroyed = editTerrain(x, y, carveRadius, false) || destroyed;
       if (destroyed) volley.carved = true;
-      if (buildWeaponTerrain(shell, direct, editTerrain)) volley.built = true;
+      if (buildWeaponTerrain(shell, direct, (cx, cy, size, raise) => {
+        const before = sampleWeaponSurface(terrain, cx, cy - size, size);
+        if (!editTerrain(cx, cy, size, raise)) return false;
+        const after = sampleWeaponSurface(terrain, cx, cy - size, size);
+        effect.surface = after.flatMap(([px, top], i) => {
+          const bottom = before[i][1];
+          return bottom > top ? [{ x: px, top, bottom }] : [];
+        });
+        if (effect.surface.length) effect.type = "build";
+        return true;
+      })) volley.built = true;
+      if (spec.projectile?.type === "skyStrike") {
+        effect.type = "strikeMark";
+      } else if (shell.childOf === "skyStrike") {
+        effect.type = "lightning";
+        effect.lifetime = .34;
+      } else if (spec.projectile?.type === "splitOnImpact" && children.length) {
+        effect.type = "split";
+        effect.lifetime = .39;
+        effect.directions = children.map(child => Math.atan2(child.vy, child.vx));
+      }
+      if (!effect.type) effect.particles = createImpactParticles(radius, effect.hit);
+      impacts.push(effect);
       if (shell.shooter === tank) recoverHealth((effect.hit && direct !== tank ? spec.healOnDirect ?? 0 : 0) +
         (destroyed ? spec.terrainImpactHeal ?? 0 : 0));
     }
@@ -1440,6 +1617,7 @@
 
     function selectMode(next, focusBattlefield = false) {
       if (mode !== next) {
+        if (rewardReplacement) setRewardReplacement(null);
         clearInput();
         rewardFold?.cancel();
         battleResult.hidden = true;
@@ -1469,6 +1647,7 @@
       }
       characterScreen.hidden = next !== "main" || mainPage !== "characters";
       actScreen.hidden = next !== "main" || mainPage !== "map";
+      shopPreview.hidden = next !== "preview" || shopPreviewOption.getAttribute("aria-pressed") !== "true";
       labLayout.hidden = next === "editor" || (next === "main" && mainPage !== "home") || (next === "preview" && !battle);
       document.querySelector("#home-screen").hidden = next !== "main";
       continueRun.hidden = save.run?.version !== 1;
@@ -1550,7 +1729,8 @@
       delete enemy.chargeTargetX;
       delete enemy.chargeTargetY;
       const time = attack?.flightTime ?? (1.26 + Math.abs(enemy.x - targetX) / DEFAULT_WORLD_WIDTH * .5);
-      const spec = { ...catalog.weapons[attack?.weaponId ?? enemy.weaponId],
+      const weaponId = attack?.weaponId ?? enemy.weaponId;
+      const spec = { ...catalog.weapons[weaponId], weaponId,
         damage: attack?.damage ?? enemy.shotDamage, color: enemy.shotColor };
       const gravity = GRAVITY * (spec.gravityMultiplier ?? 1);
       const vy = (targetY - enemy.y + TANK_GROUND_GAP + BARREL_HEIGHT) / time - gravity * time / 2;
@@ -1708,6 +1888,7 @@
       hideCombatTooltip();
       inspectedCombatControl = button;
       button.setAttribute("aria-describedby", combatTooltip.id);
+      button.setAttribute("data-inspected", "");
       combatTooltip.firstElementChild.textContent = name;
       combatTooltip.lastElementChild.textContent = effect;
       combatTooltip.toggleAttribute("data-item", Boolean(button.closest(".active-combat-items, #run-items")));
@@ -1723,7 +1904,7 @@
       const above = runWeapons.contains(button) && !equippedWeaponName.hidden
         ? equippedWeaponName.getBoundingClientRect().top : icon.top;
       const bottom = tankActiveItems.contains(button) ? bounds.bottom - dockInset : bounds.bottom;
-      const top = icon.bottom + tip.height + 8 <= bottom
+      const top = !runItems.contains(button) && icon.bottom + tip.height + 8 <= bottom
         ? icon.bottom + 4
         : Math.max(bounds.top + 4, above - tip.height - 4);
       combatTooltip.style.left = left - bounds.left - arena.clientLeft + "px";
@@ -1732,6 +1913,7 @@
 
     function hideCombatTooltip() {
       inspectedCombatControl?.removeAttribute("aria-describedby");
+      inspectedCombatControl?.removeAttribute("data-inspected");
       inspectedCombatControl = undefined;
       combatTooltip.hidden = true;
     }
@@ -1822,37 +2004,52 @@
 
     function currentWeaponId() {
       if (!battle) return testWeaponId;
-      const selected = battle.loadout.weapons.get(battle.weaponId);
+      const selected = battle.loadout.weapons.find(weapon => weapon?.id === battle.weaponId);
       return selected?.readyTurn <= battle.turn ? battle.weaponId : readyWeapon(battle.loadout, battle.turn);
     }
 
-    function loadoutSlot(id, { name, description, color }, icon, { weapon = false, count, waiting = 0 } = {}) {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.value = id;
-      button.className = "loadout-slot";
-      button.setAttribute("aria-label", name);
-      if (color) button.style.setProperty("--slot-ink", color);
-      if (weapon) button.setAttribute("aria-pressed", "false");
+    function loadoutSlot(id, index, definition, icon, { weapon = false, count, waiting = 0 } = {}) {
+      const slot = document.createElement(id ? "button" : "span");
+      const shortcut = (weapon ? weaponSlotKeys : itemSlotKeys)[index];
+      slot.className = "loadout-slot";
+      slot.dataset.index = index;
+      if (shortcut) {
+        const key = document.createElement("kbd");
+        key.className = "loadout-key";
+        key.setAttribute("aria-hidden", "true");
+        key.textContent = shortcut;
+        slot.append(key);
+      }
+      if (!id) {
+        slot.setAttribute("data-empty", "");
+        slot.setAttribute("aria-hidden", "true");
+        return slot;
+      }
+      const { name, description, color } = definition;
+      slot.type = "button";
+      slot.value = id;
+      slot.setAttribute("aria-label", name);
+      if (shortcut) slot.setAttribute("aria-keyshortcuts", shortcut);
+      if (color) slot.style.setProperty("--slot-ink", color);
+      if (weapon) slot.setAttribute("aria-pressed", "false");
       const label = document.createElement("span");
       label.textContent = name;
-      button.append(runIcon(icon), label);
+      slot.append(runIcon(icon), label);
       if (waiting || count) {
         const status = document.createElement("small");
         status.className = "loadout-status";
         if (waiting) {
-          button.setAttribute("data-cooldown", "");
-          button.setAttribute("aria-disabled", "true");
+          slot.setAttribute("data-cooldown", "");
           status.append(runIcon("clock"), String(waiting));
-          button.setAttribute("aria-label", `${name}, 재사용까지 ${waiting}턴`);
+          slot.setAttribute("aria-label", `${name}, 재사용까지 ${waiting}턴`);
         } else {
           status.textContent = `×${count}`;
-          button.setAttribute("aria-label", weapon ? `${name}, 남은 탄약 ${count}발` : `${name}, ${count}개`);
+          slot.setAttribute("aria-label", `${name}, 남은 탄약 ${count}발`);
         }
-        button.append(status);
+        slot.append(status);
       }
-      bindCombatTooltip(button, name, description);
-      return button;
+      bindCombatTooltip(slot, name, description);
+      return slot;
     }
 
     function revealLoadoutSlot(slot) {
@@ -1882,22 +2079,72 @@
       if (!catalog || (!battle && mode !== "test")) return;
       if (battleDock.contains(inspectedCombatControl)) hideCombatTooltip();
       equippedWeaponName.hidden = true;
-      const weapons = battle ? [...battle.loadout.weapons.keys()] : Object.keys(catalog.weapons);
-      runWeapons.replaceChildren(...weapons.map(id => {
+      const weapons = battle ? battle.loadout.weapons.map(weapon => weapon?.id) : testWeapons;
+      const weaponLimit = battle ? weaponSlotLimit(battle.loadout, catalog.perks) : weapons.length;
+      const weaponCount = Math.max(weaponLimit, weapons.findLastIndex(Boolean) + 1);
+      runWeapons.replaceChildren(...Array.from({ length: weaponCount }, (_, index) => {
+        const id = weapons[index];
+        if (!id) return loadoutSlot(null, index, null, null, { weapon: true });
         const weapon = catalog.weapons[id];
-        const state = battle?.loadout.weapons.get(id);
+        const state = battle?.loadout.weapons[index];
         const waiting = state ? Math.max(0, state.readyTurn - battle.turn) : 0;
-        const silhouette = weaponIcons[id] ?? weaponIcons[weapon.family] ?? "shell";
-        const icon = arena.dataset.weaponHud === "sockets" ? silhouette : "shell";
-        return loadoutSlot(id, weapon, icon, { weapon: true, count: state?.shots, waiting });
+        const icon = weaponIcons[id] ?? "shell";
+        return loadoutSlot(id, index, weapon, icon, { weapon: true, count: state?.shots, waiting });
       }));
-      const items = battle ? [...battle.loadout.items.keys()] : Object.keys(catalog.items);
-      runItems.replaceChildren(...items.map(id => {
+      const items = battle ? battle.loadout.items : testItems;
+      const itemCount = Math.max(ITEM_SLOTS, items.findLastIndex(Boolean) + 1);
+      runItems.replaceChildren(...Array.from({ length: itemCount }, (_, index) => {
+        const id = items[index];
+        if (!id) return loadoutSlot(null, index);
         const item = catalog.items[id];
-        return loadoutSlot(id, item, itemIcons[item.effect.type] ?? "treasure", { count: battle?.loadout.items.get(id) });
+        return loadoutSlot(id, index, item, itemIcons[item.effect.type] ?? "treasure");
       }));
-      runItems.hidden = !items.length;
-      battleUtility.hidden = mode !== "test" && runItems.hidden;
+      runItems.hidden = false;
+      battleUtility.hidden = false;
+    }
+
+    function setRewardReplacement(replacement) {
+      rewardReplacement = replacement;
+      arena.toggleAttribute("data-replacing-reward", Boolean(replacement));
+      replacementPanel.hidden = !replacement;
+      hideCombatTooltip();
+      if (replacement) replacementTitle.textContent = replacement.choice.type === "weapon"
+        ? "교체할 무기 선택" : "교체할 아이템 선택";
+      syncControls();
+      if (replacement) {
+        const target = battleDock.querySelector("[data-replacement-target]");
+        if (target) revealLoadoutSlot(target);
+        (target ?? cancelReplacement).focus({ preventScroll: true });
+      }
+    }
+
+    function chooseCombatReward(reward, choice, definition, button, replacementIndex) {
+      if (battle?.reward !== reward || reward.selected) return;
+      const { loadout } = battle;
+      if (!grantCombatReward(loadout, choice, catalog, replacementIndex)) {
+        setRewardReplacement({ reward, choice, definition, button });
+        return;
+      }
+      if (rewardReplacement) setRewardReplacement(null);
+      reward.selected = definition.name;
+      tank.maxHp = runMaxHealth(battle.character, loadout);
+      tank.hp = Math.min(tank.hp, tank.maxHp);
+      if (mode === "battle") saveRun(captureField());
+      button.setAttribute("data-chosen", "");
+      closeRewardSelection();
+    }
+
+    function chooseReplacementSlot(slot) {
+      if (!slot.hasAttribute("data-replacement-target")) return;
+      const { reward, choice, definition, button } = rewardReplacement;
+      chooseCombatReward(reward, choice, definition, button, Number(slot.dataset.index));
+    }
+
+    function updateReplacementTarget(slot, type) {
+      const target = rewardReplacement?.choice.type === type &&
+        canReplaceRewardSlot(battle.loadout, type, Number(slot.dataset.index));
+      slot.toggleAttribute("data-replacement-target", target);
+      return target;
     }
 
     function syncBattleReward() {
@@ -1943,7 +2190,7 @@
         kind.textContent = [rarities[definition.rarity], kinds[choice.type]].filter(Boolean).join(" ");
         const emblem = document.createElement("span");
         emblem.className = "reward-emblem";
-        const icon = choice.type === "perk" ? definition.icon || "perk" : choice.type === "weapon" ? "shell" : "treasure";
+        const icon = { perk: definition.icon || "perk", weapon: weaponIcons[choice.id] ?? "shell", item: "treasure" }[choice.type];
         emblem.append(runIcon(icon));
         const name = document.createElement("strong");
         name.textContent = definition.name;
@@ -1951,21 +2198,7 @@
         detail.className = "reward-detail";
         detail.textContent = definition.description;
         button.append(kind, emblem, name, detail);
-        button.addEventListener("click", () => {
-          if (battle?.reward !== reward || reward.selected) return;
-          const { loadout } = battle;
-          switch (choice.type) {
-            case "perk": loadout.perks.add(choice.id); break;
-            case "weapon": loadout.weapons.set(choice.id, createWeaponState(definition)); break;
-            case "item": loadout.items.set(choice.id, (loadout.items.get(choice.id) ?? 0) + 1); break;
-          }
-          reward.selected = definition.name;
-          tank.maxHp = runMaxHealth(battle.character, loadout);
-          tank.hp = Math.min(tank.hp, tank.maxHp);
-          if (mode === "battle") saveRun(captureField());
-          button.setAttribute("data-chosen", "");
-          closeRewardSelection();
-        });
+        button.addEventListener("click", () => chooseCombatReward(reward, choice, definition, button));
         return button;
       }));
     }
@@ -2051,6 +2284,7 @@
       if (catalog && (battle || mode === "test")) {
         const equipped = currentWeaponId();
         for (const slot of runWeapons.children) {
+          if (!slot.value) continue;
           const selected = slot.value === equipped;
           if (slot.getAttribute("aria-pressed") !== String(selected)) {
             slot.setAttribute("aria-pressed", String(selected));
@@ -2059,18 +2293,25 @@
               layoutEquippedWeaponName();
             }
           }
-          slot.disabled = !canEquip || Boolean(jetpack);
+          const replacementTarget = updateReplacementTarget(slot, "weapon");
+          slot.disabled = rewardReplacement ? !replacementTarget : !canEquip || Boolean(jetpack);
+          if (slot.hasAttribute("data-cooldown")) {
+            const unavailable = String(!replacementTarget);
+            if (slot.ariaDisabled !== unavailable) slot.ariaDisabled = unavailable;
+          }
         }
         for (const slot of runItems.children) {
-          const active = slot.value === jetpack?.itemId;
-          slot.disabled = !canEquip || (Boolean(jetpack) && !active);
+          if (!slot.value) continue;
+          const active = Number(slot.dataset.index) === jetpack?.slotIndex;
+          const replacementTarget = updateReplacementTarget(slot, "item");
+          slot.disabled = rewardReplacement ? !replacementTarget : !canEquip || (Boolean(jetpack) && !active);
           slot.toggleAttribute("data-active", active);
           const label = slot.querySelector("span");
           const name = catalog.items[slot.value].name;
           const text = active ? `${name} 취소` : name;
           if (label.textContent !== text) {
             label.textContent = text;
-            slot.setAttribute("aria-label", active || !battle ? text : `${name}, ${battle.loadout.items.get(slot.value)}개`);
+            slot.setAttribute("aria-label", text);
           }
         }
       }
@@ -2166,20 +2407,33 @@
         volley.elapsed -= SHELL_STEP;
         const spawned = [];
         shotQueue = shotQueue.filter(shell => {
+          const previousX = shell.x;
+          const previousBounces = shell.bounceCount;
           const event = advanceShell(shell, SHELL_STEP);
           if (event?.type === "impact") {
-            resolveImpact(shell, event.direct);
-            spawned.push(...weaponImpactChildren(shell));
+            const children = weaponImpactChildren(shell);
+            resolveImpact(shell, event.direct, children);
+            for (const child of children) child.childOf = shell.spec.projectile.type;
+            spawned.push(...children);
             return false;
           }
           if (event?.type === "split") {
+            impacts.push({ type: "split", x: shell.x, y: shell.y, age: 0, lifetime: .3, color: shell.spec.color,
+              directions: event.shells.map(child => Math.atan2(child.vy, child.vx)) });
+            for (const child of event.shells) child.childOf = "splitAtApex";
             spawned.push(...event.shells);
             return false;
           }
           if (event?.type === "miss") return false;
+          if (shell.bounceCount !== previousBounces) {
+            impacts.push({ type: "bounce", x: shell.x, y: shell.y, age: 0, lifetime: .21,
+              color: shell.spec.color, angle: Math.atan2(shell.vy, shell.vx) });
+          }
+          if (shell.roll) shell.rollAngle = (shell.rollAngle ?? 0) + (shell.x - previousX) / 5.4;
           if (Math.round(shell.age / SHELL_STEP) % 3 === 0) {
             shell.trail.push({ x: shell.x, y: shell.y });
-            if (shell.trail.length > 9) shell.trail.shift();
+            const length = shell.roll && shell.spec.weaponId === "roller" ? 16 : shell.spec.weaponId === "needle" ? 12 : 9;
+            if (shell.trail.length > length) shell.trail.splice(0, shell.trail.length - length);
           }
           return true;
         });
@@ -2197,7 +2451,7 @@
         charge.power = Math.min(100, 12 + charge.elapsed * 74);
       }
       for (const effect of impacts) effect.age += dt;
-      impacts = impacts.filter(effect => effect.age < .72);
+      impacts = impacts.filter(effect => effect.age < (effect.lifetime ?? .72));
       for (const damage of floatingDamage) damage.age += dt;
       floatingDamage = floatingDamage.filter(damage => damage.age < 1.25);
       if (volley) advanceVolley(dt);
@@ -2458,35 +2712,30 @@
       ctx.restore();
     }
 
-    function drawAim() {
-      const spec = shotSpec(currentWeaponId());
-      const preview = makeShell(spec, 0, currentPower());
-      for (let i = 1; i < 188; i++) {
-        const event = advanceShell(preview, SHELL_STEP);
-        if (event?.type === "impact" || event?.type === "miss" || event?.type === "split") break;
-        if (i % 13 === 0) {
-          ctx.globalAlpha = .9 - i / 188 * .62;
-          circle(preview.x, preview.y, 2.1, charge || boosted ? "#ffdf86" : "#9bffec");
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-
-    function drawProjectile(shell) {
-      ctx.save();
-      ctx.shadowColor = shell.spec.color;
-      ctx.shadowBlur = 10;
-      for (const [index, point] of shell.trail.entries()) {
-        const strength = (index + 1) / (shell.trail.length + 1);
-        ctx.globalAlpha = strength * .7;
-        circle(point.x, point.y, .8 + strength * 2, shell.spec.color);
-      }
-      ctx.globalAlpha = 1;
-      circle(shell.x, shell.y, 3.9, "#fff9df");
-      ctx.restore();
+    function createImpactParticles(radius, hit) {
+      const count = hit ? Math.round(7 + 16 * hit.strength) : 24;
+      const spread = hit ? 3.5 : Math.PI * 2;
+      const startAngle = hit ? hit.direction + Math.PI - spread / 2 : Math.random() * spread;
+      const speedScale = hit ? 56 + 120 * hit.strength : radius / 44;
+      return Array.from({ length: count }, (_, index) => {
+        const angle = startAngle + (index + Math.random()) * spread / count;
+        const speed = speedScale * (hit ? .65 + Math.random() : 42 + Math.random() * 130);
+        return {
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - (hit ? 24 : 0),
+          alpha: .55 + Math.random() * .4,
+          size: .7 + Math.random() * .6,
+          trail: hit || Math.random() < 1 / 3 ? .65 + Math.random() * .7 : 0,
+          bright: Math.random() < .25
+        };
+      });
     }
 
     function drawImpact(effect) {
+      if (effect.type) {
+        drawWeaponEffect(ctx, effect, reducedCombatMotion.matches, -view.offsetY / view.scale);
+        return;
+      }
       if (effect.hit) {
         drawDirectImpact(effect);
         return;
@@ -2512,27 +2761,28 @@
       ctx.arc(0, 0, radius, 0, Math.PI * 2);
       ctx.stroke();
 
-      for (let i = 0; i < 24; i++) {
-        const angle = (i + .6) * Math.PI * 2 / 24;
-        const distance = (42 + i * 37 % 130) * effect.age * effect.radius / 44;
-        const x = Math.cos(angle) * distance;
-        const y = Math.sin(angle) * distance + 95 * effect.age ** 2;
+      for (const { vx, vy, alpha, size, trail, bright } of effect.particles) {
+        const x = vx * effect.age;
+        const y = vy * effect.age + 95 * effect.age ** 2;
         if (terrain.solid(effect.x + x, effect.y + y)) continue;
-        ctx.globalAlpha = fade * (.55 + i % 4 * .12);
-        if (i % 3 === 0) {
-          ctx.lineWidth = 1;
+        const color = bright ? "#fff9dc" : effect.color;
+        ctx.globalAlpha = fade * alpha;
+        if (trail) {
+          const startAge = effect.age * (1 - .14 * trail);
+          ctx.strokeStyle = color;
+          ctx.lineWidth = size;
           ctx.beginPath();
-          ctx.moveTo(x * .86, y - 3);
+          ctx.moveTo(vx * startAge, vy * startAge + 95 * startAge ** 2);
           ctx.lineTo(x, y);
           ctx.stroke();
         } else {
-          circle(x, y, 1.35 + i % 4 * .35, i % 4 ? effect.color : "#fff9dc");
+          circle(x, y, 1.9 * size, color);
         }
       }
       ctx.restore();
     }
 
-    function drawDirectImpact({ x, y, age, color, hit: { direction, strength } }) {
+    function drawDirectImpact({ x, y, age, color, particles, hit: { direction, strength } }) {
       const still = reducedCombatMotion.matches;
       const progress = age / (.31 + strength * .24);
       if (progress >= 1) return;
@@ -2563,21 +2813,15 @@
       }
 
       if (!still) {
-        const count = Math.round(7 + 16 * strength);
         ctx.lineCap = "round";
-        for (let i = 0; i < count; i++) {
-          const angle = direction + Math.PI + (i / (count - 1) - .5) * 3.5;
-          const speed = (56 + 120 * strength) * (.65 + (i * 17 % 13) / 13);
-          const vx = Math.cos(angle) * speed;
-          const vy = Math.sin(angle) * speed - 24;
+        for (const { vx, vy, alpha, size, trail, bright } of particles) {
           const endX = vx * age;
           const endY = vy * age + 100 * age ** 2;
           if (terrain.solid(x + endX, y + endY)) continue;
-          const streak = Math.min(age, (.035 + strength * .075) * fade);
-          const startAge = age - streak;
-          ctx.strokeStyle = i % 3 ? color : "#fff5d4";
-          ctx.globalAlpha = fade * (.58 + i % 4 * .12);
-          ctx.lineWidth = (1.2 + 2.3 * strength) * (.5 + .5 * fade);
+          const startAge = Math.max(0, age - (.035 + strength * .075) * fade * trail);
+          ctx.strokeStyle = bright ? "#fff5d4" : color;
+          ctx.globalAlpha = fade * alpha;
+          ctx.lineWidth = (1.2 + 2.3 * strength) * (.5 + .5 * fade) * size;
           ctx.beginPath();
           ctx.moveTo(vx * startAge, vy * startAge + 100 * startAge ** 2);
           ctx.lineTo(endX, endY);
@@ -2664,13 +2908,12 @@
         ctx.stroke();
         ctx.restore();
       }
-      if (canAim() && currentWeaponId() && tool === "aim" && !volley && !jetpack && tank.hp > 0) drawAim();
       drawTank(tank.x, tank.angle, { y: tank.y, hp: tank.hp, art: battle?.art,
         impact: impacts.findLast(effect => effect.hit?.target === tank) });
       for (const dummy of dummies) drawTank(dummy.x, dummy.angle ?? 141,
         { y: dummy.y, dummy: true, boss: dummy.boss, hp: dummy.hp,
           impact: impacts.findLast(effect => effect.hit?.target === dummy) });
-      for (const shell of shotQueue) drawProjectile(shell);
+      for (const shell of shotQueue) drawWeaponProjectile(ctx, shell, reducedCombatMotion.matches);
       for (const impact of impacts) drawImpact(impact);
       for (const damage of floatingDamage) drawDamage(damage);
       drawPlacementPreview();
@@ -2836,12 +3079,12 @@
         setShotStatus("제트팩 사거리를 벗어났습니다. 가까운 지점을 선택하세요.");
         return;
       }
-      const { itemId } = jetpack;
+      const { slotIndex } = jetpack;
       tank.x = clamp(point.x, 40, worldWidth() - 40);
       tank.y = terrain.surface(tank.x, point.y);
       chooseTool("aim");
       setShotStatus("제트팩 이동");
-      if (battle) consumeRunItem(itemId);
+      if (battle) consumeRunItem(slotIndex);
     }
 
     function actAt(point) {
@@ -3041,7 +3284,7 @@
       render();
     });
 
-    function applyItem(item, itemId) {
+    function applyItem(item, itemId, slotIndex) {
       if (jetpack) {
         chooseTool("aim");
         setShotStatus("제트팩 사용 취소");
@@ -3062,28 +3305,20 @@
         case "relocate":
           clearInput();
           chooseTool("aim");
-          jetpack = { range: item.effect.range, itemId };
+          jetpack = { range: item.effect.range, itemId, slotIndex };
           setShotStatus("탱크 주변의 이동할 지점을 클릭하세요.");
           return false;
       }
     }
 
-    function consumeRunItem(id) {
-      const { items } = battle.loadout;
-      const remaining = items.get(id) - 1;
-      if (remaining > 0) items.set(id, remaining);
-      else items.delete(id);
+    function consumeRunItem(slotIndex) {
+      battle.loadout.items[slotIndex] = null;
       syncLoadout();
       if (mode === "battle") saveRun(captureField());
     }
 
-    previewTools.addEventListener("click", event => {
-      const option = event.target.closest("[data-preview]");
-      if (option) openPreview(option);
-    });
-    runWeapons.addEventListener("click", event => {
-      const slot = event.target.closest(".loadout-slot");
-      if (!slot || slot.disabled || slot.hasAttribute("data-cooldown")) return;
+    function selectWeaponSlot(slot) {
+      if (!slot?.value || slot.disabled || slot.hasAttribute("data-cooldown")) return;
       const id = slot.value;
       if (battle) {
         battle.weaponId = id;
@@ -3095,13 +3330,116 @@
       if (mode === "battle") saveRun(captureField());
       syncControls();
       render();
+    }
+
+    function cancelRewardReplacement() {
+      const { button } = rewardReplacement;
+      setRewardReplacement(null);
+      button.focus({ preventScroll: true });
+    }
+
+    function dragSlotAt(list, event) {
+      const slot = document.elementFromPoint(event.clientX, event.clientY)?.closest(".loadout-slot");
+      return slot?.parentElement === list && slot !== loadoutDrag.source ? slot : null;
+    }
+
+    function finishLoadoutDrag(event) {
+      if (!loadoutDrag || (event.type !== "blur" && event.pointerId !== loadoutDrag.pointerId)) return;
+      const { source, target: highlighted, list, dragging } = loadoutDrag;
+      const target = dragging && event.type === "pointerup" ? dragSlotAt(list, event) : null;
+      loadoutDrag = null;
+      source.removeAttribute("data-dragging");
+      highlighted?.removeAttribute("data-drop-target");
+      if (!target || !source.isConnected || source.disabled || !canAim() || jetpack) return;
+      const from = Number(source.dataset.index);
+      const to = Number(target.dataset.index);
+      const slots = list === runWeapons ? (battle?.loadout.weapons ?? testWeapons) : (battle?.loadout.items ?? testItems);
+      while (slots.length <= to) slots.push(null);
+      [slots[from], slots[to]] = [slots[to], slots[from]];
+      syncLoadout();
+      syncControls();
+      revealLoadoutSlot(list.children[to]);
+      canvas.focus({ preventScroll: true });
+      if (mode === "battle") saveRun(captureField());
+      render();
+    }
+
+    for (const list of [runWeapons, runItems]) {
+      list.addEventListener("pointerdown", event => {
+        list.removeAttribute("data-suppress-click");
+        const source = event.target.closest(".loadout-slot");
+        if (event.button !== 0 || !event.isPrimary || loadoutDrag || jetpack || !source?.value || source.disabled || !canAim()) return;
+        loadoutDrag = { source, list, pointerId: event.pointerId, x: event.clientX, y: event.clientY };
+      });
+      list.addEventListener("click", event => {
+        if (!list.hasAttribute("data-suppress-click") || event.detail === 0) return;
+        list.removeAttribute("data-suppress-click");
+        event.stopImmediatePropagation();
+        event.preventDefault();
+      }, true);
+    }
+    window.addEventListener("pointermove", event => {
+      if (!loadoutDrag || event.pointerId !== loadoutDrag.pointerId) return;
+      if (event.buttons === 0) {
+        finishLoadoutDrag(event);
+        return;
+      }
+      const { source, list, x, y } = loadoutDrag;
+      if (!loadoutDrag.dragging) {
+        if (Math.hypot(event.clientX - x, event.clientY - y) < 6 || !source.isConnected) return;
+        loadoutDrag.dragging = true;
+        list.setAttribute("data-suppress-click", "");
+        source.setAttribute("data-dragging", "");
+        hideCombatTooltip();
+      }
+      const target = dragSlotAt(list, event);
+      if (target === loadoutDrag.target) return;
+      loadoutDrag.target?.removeAttribute("data-drop-target");
+      loadoutDrag.target = target;
+      target?.setAttribute("data-drop-target", "");
+    });
+    for (const eventName of ["pointerup", "pointercancel", "blur"]) {
+      window.addEventListener(eventName, finishLoadoutDrag);
+    }
+
+    previewTools.addEventListener("click", event => {
+      const option = event.target.closest("[data-preview]");
+      if (option) openPreview(option);
+    });
+    shopBuy.addEventListener("click", () => {
+      const offer = shop?.selected;
+      if (shopPreview.hidden || !offer || offer.purchased || offer.price > shop.scrap) return;
+      shop.scrap -= offer.price;
+      offer.purchased = true;
+      syncShopPreview();
+      shopStatus.textContent = `${offer.name} 구매 완료. 보유 고철 ${shop.scrap}.`;
+      if (!reducedCombatMotion.matches) {
+        shopScrapChange.getAnimations().forEach(animation => animation.cancel());
+        shopScrapChange.textContent = `−${offer.price}`;
+        shopScrapChange.animate([
+          { opacity: 1, transform: "translateY(0)" },
+          { opacity: 1, transform: "translateY(5px)", offset: .42 },
+          { opacity: 0, transform: "translateY(17px)" }
+        ], { duration: 560, easing: "ease-out" });
+      }
+    });
+    cancelReplacement.addEventListener("click", cancelRewardReplacement);
+    runWeapons.addEventListener("click", event => {
+      const slot = event.target.closest(".loadout-slot");
+      if (rewardReplacement && slot) chooseReplacementSlot(slot);
+      else selectWeaponSlot(slot);
     });
     runItems.addEventListener("click", event => {
       const slot = event.target.closest(".loadout-slot");
-      if (!slot || slot.disabled) return;
+      if (!slot?.value || slot.disabled) return;
+      if (rewardReplacement) {
+        chooseReplacementSlot(slot);
+        return;
+      }
       const id = slot.value;
-      if (applyItem(catalog.items[id], id) && battle) {
-        consumeRunItem(id);
+      const index = Number(slot.dataset.index);
+      if (applyItem(catalog.items[id], id, index) && battle) {
+        consumeRunItem(index);
         canvas.focus({ preventScroll: true });
       }
       syncControls();
@@ -3112,11 +3450,21 @@
       layoutEquippedWeaponName();
     });
     runItems.addEventListener("scroll", () => {
-      if (runItems.contains(inspectedCombatControl)) hideCombatTooltip();
+      if (!runItems.contains(inspectedCombatControl)) return;
+      const slot = inspectedCombatControl.getBoundingClientRect();
+      const strip = runItems.getBoundingClientRect();
+      if (slot.right <= strip.left || slot.left >= strip.right) hideCombatTooltip();
+      else positionCombatTooltip(inspectedCombatControl);
     });
 
     document.addEventListener("click", event => {
-      if (combatScreen.hidden || !event.detail || event.target.closest(".enemy-target")) return;
+      if (combatScreen.hidden || !event.detail) return;
+      const control = event.target.closest(".loadout-slot, button.combat-status-icon, .enemy-target");
+      if (!rewardReplacement && (mode === "battle" || mode === "test") && control && control === document.activeElement) {
+        canvas.focus({ preventScroll: true });
+      }
+      if (runItems.contains(inspectedCombatControl) && !inspectedCombatControl.contains(event.target)) hideCombatTooltip();
+      if (event.target.closest(".enemy-target")) return;
       if (tankStatuses.contains(document.activeElement) && !event.target.closest("#tank-active-items button")) {
         canvas.focus({ preventScroll: true });
       }
@@ -3192,15 +3540,41 @@
     }
 
     window.addEventListener("keydown", event => {
-      const action = keys[event.code];
-      if (!canAim() || !action || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (!canAim() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
       if (event.target.closest("select, input, textarea, summary, #lab-tools, [role='tablist']")) return;
+      const weaponKey = /^(?:Digit|Numpad)([0-9])$/.exec(event.code)?.[1];
+      const itemKey = /^Key([ZXCV])$/.exec(event.code)?.[1];
+      if (weaponKey || itemKey) {
+        event.preventDefault();
+        if (event.repeat) return;
+        if (weaponKey) {
+          hideCombatTooltip();
+          selectWeaponSlot(runWeapons.children[weaponSlotKeys.indexOf(weaponKey)]);
+        } else {
+          const slot = runItems.children[itemSlotKeys.indexOf(itemKey)];
+          if (!slot?.value || slot.disabled) {
+            if (runItems.contains(inspectedCombatControl)) hideCombatTooltip();
+            return;
+          }
+          revealLoadoutSlot(slot);
+          const { name, description } = catalog.items[slot.value];
+          showCombatTooltip(slot, name, description);
+        }
+        return;
+      }
+      const action = keys[event.code];
+      if (!action) return;
       if (action === "fire" && event.target.closest("button") && event.target !== fireButton) return;
       event.preventDefault();
       if (!event.repeat) beginInput(event.code, action);
     });
     window.addEventListener("keyup", event => endInput(event.code));
     window.addEventListener("keydown", event => {
+      if (event.key === "Escape" && rewardReplacement) {
+        event.preventDefault();
+        cancelRewardReplacement();
+        return;
+      }
       if (event.key === "Escape" && inspectedCombatControl) {
         hideCombatTooltip();
         return;

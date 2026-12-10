@@ -244,6 +244,10 @@ ShotModifier가 새로 가져가면 안 되는 것:
 | P0 Epic | Split Payload |
 | P0 Legendary | Drill World |
 
+## 추가 검토 후보
+
+- 조준 보조선 Perk을 획득하면 발사 전에 현재 조준각과 파워에 따른 예상 탄도의 일부를 점선으로 표시한다.
+
 ## 보류 기준
 
 - 새로운 ProjectileEffect가 필요한 Perk은 해당 Effect 설계가 끝나기 전까지 콘텐츠 풀 편입을 보류한다.

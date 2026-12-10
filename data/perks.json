@@ -9,6 +9,11 @@
     "rarity": "Starter", "lab": true,
     "effects": [{ "type": "drillOnTerrainImpact", "depth": 48, "speed": 160 }]
   },
+  "ExpandedArsenal": {
+    "name": "탄약고 확장", "description": "무기 슬롯 +1",
+    "rarity": "Common",
+    "effects": [{ "type": "weaponSlotBonus", "amount": 1 }]
+  },
   "barrel": {
     "name": "강화 포신", "description": "피해 +8",
     "rarity": "Common", "icon": "perk-barrel", "lab": true,

@@ -1,0 +1,174 @@
+.shop-arena {
+  --shop-gutter: clamp(10px, 3.2cqw, 50px);
+  --shop-line: #294052;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  padding: clamp(12px, 2.9cqw, 45px) var(--shop-gutter);
+  background: radial-gradient(ellipse at 50% 5%, #15283a, #0c1523 72%);
+}
+
+.shop-header, .shop-counter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shop-header {
+  padding-bottom: clamp(9px, 1.65cqw, 22px);
+  border-bottom: 1px solid var(--shop-line);
+}
+
+.shop-header h2 {
+  margin: 0;
+  font-size: clamp(23px, 4cqw, 55px);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -.055em;
+}
+
+.shop-balance {
+  position: relative;
+  font: 700 clamp(19px, 2.9cqw, 39px) / 1 var(--hud-numerals);
+}
+
+.shop-scrap-change {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 1;
+  font-size: .56em;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.shop-stock {
+  display: grid;
+  grid-template-columns: 1.28fr 1fr 1fr;
+  align-content: safe center;
+  gap: clamp(8px, 2.2cqw, 33px);
+  min-height: 0;
+  padding: 8px 3px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+
+.shop-shelf {
+  --shop-tone: #a7ecff;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(4px, .75cqw, 12px);
+  min-width: 0;
+}
+
+.shop-shelf[data-kind="perks"] { --shop-tone: #cbb9f5; }
+.shop-shelf[data-kind="items"] { --shop-tone: #a3e5b7; }
+
+.shop-shelf h3 {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: 0;
+  padding-bottom: clamp(5px, .9cqw, 13px);
+  border-bottom: 1px solid var(--shop-line);
+  color: var(--hud-muted);
+  font-size: clamp(12px, 1.57cqw, 21px);
+  line-height: 1.3;
+}
+
+.shop-shelf h3 .run-icon { font-size: 1.2em; }
+
+.shop-card {
+  --shop-ink: var(--shop-tone);
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto auto;
+  justify-items: center;
+  gap: clamp(3px, .7cqw, 10px);
+  min-height: clamp(100px, 19.5cqw, 265px);
+  min-width: 0;
+  padding: clamp(4px, 1.1cqw, 16px) 4px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+.shop-card:hover { background: #172a3b; }
+.shop-card[aria-pressed="true"] { border-color: #5bad9e; background: #162e3c; }
+.shop-card:focus-visible { outline-offset: -2px; }
+
+.shop-emblem {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  width: 100%;
+  color: var(--shop-ink);
+}
+
+.shop-emblem .run-icon {
+  width: min(91%, clamp(46px, 9.9cqw, 152px));
+  height: auto;
+  aspect-ratio: 72 / 58;
+  stroke-width: 1.15;
+}
+
+.shop-shelf[data-kind="weapons"] .shop-emblem .run-icon { width: min(96%, clamp(55px, 13.2cqw, 190px)); }
+.shop-card[aria-pressed="true"] .shop-emblem .run-icon { filter: drop-shadow(0 0 10px #7ce7d039); }
+.shop-card[data-sold] .shop-emblem { opacity: .3; }
+
+.shop-name {
+  min-width: 0;
+  font-size: clamp(12px, 1.6cqw, 23px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  word-break: keep-all;
+}
+
+.shop-price { font: 700 clamp(14px, 1.8cqw, 25px) / 1.1 var(--hud-numerals); }
+.shop-card[data-unaffordable] .shop-price { color: var(--hud-coral); }
+.shop-sold { color: var(--hud-muted); font-size: clamp(12px, 1.35cqw, 18px); }
+
+.shop-counter {
+  padding-top: clamp(7px, 1.5cqw, 23px);
+  border-top: 1px solid var(--shop-line);
+}
+
+.shop-detail { min-width: 0; }
+.shop-detail h3 { margin: 0; font-size: clamp(15px, 2.55cqw, 36px); line-height: 1.1; letter-spacing: -.035em; overflow-wrap: anywhere; }
+.shop-detail p { margin: 4px 0 0; color: #bdcbdc; font-size: clamp(12px, 1.35cqw, 18px); line-height: 1.3; overflow-wrap: anywhere; }
+
+#shop-buy {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(5px, 1.1cqw, 16px);
+  min-width: clamp(94px, 15cqw, 210px);
+  min-height: clamp(42px, 4.65cqw, 65px);
+  padding-inline: clamp(8px, 1.7cqw, 24px);
+  border-radius: 4px;
+  font-size: clamp(14px, 1.85cqw, 25px);
+  touch-action: manipulation;
+}
+
+#shop-buy .scrap-amount { color: inherit; font-family: var(--hud-numerals); }
+#shop-buy[aria-disabled="true"] { border-color: #36525d; background: #182b38; color: #c4d2db; cursor: not-allowed; }
+
+@container (max-width: 600px) {
+  .shop-stock { grid-template-columns: 1fr; gap: 3px; padding-block: 5px; }
+  .shop-shelf { grid-template-columns: clamp(46px, 16cqw, 92px) repeat(2, minmax(0, 1fr)); align-items: center; }
+  .shop-shelf h3 { grid-column: auto; padding: 0; border: 0; }
+  .shop-card {
+    grid-template: auto auto / 32% minmax(0, 1fr);
+    min-height: clamp(56px, 16cqw, 78px);
+    align-content: center;
+    align-items: center;
+    justify-items: start;
+    gap: 3px 5px;
+    text-align: left;
+  }
+  .shop-emblem { grid-row: 1 / -1; }
+  .shop-emblem .run-icon, .shop-shelf[data-kind="weapons"] .shop-emblem .run-icon { width: 100%; }
+}

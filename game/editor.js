@@ -129,7 +129,7 @@ const openDataEditor = (() => {
 
   function recordIcon(entry) {
     if (group === "perks") return entry.value.icon || "perk";
-    if (group === "weapons") return weaponIcons[entry.key] ?? weaponIcons[entry.value.family] ?? "shell";
+    if (group === "weapons") return weaponIcons[entry.key] ?? "shell";
     if (group === "items") return itemIcons[entry.value.effect.type] ?? "treasure";
   }
 
