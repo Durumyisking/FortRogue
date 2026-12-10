@@ -3,9 +3,9 @@
   "name": "쌍포 관문",
   "background": "assets/backgrounds/scout-valley.svg",
   "terrainId": "gate-terraces",
-  "playerX": 293,
+  "playerX": 360,
   "enemies": [
-    { "enemyId": "gate-warden", "x": 793 },
-    { "enemyId": "gate-gunner", "x": 981 }
+    { "enemyId": "gate-warden", "x": 898 },
+    { "enemyId": "gate-gunner", "x": 1090 }
   ]
 }

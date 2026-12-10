@@ -3,6 +3,6 @@
   "name": "둔덕 너머 포대",
   "background": "assets/backgrounds/scout-valley.svg",
   "terrainId": "screened-pit",
-  "playerX": 264,
-  "enemies": [{ "enemyId": "mortar-tank", "x": 852 }]
+  "playerX": 215,
+  "enemies": [{ "enemyId": "mortar-tank", "x": 790 }]
 }

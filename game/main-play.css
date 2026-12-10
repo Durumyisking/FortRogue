@@ -10,6 +10,16 @@
   flex: none;
 }
 
+.scrap-amount {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  vertical-align: middle;
+  color: var(--hud-amber);
+  font-variant-numeric: tabular-nums;
+}
+.scrap-amount .run-icon { font-size: 1.25em; }
+
 .run-heading {
   z-index: 1;
   display: flex;

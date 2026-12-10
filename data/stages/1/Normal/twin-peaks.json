@@ -3,9 +3,9 @@
   "name": "쌍봉 감시초소",
   "background": "assets/backgrounds/scout-valley.svg",
   "terrainId": "double-summit",
-  "playerX": 226,
+  "playerX": 265,
   "enemies": [
-    { "enemyId": "peak-sentry", "x": 694 },
-    { "enemyId": "ridge-marksman", "x": 977 }
+    { "enemyId": "peak-sentry", "x": 858, "y": 276 },
+    { "enemyId": "ridge-marksman", "x": 858, "y": 408 }
   ]
 }

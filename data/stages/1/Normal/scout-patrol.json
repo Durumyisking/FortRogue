@@ -3,6 +3,6 @@
   "name": "정찰 순찰로",
   "background": "assets/backgrounds/scout-valley.svg",
   "terrainId": "scout-valley",
-  "playerX": 255,
-  "enemies": [{ "enemyId": "scout-tank", "x": 810 }]
+  "playerX": 175,
+  "enemies": [{ "enemyId": "scout-tank", "x": 544 }]
 }

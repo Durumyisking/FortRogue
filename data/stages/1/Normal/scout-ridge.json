@@ -3,6 +3,6 @@
   "name": "정찰 능선",
   "background": "assets/backgrounds/scout-valley.svg",
   "terrainId": "scout-ridge",
-  "playerX": 235,
-  "enemies": [{ "enemyId": "scout-tank", "x": 915 }]
+  "playerX": 535,
+  "enemies": [{ "enemyId": "scout-tank", "x": 1215 }]
 }

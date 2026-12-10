@@ -3,9 +3,9 @@
   "name": "신호 포대 진지",
   "background": "assets/backgrounds/scout-valley.svg",
   "terrainId": "signal-terrace",
-  "playerX": 289,
+  "playerX": 520,
   "enemies": [
-    { "enemyId": "flanker", "x": 642 },
-    { "enemyId": "signal-artillery", "x": 918 }
+    { "enemyId": "flanker", "x": 845 },
+    { "enemyId": "signal-artillery", "x": 1190, "y": 254 }
   ]
 }
