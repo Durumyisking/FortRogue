@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090c16">
+  <title>FortRogue</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Segoe UI", "Malgun Gothic", sans-serif;
+      background: #090c16;
+      color: #ebf4ff;
+      --panel: #101827;
+      --line: #263448;
+      --muted: #9cacc2;
+      --cyan: #74f4d9;
+      --amber: #ffe18d;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body { margin: 0; }
+    button { color: inherit; font: inherit; cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: .52; }
+    :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
+    .shell { width: min(1344px, 100%); margin-inline: auto; padding: 0 36px 30px; }
+
+    .header {
+      display: flex;
+      min-height: 76px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      border-bottom: 1px solid #1d293a;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: .085em;
+      white-space: nowrap;
+    }
+
+    .brand svg { color: var(--cyan); width: 27px; height: 27px; }
+    .tabs { display: flex; padding: 4px; gap: 4px; border: 1px solid var(--line); border-radius: 9px; }
+    .tab {
+      min-height: 38px;
+      border: 1px solid transparent;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--muted);
+      padding: 5px 15px;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tab:hover { color: #fff; }
+    .tab[aria-selected="true"] { color: var(--cyan); background: #152b32; border-color: #28504f; }
+
+    main { padding-top: 23px; }
+    .arena {
+      position: relative;
+      overflow: hidden;
+      aspect-ratio: 1200 / 520;
+      min-height: 350px;
+      border: 1px solid #33425a;
+      border-radius: 15px;
+      background: #0d1529;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+    canvas:focus-visible { outline-offset: -5px; }
+    .arena[data-mode="test"] canvas { cursor: crosshair; }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .menu-screen {
+      display: flex;
+      align-items: center;
+      padding: 30px 7% 7%;
+      background: linear-gradient(90deg, #0a0f20 0%, #0a0f208f 38%, transparent 75%);
+    }
+
+    .menu-copy { max-width: 640px; }
+    .menu-copy h1 {
+      margin: 0;
+      font-size: clamp(48px, 8.8vw, 134px);
+      font-weight: 900;
+      font-style: italic;
+      line-height: .96;
+      letter-spacing: -.085em;
+      padding-right: .14em;
+    }
+    .menu-copy h1 span { color: var(--cyan); }
+    .menu-copy p { margin: 17px 0 25px; color: #bbc9df; font-size: clamp(14px, 1.6vw, 19px); }
+    .screen button { pointer-events: auto; }
+
+    .primary, .soft, .control {
+      min-height: 46px;
+      border-radius: 7px;
+      font-size: 14px;
+      font-weight: 750;
+      touch-action: none;
+    }
+
+    .primary {
+      padding-inline: 18px;
+      min-height: 48px;
+      color: #09201f;
+      background: var(--cyan);
+      border: 1px solid var(--cyan);
+    }
+    .primary:not(:disabled):hover { background: #a0ffe9; }
+    .primary:active, .primary[data-held] { background: var(--amber); border-color: var(--amber); }
+    .soft, .control { border: 1px solid #35465b; background: #131e30; color: #deebfa; }
+    .soft { padding-inline: 13px; }
+    .soft:hover, .control:hover, .control[data-held] { color: var(--cyan); border-color: #578181; background: #1a333d; }
+
+    .range-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: clamp(13px, 2.2vw, 25px);
+      gap: 12px;
+    }
+    .range-top h1 { margin: 0 0 5px; font-size: clamp(19px, 2.35vw, 28px); letter-spacing: -.045em; }
+    .range-top p { margin: 0; color: var(--muted); font-size: 13px; }
+    .range-top .soft { min-height: 39px; background: #101b2c; }
+
+    .controls {
+      display: grid;
+      grid-template-columns: max-content max-content minmax(132px, 1fr) minmax(155px, 220px);
+      align-items: end;
+      gap: 12px 27px;
+      margin-top: 10px;
+      padding: 14px 17px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 11px;
+    }
+
+    .field-label { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; font-size: 13px; color: var(--muted); }
+    .field-label output { color: #eff6ff; font-weight: 750; font-variant-numeric: tabular-nums; }
+    .control-pair { display: flex; gap: 5px; }
+    .control { min-width: 45px; padding: 0 9px; font-size: 18px; user-select: none; }
+    .power .field-label { justify-content: space-between; }
+    .power-track {
+      display: grid;
+      align-items: center;
+      min-height: 46px;
+      padding: 0 12px;
+      border: 1px solid #35465b;
+      border-radius: 7px;
+      background: #131e30;
+    }
+    meter { width: 100%; height: 14px; appearance: none; }
+    meter::-webkit-meter-bar { background: #202e44; border: 0; border-radius: 3px; }
+    meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, #5de5d4, #ffe18d); border-radius: 3px; }
+    meter::-moz-meter-bar { background: linear-gradient(90deg, #5de5d4, #ffe18d); border-radius: 3px; }
+    .key-help { display: flex; flex-wrap: wrap; gap: 8px 23px; margin: 13px 0 0; color: var(--muted); font-size: 12px; }
+    kbd { color: #e9f6ff; font: 700 12px ui-monospace, monospace; margin-right: 5px; }
+
+    @media (max-width: 700px) {
+      .shell { padding-inline: 17px; }
+      .header { min-height: 66px; }
+      .brand { font-size: 13px; gap: 6px; }
+      .brand svg { width: 22px; height: 22px; }
+      .tab { font-size: 12px; padding-inline: 8px; }
+      main { padding-top: 14px; }
+      .arena { aspect-ratio: 1.15; min-height: 270px; }
+      .menu-screen { padding: 19px 7% 15%; }
+      .controls { grid-template-columns: 1fr 1fr; align-items: end; gap: 10px 14px; padding: 12px; }
+      .control-pair .control { flex: 1 1 45px; }
+      .key-help { gap: 7px 14px; }
+    }
+    @media (max-width: 355px) {
+      .shell { padding-inline: 11px; }
+      .brand { letter-spacing: 0; }
+      .brand svg { width: 18px; }
+      .tab { padding-inline: 5px; }
+      .menu-copy h1 { font-size: 43px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="header">
+      <div class="brand">
+        <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <path d="M14 2.5 25 9v10l-11 6.5L3 19V9l11-6.5Z" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M8 17.5h12M9.5 14.5h7l4-4M13 14.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        FORTROGUE
+      </div>
+      <div class="tabs" role="tablist" aria-label="플레이 모드">
+        <button class="tab" id="main-tab" role="tab" aria-selected="true" aria-controls="main-panel" data-mode="main" type="button">메인플레이</button>
+        <button class="tab" id="test-tab" role="tab" aria-selected="false" aria-controls="test-panel" data-mode="test" type="button" tabindex="-1">테스트플레이</button>
+      </div>
+    </header>
+
+    <main>
+      <div class="arena" id="arena" data-mode="main">
+        <canvas id="battlefield" aria-label="FortRogue 평지 사격장" tabindex="-1"></canvas>
+        <section class="screen menu-screen" id="main-panel" role="tabpanel" aria-labelledby="main-tab">
+          <div class="menu-copy">
+            <h1>Fort<span>Rogue</span></h1>
+            <p>턴제 포격 로그라이크</p>
+            <button class="primary" id="enter-range" type="button">사격장 시작 <span aria-hidden="true">→</span></button>
+          </div>
+        </section>
+        <section class="screen" id="test-panel" role="tabpanel" aria-labelledby="test-tab" hidden>
+          <div class="range-top">
+            <div>
+              <h1>평지 사격장</h1>
+              <p id="shot-status" role="status">발사 준비</p>
+            </div>
+            <button class="soft" id="reset" type="button">초기화</button>
+          </div>
+        </section>
+      </div>
+
+      <div id="range-controls" hidden>
+        <div class="controls" aria-label="탱크 조작">
+          <div>
+            <div class="field-label">이동</div>
+            <div class="control-pair">
+              <button class="control" data-action="left" aria-label="왼쪽 이동" type="button">←</button>
+              <button class="control" data-action="right" aria-label="오른쪽 이동" type="button">→</button>
+            </div>
+          </div>
+          <div>
+            <div class="field-label">조준각 <output id="angle">42°</output></div>
+            <div class="control-pair">
+              <button class="control" data-action="down" aria-label="조준각 줄이기" type="button">−</button>
+              <button class="control" data-action="up" aria-label="조준각 늘리기" type="button">+</button>
+            </div>
+          </div>
+          <div class="power">
+            <div class="field-label">발사 파워 <output id="power">55%</output></div>
+            <div class="power-track"><meter id="power-meter" aria-label="발사 파워" min="0" max="100" value="55"></meter></div>
+          </div>
+          <button class="primary" id="fire" data-action="fire" type="button">차지 · 발사</button>
+        </div>
+        <div class="key-help">
+          <span><kbd>A / D</kbd>이동</span>
+          <span><kbd>W / S</kbd>조준</span>
+          <span><kbd>Space</kbd>길게 눌러 차지, 놓으면 발사</span>
+          <span>전장을 클릭해 조준</span>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    const arena = document.querySelector("#arena");
+    const canvas = document.querySelector("#battlefield");
+    const ctx = canvas.getContext("2d");
+    const background = document.createElement("canvas");
+    const backgroundContext = background.getContext("2d");
+    const tabs = [...document.querySelectorAll(".tab")];
+    const controls = document.querySelector("#range-controls");
+    const actionButtons = [...controls.querySelectorAll("[data-action]")];
+    const angleOutput = document.querySelector("#angle");
+    const powerOutput = document.querySelector("#power");
+    const powerMeter = document.querySelector("#power-meter");
+    const fireButton = document.querySelector("#fire");
+    const shotStatus = document.querySelector("#shot-status");
+
+    const WORLD_WIDTH = 1200;
+    const WORLD_HEIGHT = 520;
+    const GROUND = 400;
+    const GRAVITY = 540;
+    const BARREL_LENGTH = 33;
+    const PIVOT_Y = GROUND - 22;
+    const START_TANK = { x: 264, angle: 42, power: 55 };
+
+    const keys = {
+      KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right",
+      KeyW: "up", ArrowUp: "up", KeyS: "down", ArrowDown: "down", Space: "fire"
+    };
+
+    const held = new Map();
+    let mode = "main";
+    let tank = { ...START_TANK };
+    let charge = null;
+    let projectile = null;
+    let impact = null;
+    let view = null;
+    let lastFrame = 0;
+
+    function clamp(value, min, max) {
+      return Math.max(min, Math.min(max, value));
+    }
+
+    function radians(degrees) {
+      return degrees * Math.PI / 180;
+    }
+
+    function shotFromTank(power) {
+      const angle = radians(tank.angle);
+      const speed = 120 + 560 * power / 100;
+      const origin = {
+        x: tank.x + Math.cos(angle) * BARREL_LENGTH,
+        y: PIVOT_Y - Math.sin(angle) * BARREL_LENGTH
+      };
+      const vx = Math.cos(angle) * speed;
+      const vy = -Math.sin(angle) * speed;
+      const groundTime = (-vy + Math.sqrt(vy * vy + 2 * GRAVITY * (GROUND - origin.y))) / GRAVITY;
+      const exitTime = (vx >= 0 ? WORLD_WIDTH - origin.x : -origin.x) / vx;
+      return { origin, vx, vy, duration: Math.min(groundTime, exitTime), hitsGround: groundTime <= exitTime };
+    }
+
+    function pointAt(shot, time) {
+      return {
+        x: shot.origin.x + shot.vx * time,
+        y: shot.origin.y + shot.vy * time + GRAVITY * time * time / 2
+      };
+    }
+
+    function currentPower() {
+      return charge ? charge.power : tank.power;
+    }
+
+    function clearInput() {
+      held.clear();
+      charge = null;
+      if (shotStatus.textContent === "충전 중") shotStatus.textContent = "발사 준비";
+      syncControls();
+    }
+
+    function selectMode(next, focusBattlefield = false) {
+      if (mode !== next) clearInput();
+      mode = next;
+      arena.dataset.mode = next;
+      for (const tab of tabs) {
+        const selected = tab.dataset.mode === next;
+        tab.setAttribute("aria-selected", String(selected));
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+      }
+      controls.hidden = next !== "test";
+      canvas.tabIndex = next === "test" ? 0 : -1;
+      if (next === "test" && focusBattlefield) canvas.focus({ preventScroll: true });
+      render();
+    }
+
+    function fire() {
+      if (projectile) return;
+      tank.power = currentPower();
+      projectile = { ...shotFromTank(tank.power), age: 0 };
+      charge = null;
+      impact = null;
+      shotStatus.textContent = "탄 비행 중";
+      syncControls();
+    }
+
+    function beginInput(token, action) {
+      if (held.has(token)) return;
+      if (action === "fire") {
+        if (projectile || charge) return;
+        charge = { token, power: 12 };
+        shotStatus.textContent = "충전 중";
+      }
+      held.set(token, action);
+      syncControls();
+    }
+
+    function nudge(action) {
+      if (action === "left" || action === "right") {
+        tank.x = clamp(tank.x + (action === "right" ? 12 : -12), 40, WORLD_WIDTH - 40);
+      } else {
+        tank.angle = clamp(tank.angle + (action === "up" ? 3 : -3), 5, 175);
+      }
+      syncControls();
+      render();
+    }
+
+    function endInput(token, cancelled = false) {
+      if (!held.delete(token)) return;
+      if (charge?.token === token) {
+        if (cancelled) {
+          charge = null;
+          shotStatus.textContent = "발사 준비";
+        } else {
+          fire();
+        }
+      }
+      syncControls();
+    }
+
+    function actionAxis(positive, negative) {
+      const actions = [...held.values()];
+      return Number(actions.includes(positive)) - Number(actions.includes(negative));
+    }
+
+    function syncControls() {
+      const angle = Math.round(tank.angle);
+      const power = Math.round(currentPower());
+      if (angleOutput.textContent !== angle + "°") angleOutput.textContent = angle + "°";
+      if (powerMeter.value !== power) {
+        powerOutput.textContent = power + "%";
+        powerMeter.value = power;
+      }
+      fireButton.disabled = Boolean(projectile);
+      const actions = [...held.values()];
+      for (const button of actionButtons) {
+        button.toggleAttribute("data-held", actions.includes(button.dataset.action));
+      }
+    }
+
+    function update(dt) {
+      tank.x = clamp(tank.x + actionAxis("right", "left") * 214 * dt, 40, WORLD_WIDTH - 40);
+      tank.angle = clamp(tank.angle + actionAxis("up", "down") * 81 * dt, 5, 175);
+      if (charge) charge.power = Math.min(100, charge.power + dt * 74);
+
+      if (impact) {
+        impact.age += dt;
+        if (impact.age > .68) impact = null;
+      }
+
+      if (projectile) {
+        projectile.age += dt;
+        if (projectile.age >= projectile.duration) {
+          if (projectile.hitsGround) {
+            impact = { x: pointAt(projectile, projectile.duration).x, age: 0 };
+            shotStatus.textContent = "착탄";
+          } else {
+            shotStatus.textContent = "포탄이 사격장을 벗어남";
+          }
+          projectile = null;
+        }
+      }
+      syncControls();
+    }
+
+    function fillShape(points, fill, outline) {
+      ctx.beginPath();
+      ctx.moveTo(...points[0]);
+      for (const point of points.slice(1)) ctx.lineTo(...point);
+      ctx.closePath();
+      ctx.fillStyle = fill;
+      ctx.fill();
+      if (outline) {
+        ctx.strokeStyle = outline;
+        ctx.stroke();
+      }
+    }
+
+    function circle(x, y, radius, color) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+    }
+
+    function paintLandscape() {
+      const top = -view.offsetY / view.scale;
+      const bottom = top + view.height / view.scale;
+      const sky = ctx.createLinearGradient(0, top, 0, GROUND);
+      sky.addColorStop(0, "#0a1020");
+      sky.addColorStop(.62, "#15213b");
+      sky.addColorStop(1, "#1c3751");
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, top - 2, WORLD_WIDTH, bottom - top + 4);
+
+      for (let i = 1; i <= 106; i++) {
+        const x = (i * 163 + i * i * 7) % WORLD_WIDTH;
+        const y = top + (i * 53 % 311) / 311 * (GROUND - top - 20);
+        circle(x, y, i % 13 === 0 ? 1.15 : .56, i % 13 === 0 ? "#9bb4ce" : "#637f9c80");
+      }
+
+      const haze = ctx.createRadialGradient(898, 157, 14, 898, 157, 174);
+      haze.addColorStop(0, "#699ec92b");
+      haze.addColorStop(1, "#699ec900");
+      ctx.fillStyle = haze;
+      ctx.fillRect(717, -17, 362, 348);
+      circle(898, 157, 77, "#9fbfd31a");
+      ctx.strokeStyle = "#9bbad35f";
+      ctx.lineWidth = 1.05;
+      ctx.stroke();
+
+      fillShape([[0, 398], [0, 320], [104, 328], [182, 295], [314, 341], [467, 313], [539, 331],
+        [660, 270], [779, 334], [914, 292], [982, 310], [1114, 261], [1200, 310], [1200, 401]], "#101c33");
+      fillShape([[0, 399], [0, 360], [133, 344], [238, 378], [384, 343], [524, 380], [648, 348],
+        [760, 370], [898, 325], [1020, 367], [1200, 343], [1200, 402]], "#14283d");
+
+      const ground = ctx.createLinearGradient(0, GROUND, 0, GROUND + 150);
+      ground.addColorStop(0, "#112c35");
+      ground.addColorStop(1, "#0b1424");
+      ctx.fillStyle = ground;
+      ctx.fillRect(0, GROUND, WORLD_WIDTH, Math.max(1, bottom - GROUND + 3));
+      ctx.save();
+      ctx.strokeStyle = "#6ff1de";
+      ctx.shadowColor = "#59e4df";
+      ctx.shadowBlur = 10;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, GROUND);
+      ctx.lineTo(WORLD_WIDTH, GROUND);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.strokeStyle = "#42637566";
+      ctx.lineWidth = 1;
+      for (let x = 40; x < WORLD_WIDTH; x += 40) {
+        ctx.beginPath();
+        ctx.moveTo(x, GROUND + 10);
+        ctx.lineTo(x, GROUND + (x % 200 === 0 ? 20 : 14));
+        ctx.stroke();
+      }
+    }
+
+    function resize() {
+      const box = canvas.getBoundingClientRect();
+      if (!box.width || !box.height) return;
+      const ratio = Math.min(devicePixelRatio || 1, 2.5);
+      canvas.width = Math.round(box.width * ratio);
+      canvas.height = Math.round(box.height * ratio);
+      const scale = canvas.width / WORLD_WIDTH;
+      view = { width: canvas.width, height: canvas.height, scale, offsetY: (canvas.height - WORLD_HEIGHT * scale) * .53 };
+      ctx.setTransform(scale, 0, 0, scale, 0, view.offsetY);
+      paintLandscape();
+      background.width = view.width;
+      background.height = view.height;
+      backgroundContext.drawImage(canvas, 0, 0);
+      render();
+    }
+
+    function drawTank(x, angle, large = false) {
+      ctx.save();
+      ctx.translate(x, GROUND - 1);
+      ctx.scale(large ? 1.8 : 1, large ? 1.8 : 1);
+      ctx.lineWidth = 1.25;
+      ctx.lineJoin = "round";
+      ctx.shadowColor = "#69f2dc";
+      ctx.shadowBlur = 9;
+      fillShape([[-29, -5], [-26, -12], [26, -12], [29, -5], [24, 0], [-24, 0]], "#132d3b", "#6debd8");
+      ctx.shadowBlur = 0;
+      for (const wheel of [-18, -9, 0, 9, 18]) circle(wheel, -6, 2.1, "#7db8c3");
+
+      ctx.save();
+      ctx.translate(0, -21);
+      ctx.rotate(-radians(angle));
+      fillShape([[0, -3.2], [31, -3.2], [33, -1.5], [33, 1.5], [31, 3.2], [0, 3.2]], "#307b7d", "#abffed");
+      ctx.restore();
+
+      fillShape([[-23, -12], [-17, -20], [14, -20], [24, -12]], "#237377", "#90ffeb");
+      fillShape([[-11, -20], [-6, -26], [8, -26], [13, -20]], "#539f9a", "#bafff0");
+      ctx.restore();
+    }
+
+    function drawAim() {
+      const shot = shotFromTank(currentPower());
+      const length = Math.min(shot.duration, .77);
+      for (let time = .065; time < length; time += .056) {
+        const point = pointAt(shot, time);
+        ctx.globalAlpha = .9 - time / length * .63;
+        circle(point.x, point.y, 2.2, charge ? "#ffdf86" : "#9bffec");
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function drawProjectile(shot) {
+      ctx.save();
+      ctx.shadowColor = "#ffdb75";
+      ctx.shadowBlur = 12;
+      for (let step = 6; step >= 0; step--) {
+        const time = shot.age - step * .018;
+        if (time < 0) continue;
+        const point = pointAt(shot, time);
+        ctx.globalAlpha = 1 - step / 7;
+        circle(point.x, point.y, step === 0 ? 4.1 : 3 - step * .33, step === 0 ? "#fff3ce" : "#ffba63");
+      }
+      ctx.restore();
+    }
+
+    function drawImpact(effect) {
+      const fade = 1 - effect.age / .68;
+      ctx.save();
+      ctx.translate(effect.x, GROUND);
+      ctx.shadowColor = "#ffbd60";
+      ctx.shadowBlur = 12;
+      ctx.globalAlpha = fade * .85;
+      ctx.strokeStyle = "#ffde91";
+      ctx.lineWidth = 1.8;
+      ctx.beginPath();
+      ctx.ellipse(0, -2, 10 + effect.age * 75, 4 + effect.age * 25, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let i = 0; i < 19; i++) {
+        const angle = (i + .5) * Math.PI / 19;
+        const distance = (25 + i * 21 % 96) * effect.age;
+        const x = Math.cos(angle) * distance;
+        const y = -Math.sin(angle) * distance + 48 * effect.age ** 2;
+        if (y < 0) circle(x, y, 1.8 + i % 3 * .35, i % 3 ? "#ffc375" : "#faffee");
+      }
+      ctx.restore();
+    }
+
+    function render() {
+      if (!view) return;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.drawImage(background, 0, 0);
+      ctx.setTransform(view.scale, 0, 0, view.scale, 0, view.offsetY);
+      if (mode === "main") {
+        drawTank(870, 146, true);
+        return;
+      }
+      if (!projectile) drawAim();
+      drawTank(tank.x, tank.angle);
+      if (projectile) drawProjectile(projectile);
+      if (impact) drawImpact(impact);
+    }
+
+    function frame(now) {
+      const dt = Math.min((now - (lastFrame || now)) / 1000, .045);
+      lastFrame = now;
+      if (mode === "test" && (held.size || projectile || impact)) {
+        update(dt);
+        render();
+      }
+      requestAnimationFrame(frame);
+    }
+
+    for (const [index, tab] of tabs.entries()) {
+      tab.addEventListener("click", event => selectMode(tab.dataset.mode, event.detail > 0));
+      tab.addEventListener("keydown", event => {
+        const next = { ArrowLeft: (index + tabs.length - 1) % tabs.length, ArrowRight: (index + 1) % tabs.length,
+          Home: 0, End: tabs.length - 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        selectMode(tabs[next].dataset.mode);
+        tabs[next].focus();
+      });
+    }
+
+    document.querySelector("#enter-range").addEventListener("click", () => selectMode("test", true));
+    document.querySelector("#reset").addEventListener("click", () => {
+      clearInput();
+      tank = { ...START_TANK };
+      projectile = null;
+      impact = null;
+      shotStatus.textContent = "발사 준비";
+      syncControls();
+      canvas.focus({ preventScroll: true });
+      render();
+    });
+
+    canvas.addEventListener("pointerdown", event => {
+      if (mode !== "test" || event.button !== 0 || !view) return;
+      const box = canvas.getBoundingClientRect();
+      const x = (event.clientX - box.left) / box.width * WORLD_WIDTH;
+      const y = ((event.clientY - box.top) * canvas.height / box.height - view.offsetY) / view.scale;
+      tank.angle = clamp(Math.atan2(Math.max(0, PIVOT_Y - y), x - tank.x) * 180 / Math.PI, 5, 175);
+      syncControls();
+      render();
+    });
+
+    for (const button of actionButtons) {
+      const action = button.dataset.action;
+      button.addEventListener("pointerdown", event => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        button.setPointerCapture(event.pointerId);
+        if (action !== "fire") nudge(action);
+        beginInput("pointer-" + event.pointerId, action);
+      });
+      button.addEventListener("pointerup", event => endInput("pointer-" + event.pointerId));
+      for (const eventName of ["pointercancel", "lostpointercapture"]) {
+        button.addEventListener(eventName, event => endInput("pointer-" + event.pointerId, true));
+      }
+      button.addEventListener("click", event => {
+        if (event.detail !== 0) return;
+        if (action === "fire") {
+          fire();
+        } else {
+          nudge(action);
+        }
+      });
+    }
+
+    window.addEventListener("keydown", event => {
+      const action = keys[event.code];
+      if (mode !== "test" || !action || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target.closest("[role='tablist']")) return;
+      if (action === "fire" && event.target.closest("button") && event.target !== fireButton) return;
+      event.preventDefault();
+      if (!event.repeat) beginInput(event.code, action);
+    });
+    window.addEventListener("keyup", event => endInput(event.code));
+    window.addEventListener("blur", clearInput);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) clearInput();
+    });
+    new ResizeObserver(resize).observe(canvas);
+    requestAnimationFrame(frame);
+  </script>
+</body>
+</html>
