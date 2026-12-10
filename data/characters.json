@@ -5,6 +5,7 @@
     "enabled": true,
     "unlockedByDefault": true,
     "health": 100,
+    "movement": 160,
     "startingWeaponIds": ["shell"],
     "startingPerkIds": ["HardBody"],
     "assets": {
@@ -18,6 +19,7 @@
     "enabled": false,
     "unlockedByDefault": false,
     "health": 100,
+    "movement": 120,
     "startingWeaponIds": ["shell"],
     "startingPerkIds": ["DrillBabyDrill"]
   }

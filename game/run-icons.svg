@@ -3,6 +3,9 @@
     <path d="M20 33 7 21C-2 11 12 3 20 12c8-9 22-1 13 9Z" fill="currentColor" fill-opacity=".18"/>
     <path d="M9 21h7l3-6 4 10 3-4h5"/>
   </symbol>
+  <symbol id="movement" viewBox="0 0 40 40">
+    <path d="M6 20h28M13 13l-7 7 7 7m14-14 7 7-7 7"/>
+  </symbol>
   <symbol id="scrap" viewBox="0 0 40 40">
     <path d="m9 17 6-9 10-3 6 8"/>
     <path d="m5 21 8-7 8 2 5 4 9-3-2 12-9 6-8-3-10-1Z" fill="currentColor" fill-opacity=".23"/>

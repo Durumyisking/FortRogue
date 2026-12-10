@@ -245,6 +245,7 @@
               <div id="character-details" hidden>
                 <strong id="character-name"></strong>
                 <p><svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#health"/></svg><span>체력 <b id="character-health"></b></span></p>
+                <p><svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#movement"/></svg><span>이동력 <b id="character-movement"></b></span></p>
               </div>
               <p id="character-message" role="status"></p>
             </div>
@@ -363,6 +364,7 @@
             <div class="battle-dock" id="battle-dock" hidden>
               <div class="controls" role="group" aria-label="탱크 조작">
                 <div class="move-controls">
+                  <div class="movement-readout" id="movement-readout" hidden>이동력 <span></span></div>
                   <button class="control" data-action="left" data-key="A" aria-label="왼쪽 이동" type="button">←</button>
                   <button class="control" data-action="right" data-key="D" aria-label="오른쪽 이동" type="button">→</button>
                 </div>
@@ -456,6 +458,8 @@
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const battleDock = document.querySelector("#battle-dock");
     const actionButtons = [...battleDock.querySelectorAll("[data-action]")];
+    const movementReadout = document.querySelector("#movement-readout");
+    const movementAmount = movementReadout.querySelector("span");
     const angleOutput = document.querySelector("#angle");
     const powerMeter = document.querySelector("#power-meter");
     const fireButton = document.querySelector("#fire");
@@ -481,6 +485,7 @@
     const characterDetails = document.querySelector("#character-details");
     const characterName = document.querySelector("#character-name");
     const characterHealth = document.querySelector("#character-health");
+    const characterMovement = document.querySelector("#character-movement");
     const confirmCharacter = document.querySelector("#confirm-character");
     const characterPreview = document.querySelector("#character-preview");
     const characterContext = characterPreview.getContext("2d");
@@ -811,7 +816,8 @@
             restoredTerrain.restore(savedTerrain);
           }
           const place = unit => ({ ...unit, y: unit.y ?? restoredTerrain.surface(unit.x) });
-          Object.assign(field, { tank: place(tank), dummies: dummies.map(place), terrain: restoredTerrain, boosted });
+          field.tank = { movementRemaining: character.movement, ...place(tank) };
+          Object.assign(field, { dummies: dummies.map(place), terrain: restoredTerrain, boosted });
           Object.assign(field.battle, state, { width, reward: reward && { ...reward } });
           fields.battle = field;
         }
@@ -871,6 +877,7 @@
       if (!character) return;
       characterName.textContent = character.name;
       characterHealth.textContent = maximumHealth(character, perkEffects(character.startingPerkIds, catalog.perks));
+      characterMovement.textContent = character.movement;
 
       try {
         const art = await loadCharacterArt(character);
@@ -1100,7 +1107,7 @@
       const firstWeapon = catalog.weapons[weaponId];
       return {
         terrain: ground, tank: { ...START_TANK, x: encounter.playerX, y: ground.surface(encounter.playerX, encounter.playerY),
-          hp: hp ?? maxHp, maxHp, power: 0 },
+          hp: hp ?? maxHp, maxHp, power: 0, movementRemaining: character.movement },
         dummies: enemies, obstacles: [], pendingPortal: null, tool: "aim", cursor: null, jetpack: false,
         boosted: false, volley: null, shotQueue: [], impacts: [], floatingDamage: [],
         battle: { node, character, art, encounter, loadout, weaponId, width, phase: "player", turn: 1, enemyIndex: 0,
@@ -1456,6 +1463,7 @@
       shotStatus.hidden = next !== "test";
       battleTurn.hidden = battleShot.hidden = !battle;
       battleDock.hidden = next === "main";
+      movementReadout.hidden = next !== "battle";
       runLoadout.hidden = !battle;
       battleUtility.hidden = !battle;
       battleHome.hidden = next !== "battle";
@@ -1543,6 +1551,7 @@
 
     function beginInput(token, action) {
       if (!canAim() || held.has(token)) return;
+      faceTankWhenStopped(action);
       if (action === "fire") {
         if (volley || charge || jetpack || tank.hp === 0 || !currentWeaponId()) return;
         charge = { token, power: 12, elapsed: 0 };
@@ -1552,15 +1561,24 @@
       syncControls();
     }
 
+    function faceTankWhenStopped(action) {
+      if (!tank.hp || tank.movementRemaining !== 0) return;
+      if (action === "left") tank.angle = Math.max(tank.angle, 180 - tank.angle);
+      if (action === "right") tank.angle = Math.min(tank.angle, 180 - tank.angle);
+    }
+
     function moveTank(distance) {
-      if (!tank.hp || volley) return;
+      if (!tank.hp || volley || tank.movementRemaining === 0) return;
       const speed = Math.max(60, 214 + perkAmount(playerEffects(), "moveSpeedBonus"));
-      const destination = clamp(tank.x + distance * speed / 214, 40, worldWidth() - 40);
-      if (destination === tank.x) return;
-      const steps = Math.ceil(Math.abs(destination - tank.x) / TERRAIN_STEP);
-      const dx = (destination - tank.x) / steps;
+      const start = tank.x;
+      const remaining = tank.movementRemaining ?? Infinity;
+      const travel = clamp(distance * speed / 214, -remaining, remaining);
+      const destination = clamp(start + travel, 40, worldWidth() - 40);
+      if (destination === start) return;
+      const steps = Math.ceil(Math.abs(destination - start) / TERRAIN_STEP);
+      const dx = (destination - start) / steps;
       for (let step = 0; step < steps; step++) {
-        const x = tank.x + dx;
+        const x = step === steps - 1 ? destination : start + (step + 1) * dx;
         const y = terrain.support(x, tank.y);
         if (y < tank.y - 9 || terrain.solid(x, Math.min(y, tank.y) - 13)) break;
         if (battle && dummies.some(enemy => enemy.hp && Math.abs(y - enemy.y) < 30 &&
@@ -1568,11 +1586,16 @@
         tank.x = x;
         tank.y = y;
       }
+      if (battle) {
+        const unused = remaining - Math.abs(tank.x - start);
+        tank.movementRemaining = unused > 1e-6 ? unused : 0;
+      }
     }
 
     function nudge(action) {
       if (!canAim()) return;
       if (action === "left" || action === "right") {
+        faceTankWhenStopped(action);
         moveTank(action === "right" ? 12 : -12);
       } else {
         tank.angle = clamp(tank.angle + (action === "up" ? 3 : -3), 5, 175);
@@ -1957,6 +1980,12 @@
     function syncControls() {
       const angle = Math.round(tank.angle);
       const power = Math.round(currentPower());
+      const movementEmpty = tank.movementRemaining === 0;
+      if (mode === "battle") {
+        const amount = `${Math.ceil(tank.movementRemaining)}/${battle.character.movement}`;
+        if (movementAmount.textContent !== amount) movementAmount.textContent = amount;
+        movementReadout.toggleAttribute("data-empty", movementEmpty);
+      }
       if (angleOutput.textContent !== angle + "°") angleOutput.textContent = angle + "°";
       if (powerMeter.value !== power) {
         powerMeter.value = power;
@@ -2004,7 +2033,13 @@
       restoreTargets.disabled = Boolean(volley);
       const actions = [...held.values()];
       for (const button of actionButtons) {
-        button.toggleAttribute("data-held", actions.includes(button.dataset.action));
+        const action = button.dataset.action;
+        button.toggleAttribute("data-held", actions.includes(action));
+        if (action === "left" || action === "right") {
+          const direction = action === "left" ? "왼쪽" : "오른쪽";
+          const label = `${direction} ${movementEmpty ? "방향 전환" : "이동"}`;
+          if (button.ariaLabel !== label) button.ariaLabel = label;
+        }
         if (button !== fireButton) button.disabled = Boolean(battle) && !canAim();
       }
       const phase = battle?.phase ?? "player";
@@ -2060,6 +2095,7 @@
       if (nextEnemy === -1) {
         battle.phase = "player";
         battle.turn++;
+        tank.movementRemaining = battle.character.movement;
         recoverHealth(perkAmount(playerEffects(), "turnHeal"));
         syncRunLoadout();
         if (mode === "battle") saveRun(captureField());

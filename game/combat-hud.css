@@ -273,7 +273,22 @@
 }
 .battle-dock button { pointer-events: auto; }
 
-.move-controls { display: flex; gap: var(--hud-key-gap); }
+.move-controls {
+  position: relative;
+  display: flex;
+  gap: var(--hud-key-gap);
+}
+.movement-readout {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 50%;
+  transform: translateX(-50%);
+  color: var(--hud-mint);
+  font: 700 12px/1 var(--hud-numerals);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.movement-readout[data-empty] { color: var(--hud-amber); }
 .aim-controls {
   display: grid;
   grid-template-columns: auto minmax(48px, auto) auto;
