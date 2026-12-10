@@ -1,33 +1,49 @@
-function advanceWeaponMotion(shell, dt, surfaceAt, worldWidth, findContact) {
+function advanceWeaponMotion(shell, dt, terrain, findContact) {
   if (shell.fuse) {
     const { target, offsetY, end } = shell.fuse;
-    if (target) shell.x = target.x;
-    shell.y = surfaceAt(shell.x) + offsetY;
+    if (target) {
+      shell.x = target.x;
+      shell.y = target.y + offsetY;
+    }
     return shell.age >= end ? { type: "impact", direct: target?.hp > 0 ? target : null } : null;
   }
 
   if (shell.roll) {
     const roll = shell.roll;
     const { acceleration, speed } = shell.spec.projectile;
-    const slope = (surfaceAt(shell.x + 6) - surfaceAt(shell.x - 6)) / 12;
+    const foot = shell.y + 4;
+    const left = terrain.support(shell.x - 6, foot);
+    const right = terrain.support(shell.x + 6, foot);
+    const slope = Math.max(-1, Math.min(1, (right - left) / 12));
     roll.vx = Math.max(-speed * 1.8, Math.min(speed * 1.8, roll.vx + slope * acceleration * dt));
-    shell.x = Math.max(0, Math.min(worldWidth, shell.x + roll.vx * dt));
-    shell.y = surfaceAt(shell.x) - 4;
-    const direct = findContact(shell);
-    if (direct || shell.age >= roll.end || shell.x === 0 || shell.x === worldWidth) {
-      return { type: "impact", direct };
+    const fromX = shell.x;
+    const fromY = shell.y;
+    const x = Math.max(0, Math.min(terrain.width, fromX + roll.vx * dt));
+    const support = terrain.support(x, foot);
+    if (support > foot + 9) {
+      shell.vx = roll.vx;
+      shell.vy = 0;
+      delete shell.roll;
+      return undefined;
+    }
+    if (support < foot - 9) return { type: "impact", direct: null };
+    shell.x = x;
+    shell.y = support - 4;
+    const contact = findContact(shell, fromX, fromY);
+    if (contact || shell.age >= shell.rollEnd || x === 0 || x === terrain.width) {
+      return { type: "impact", direct: contact?.target ?? null };
     }
     return null;
   }
 }
 
-function reactToWeaponContact(shell, direct, surfaceAt) {
+function reactToWeaponContact(shell, direct, hit) {
   const effect = shell.spec.projectile;
   if (!effect) return false;
   if (effect.type === "delay") {
     shell.fuse = {
       target: direct,
-      offsetY: direct ? shell.y - surfaceAt(direct.x) : 0,
+      offsetY: direct ? shell.y - direct.y : 0,
       end: shell.age + effect.seconds
     };
     if (direct) shell.x = direct.x;
@@ -35,21 +51,22 @@ function reactToWeaponContact(shell, direct, surfaceAt) {
   }
   if (direct) return false;
   if (effect.type === "roll") {
-    shell.roll = { vx: (Math.sign(shell.vx) || 1) * effect.speed, end: shell.age + effect.seconds };
+    if (hit.ny > -.5 || shell.age >= (shell.rollEnd ?? Infinity)) return false;
+    const speed = shell.rollEnd === undefined ? effect.speed : Math.abs(shell.vx);
+    shell.rollEnd ??= shell.age + effect.seconds;
+    shell.roll = { vx: (Math.sign(shell.vx) || 1) * speed };
+    shell.y -= 4;
     return true;
   }
   if (effect.type !== "bounce" || (shell.bounceCount ?? 0) >= effect.contacts) return false;
 
-  // The surface tangent makes a hillside redirect the rebound rather than acting flat.
-  const slope = (surfaceAt(shell.x + 6) - surfaceAt(shell.x - 6)) / 12;
-  const length = Math.hypot(slope, 1);
-  const nx = slope / length;
-  const ny = -1 / length;
+  const { nx, ny, faceX, faceY } = hit;
   const incoming = shell.vx * nx + shell.vy * ny;
   if (incoming >= 0) return false;
   shell.vx = (shell.vx - 2 * incoming * nx) * effect.restitution;
   shell.vy = (shell.vy - 2 * incoming * ny) * effect.restitution;
-  shell.y -= 2;
+  shell.x += 1.5 * faceX;
+  shell.y += 1.5 * faceY;
   shell.bounceCount = (shell.bounceCount ?? 0) + 1;
   return true;
 }
@@ -66,10 +83,12 @@ function weaponApexEvent(shell, previousVy) {
 function weaponImpactChildren(shell) {
   const effect = shell.spec.projectile;
   if (effect?.type === "splitOnImpact") {
+    const { nx = 0, ny = -1 } = shell.terrainHit ?? {};
     return effect.offsets.map(offset => weaponChild(shell, effect, {
-      y: shell.y - 12,
-      vx: offset,
-      vy: -effect.verticalSpeed
+      x: shell.x + 12 * nx,
+      y: shell.y + 12 * ny,
+      vx: nx * effect.verticalSpeed - ny * offset,
+      vy: ny * effect.verticalSpeed + nx * offset
     }));
   }
   if (effect?.type === "skyStrike") {
@@ -102,9 +121,10 @@ function weaponChild(shell, effect, motion) {
   };
 }
 
-function buildWeaponTerrain(shell, surfaceAt, editTerrain) {
+function buildWeaponTerrain(shell, direct, editTerrain) {
   const effect = shell.spec.projectile;
   if (effect?.type !== "build") return false;
-  const ground = surfaceAt(shell.x);
-  return editTerrain(shell.x, ground + effect.radius - effect.height, effect.radius, true);
+  const hit = shell.terrainHit ?? { x: shell.x, y: direct?.y ?? shell.y, nx: 0, ny: -1 };
+  const offset = effect.height - effect.radius;
+  return editTerrain(hit.x + hit.nx * offset, hit.y + hit.ny * offset, effect.radius, true);
 }

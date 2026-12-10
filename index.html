@@ -420,6 +420,7 @@
   <script src="game/health-meter.js"></script>
   <script src="game/act-map.js"></script>
   <script src="game/combat-content.js"></script>
+  <script src="game/terrain.js"></script>
   <script src="game/projectile-effects.js"></script>
   <script>
     const arena = document.querySelector("#arena");
@@ -533,7 +534,9 @@
     const held = new Map();
     const activePerks = new Set();
     const reducedCombatMotion = matchMedia("(prefers-reduced-motion: reduce)");
-    let terrain = new Float32Array(WORLD_WIDTH / TERRAIN_STEP + 1).fill(GROUND);
+    const homeTerrain = flatTerrain();
+    let terrain = flatTerrain();
+    const terrainPaths = new WeakMap();
     let mode = "main";
     let mainPage = "home";
     let catalogRequest;
@@ -554,8 +557,8 @@
     let suppressMapClick = false;
     let battle;
     const fields = {};
-    let tank = { ...START_TANK };
-    let dummies = [{ x: 666, hp: 100 }];
+    let tank = { ...START_TANK, y: terrain.surface(START_TANK.x) };
+    let dummies = [{ x: 666, y: terrain.surface(666), hp: 100 }];
     let obstacles = [];
     let pendingPortal = null;
     let tool = "aim";
@@ -626,7 +629,8 @@
                 const preset = await readData(path);
                 if (!backgrounds.has(preset.background)) backgrounds.set(preset.background, loadImage(preset.background));
                 const terrain = terrains[preset.terrainId];
-                return { ...preset, points: terrain.points ?? terrain, backdrop: await backgrounds.get(preset.background) };
+                return { ...preset, points: terrain.points ?? terrain, polygons: terrain.polygons ?? [],
+                  backdrop: await backgrounds.get(preset.background) };
               }));
               return [room, presets];
             }))
@@ -707,7 +711,7 @@
         save.run.combat = {
           column: node.column, encounterId: encounter.id, turn, phase, result, status, reward: reward && { ...reward }, weaponId,
           tank: { ...field.tank }, dummies: field.dummies.map(enemy => ({ ...enemy })),
-          terrain: [...field.terrain], boosted: field.boosted
+          terrain: field.terrain.serialize(), boosted: field.boosted
         };
       }
       writeSave();
@@ -740,12 +744,24 @@
         const restoredRun = { act, path, character, art, hp: saved.hp, loadout };
         if (save.run !== saved || mainPage !== "home" || mode !== "main") return;
         if (saved.combat) {
-          const { column, encounterId, tank, dummies, terrain, boosted, reward, ...state } = saved.combat;
+          const { column, encounterId, tank, dummies, terrain: savedTerrain, boosted, reward, ...state } = saved.combat;
           const node = act[path.length].find(room => room.column === column);
           const encounter = encounterForNode(node, path, encounterId);
           node.encounterId = encounter.id;
           const field = createBattleField(character, art, encounter, node, loadout, saved.hp);
-          Object.assign(field, { tank: { ...tank }, dummies: dummies.map(enemy => ({ ...enemy })), terrain: Float32Array.from(terrain), boosted });
+          const restoredTerrain = new Terrain(WORLD_WIDTH, WORLD_HEIGHT, FLOOR, TERRAIN_STEP);
+          if (Array.isArray(savedTerrain)) {
+            restoredTerrain.fillGround(x => {
+              const column = x / WORLD_WIDTH * (savedTerrain.length - 1);
+              const left = Math.floor(column);
+              const right = Math.min(savedTerrain.length - 1, left + 1);
+              return savedTerrain[left] + (savedTerrain[right] - savedTerrain[left]) * (column - left);
+            });
+          } else {
+            restoredTerrain.restore(savedTerrain);
+          }
+          const place = unit => ({ ...unit, y: unit.y ?? restoredTerrain.surface(unit.x) });
+          Object.assign(field, { tank: place(tank), dummies: dummies.map(place), terrain: restoredTerrain, boosted });
           Object.assign(field.battle, state, { reward: reward && { ...reward } });
           fields.battle = field;
         }
@@ -1011,26 +1027,27 @@
 
     function createBattleField(character, art, encounter, node = null,
       loadout = createRunLoadout(character, catalog.weapons), hp) {
-      const heights = new Float32Array(terrain.length);
       const points = encounter.points;
+      const ground = new Terrain(WORLD_WIDTH, WORLD_HEIGHT, FLOOR, TERRAIN_STEP);
       let segment = 1;
-      for (let column = 0; column < heights.length; column++) {
-        const x = column * TERRAIN_STEP;
+      ground.fillGround(x => {
         while (segment < points.length - 1 && x > points[segment][0]) segment++;
         const [leftX, leftY] = points[segment - 1];
         const [rightX, rightY] = points[segment];
         const t = (x - leftX) / (rightX - leftX);
-        heights[column] = leftY + (rightY - leftY) * t * t * (3 - 2 * t);
-      }
-      const enemies = encounter.enemies.map(({ enemyId, x }) => {
+        return leftY + (rightY - leftY) * t * t * (3 - 2 * t);
+      });
+      for (const polygon of encounter.polygons) ground.addPolygon(polygon);
+      const enemies = encounter.enemies.map(({ enemyId, x, y }) => {
         const definition = stage.enemies[enemyId];
-        return { ...definition, x, hp: definition.health, angle: x < encounter.playerX ? 39 : 141 };
+        return { ...definition, x, y: ground.surface(x, y), hp: definition.health, angle: x < encounter.playerX ? 39 : 141 };
       });
       const maxHp = runMaxHealth(character, loadout);
       const weaponId = readyWeapon(loadout, 1);
       const firstWeapon = catalog.weapons[weaponId];
       return {
-        terrain: heights, tank: { ...START_TANK, x: encounter.playerX, hp: hp ?? maxHp, maxHp, power: 74 },
+        terrain: ground, tank: { ...START_TANK, x: encounter.playerX, y: ground.surface(encounter.playerX, encounter.playerY),
+          hp: hp ?? maxHp, maxHp, power: 74 },
         dummies: enemies, obstacles: [], pendingPortal: null, tool: "aim", cursor: null, jetpack: false,
         boosted: false, volley: null, shotQueue: [], impacts: [], floatingDamage: [],
         battle: { node, character, art, encounter, loadout, weaponId, phase: "player", turn: 1, enemyIndex: 0,
@@ -1080,28 +1097,16 @@
       selectMode("preview", true);
     }
 
-    function surfaceAt(x) {
-      const column = clamp(x / TERRAIN_STEP, 0, terrain.length - 1);
-      const left = Math.floor(column);
-      const right = Math.min(terrain.length - 1, left + 1);
-      return terrain[left] + (terrain[right] - terrain[left]) * (column - left);
+    function flatTerrain() {
+      const ground = new Terrain(WORLD_WIDTH, WORLD_HEIGHT, FLOOR, TERRAIN_STEP);
+      ground.fillGround(() => GROUND);
+      return ground;
     }
 
     function editTerrain(x, y, radius, raise) {
-      const left = Math.max(0, Math.ceil((x - radius) / TERRAIN_STEP));
-      const right = Math.min(terrain.length - 1, Math.floor((x + radius) / TERRAIN_STEP));
-      let changed = false;
-      for (let column = left; column <= right; column++) {
-        const dx = column * TERRAIN_STEP - x;
-        const reach = Math.sqrt(Math.max(0, radius * radius - dx * dx));
-        const previous = terrain[column];
-        const next = raise
-          ? Math.min(previous, clamp(y - reach, 150, FLOOR))
-          : previous >= y - reach && previous <= y + reach ? Math.min(FLOOR, y + reach) : previous;
-        if (Math.abs(next - previous) > .05) {
-          terrain[column] = next;
-          changed = true;
-        }
+      const changed = terrain.stamp(x, y, radius, raise);
+      if (changed) {
+        for (const unit of [tank, ...dummies]) unit.y = terrain.support(unit.x, unit.y);
       }
       return changed;
     }
@@ -1119,18 +1124,23 @@
       return applyShotEffects(catalog.weapons[weaponId], playerEffects(weaponId), tank.angle, boosted, {
         turn: battle?.turn ?? 1, power: currentPower(), hp: tank.hp, maxHp: tank.maxHp ?? START_TANK.hp,
         targetDistance: target ? Math.abs(tank.x - target.x) : Infinity,
-        elevation: target ? surfaceAt(target.x) - surfaceAt(tank.x) : 0, enemyCount: enemies.length
+        elevation: target ? target.y - tank.y : 0, enemyCount: enemies.length
       });
     }
 
     function makeShell(spec, spread, power, shooter = tank) {
       const angle = radians(clamp(shooter.angle + spread, 3, 177));
       const speed = (120 + 560 * power / 100) * (spec.speedMultiplier ?? 1);
+      const pivotY = shooter.y - TANK_GROUND_GAP - BARREL_HEIGHT;
+      const x = shooter.x + Math.cos(angle) * BARREL_LENGTH;
+      const y = pivotY - Math.sin(angle) * BARREL_LENGTH;
+      const muzzleHit = terrain.trace(shooter.x, pivotY, x, y);
       return {
         spec,
         shooter,
-        x: shooter.x + Math.cos(angle) * BARREL_LENGTH,
-        y: surfaceAt(shooter.x) - TANK_GROUND_GAP - BARREL_HEIGHT - Math.sin(angle) * BARREL_LENGTH,
+        x: muzzleHit?.x ?? x,
+        y: muzzleHit?.y ?? y,
+        muzzleHit,
         vx: Math.cos(angle) * speed,
         vy: -Math.sin(angle) * speed,
         age: 0,
@@ -1178,50 +1188,83 @@
     }
 
     function targetCenter(target) {
-      return surfaceAt(target.x) - 13;
+      return target.y - 13;
     }
 
-    function findShellContact(shell) {
-      const contact = target => target.hp > 0 && (target !== shell.shooter || shell.age > .2) &&
-        Math.hypot(shell.x - target.x, shell.y - targetCenter(target)) < 21 + SHOT_RADIUS;
-      return dummies.find(contact) || (contact(tank) ? tank : null);
+    function findShellContact(shell, fromX, fromY, limit = 1) {
+      const dx = shell.x - fromX;
+      const dy = shell.y - fromY;
+      const lengthSquared = dx * dx + dy * dy;
+      let contact = null;
+      for (const target of [...dummies, tank]) {
+        if (!target.hp || (target === shell.shooter && shell.age <= .2)) continue;
+        const x = fromX - target.x;
+        const y = fromY - targetCenter(target);
+        const distanceSquared = x * x + y * y - (21 + SHOT_RADIUS) ** 2;
+        const dot = x * dx + y * dy;
+        const discriminant = dot * dot - lengthSquared * distanceSquared;
+        if (distanceSquared > 0 && (!lengthSquared || dot >= 0 || discriminant < 0)) continue;
+        const t = distanceSquared <= 0 ? 0 : (-dot - Math.sqrt(discriminant)) / lengthSquared;
+        if (t < limit) {
+          limit = t;
+          contact = { target, t };
+        }
+      }
+      return contact;
     }
 
     function advanceShell(shell, dt) {
       shell.age += dt;
+      if (shell.age > 7) return { type: "miss" };
       if (shell.drillEnd !== undefined) {
-        shell.y = Math.min(shell.drillEnd, shell.y + shell.spec.drill.speed * dt);
-        if (shell.y === shell.drillEnd) return { type: "impact", direct: null };
+        const nextY = Math.min(shell.drillEnd, shell.y + shell.spec.drill.speed * dt);
+        const exit = terrain.trace(shell.x, shell.y, shell.x, nextY, false);
+        shell.y = exit?.y ?? nextY;
+        if (exit || nextY === shell.drillEnd) return { type: "impact", direct: null };
         return null;
       }
-      const ongoing = advanceWeaponMotion(shell, dt, surfaceAt, WORLD_WIDTH, findShellContact);
+      const ongoing = advanceWeaponMotion(shell, dt, terrain, findShellContact);
       if (ongoing !== undefined) return ongoing;
+      const fromX = shell.x;
+      const fromY = shell.y;
       const previousVy = shell.vy;
       const gravity = GRAVITY * (shell.spec.gravityMultiplier ?? 1);
       shell.x += shell.vx * dt;
       shell.y += (shell.vy + gravity * dt / 2) * dt;
       shell.vy += gravity * dt;
-      if (shell.x < 0 || shell.x > WORLD_WIDTH || shell.age > 7) return { type: "miss" };
-      const split = weaponApexEvent(shell, previousVy);
-      if (split) return split;
+      const hit = shell.muzzleHit ? { ...shell.muzzleHit, t: 0 } : terrain.trace(fromX, fromY, shell.x, shell.y);
+      if (shell.muzzleHit) shell.muzzleHit = null;
+      const contact = findShellContact(shell, fromX, fromY, hit?.t ?? (1 + Number.EPSILON));
+      if (contact) {
+        shell.x = fromX + (shell.x - fromX) * contact.t;
+        shell.y = fromY + (shell.y - fromY) * contact.t;
+      } else if (hit) {
+        shell.x = hit.x;
+        shell.y = hit.y;
+      } else {
+        if (shell.x < 0 || shell.x > WORLD_WIDTH) return { type: "miss" };
+        const split = weaponApexEvent(shell, previousVy);
+        if (split) return split;
+      }
       for (const obstacle of obstacles) {
         if (hitObstacle(shell, obstacle)) return { type: obstacle.type };
       }
 
-      const direct = findShellContact(shell);
-      if (direct) return reactToWeaponContact(shell, direct, surfaceAt) ? null : { type: "impact", direct };
-      const surface = surfaceAt(shell.x);
-      if (shell.y >= surface) {
-        shell.y = surface;
-        if (reactToWeaponContact(shell, null, surfaceAt)) return null;
-        if (shell.spec.drill && surface < FLOOR) {
-          shell.drillEnd = Math.min(FLOOR, surface + shell.spec.drill.depth);
-          shell.drillSurface = surface;
-          return null;
-        }
-        return { type: "impact", direct: null };
+      if (contact) {
+        const direct = contact.target;
+        return reactToWeaponContact(shell, direct) ? null : { type: "impact", direct };
       }
-      return null;
+      if (!hit || reactToWeaponContact(shell, null, hit)) return null;
+      shell.terrainHit = hit;
+      const drillX = hit.x - .05 * hit.faceX;
+      if (shell.spec.drill && hit.y < FLOOR && terrain.solid(drillX, hit.y + .05)) {
+        shell.drillEnd = Math.min(FLOOR, hit.y + shell.spec.drill.depth);
+        shell.drillSurface = hit.y;
+        shell.x = drillX;
+        shell.y += .05;
+        return null;
+      }
+      return { type: "impact", direct: null };
     }
 
     function resolveImpact(shell, direct) {
@@ -1257,7 +1300,7 @@
       }
       const carveRadius = spec.carve * radius / spec.radius;
       let destroyed = false;
-      // Connect the underground blast to the entry point in the height field.
+      // Connect the underground blast to the entry point.
       if (carveRadius > 0 && shell.drillSurface !== undefined) {
         for (let depth = shell.drillSurface; depth < y; depth += carveRadius) {
           destroyed = editTerrain(x, depth, carveRadius, false) || destroyed;
@@ -1265,7 +1308,7 @@
       }
       if (carveRadius > 0) destroyed = editTerrain(x, y, carveRadius, false) || destroyed;
       if (destroyed) volley.carved = true;
-      if (buildWeaponTerrain(shell, surfaceAt, editTerrain)) volley.built = true;
+      if (buildWeaponTerrain(shell, direct, editTerrain)) volley.built = true;
       if (shell.shooter === tank) recoverHealth((effect.hit && direct !== tank ? spec.healOnDirect ?? 0 : 0) +
         (destroyed ? spec.terrainImpactHeal ?? 0 : 0));
     }
@@ -1382,6 +1425,7 @@
       const attack = enemyAttack(enemy);
       if (attack?.type === "charge") {
         enemy.chargeTargetX = tank.x;
+        enemy.chargeTargetY = targetCenter(tank);
         setShotStatus(`${enemy.name} · ${attack.name}`);
         finishEnemyAction();
         return;
@@ -1390,20 +1434,21 @@
         const distance = Math.abs(tank.x - enemy.x);
         const x = enemy.x + Math.sign(tank.x - enemy.x) * Math.min(140, distance / 2);
         const radius = Math.min(attack.wallRadius, Math.min(distance / 2, 140) - 25);
-        if (radius > 8) editTerrain(x, surfaceAt(x), radius, true);
+        if (radius > 8) editTerrain(x, terrain.surface(x, enemy.y), radius, true);
         setShotStatus(`${enemy.name} · ${radius > 8 ? attack.name : "방벽 설치 공간 없음"}`);
         finishEnemyAction();
         return;
       }
       const offset = attack?.aimOffset ?? [-15, 23, 0][(battle.turn - 1) % 3];
       const targetX = clamp((enemy.chargeTargetX ?? tank.x) + offset, 0, WORLD_WIDTH);
-      const targetY = surfaceAt(targetX) - 13;
+      const targetY = enemy.chargeTargetY ?? targetCenter(tank);
       delete enemy.chargeTargetX;
+      delete enemy.chargeTargetY;
       const time = attack?.flightTime ?? (1.26 + Math.abs(enemy.x - targetX) / WORLD_WIDTH * .5);
       const spec = { ...catalog.weapons[attack?.weaponId ?? enemy.weaponId],
         damage: attack?.damage ?? enemy.shotDamage, color: enemy.shotColor };
       const gravity = GRAVITY * (spec.gravityMultiplier ?? 1);
-      const vy = (targetY - surfaceAt(enemy.x) + TANK_GROUND_GAP + BARREL_HEIGHT) / time - gravity * time / 2;
+      const vy = (targetY - enemy.y + TANK_GROUND_GAP + BARREL_HEIGHT) / time - gravity * time / 2;
       enemy.angle = Math.atan2(-vy, (targetX - enemy.x) / time) * 180 / Math.PI;
       launchVolley(spec.spread.map(spread => {
         const shell = makeShell(spec, spread, 0, enemy);
@@ -1430,15 +1475,20 @@
 
     function moveTank(distance) {
       if (!tank.hp || volley) return;
-      let left = 40;
-      let right = WORLD_WIDTH - 40;
-      if (battle) for (const enemy of dummies) {
-        if (!enemy.hp) continue;
-        if (enemy.x < tank.x) left = Math.max(left, Math.min(tank.x, enemy.x + 54));
-        else right = Math.min(right, Math.max(tank.x, enemy.x - 54));
-      }
       const speed = Math.max(60, 214 + perkAmount(playerEffects(), "moveSpeedBonus"));
-      tank.x = clamp(tank.x + distance * speed / 214, left, right);
+      const destination = clamp(tank.x + distance * speed / 214, 40, WORLD_WIDTH - 40);
+      if (destination === tank.x) return;
+      const steps = Math.ceil(Math.abs(destination - tank.x) / TERRAIN_STEP);
+      const dx = (destination - tank.x) / steps;
+      for (let step = 0; step < steps; step++) {
+        const x = tank.x + dx;
+        const y = terrain.support(x, tank.y);
+        if (y < tank.y - 9 || terrain.solid(x, Math.min(y, tank.y) - 13)) break;
+        if (battle && dummies.some(enemy => enemy.hp && Math.abs(y - enemy.y) < 30 &&
+            Math.abs(x - enemy.x) < Math.min(54, Math.abs(tank.x - enemy.x)))) break;
+        tank.x = x;
+        tank.y = y;
+      }
     }
 
     function nudge(action) {
@@ -1851,38 +1901,40 @@
     }
 
     function drawTerrain(flat) {
-      const edge = new Path2D();
-      edge.moveTo(0, flat ? GROUND : terrain[0]);
-      for (let i = 1; i < terrain.length; i++) {
-        edge.lineTo(i * TERRAIN_STEP, flat ? GROUND : terrain[i]);
+      const ground = flat ? homeTerrain : terrain;
+      let cached = terrainPaths.get(ground);
+      if (cached?.revision !== ground.revision) {
+        cached = { revision: ground.revision, path: terrainOutline(ground) };
+        terrainPaths.set(ground, cached);
       }
-      const ground = new Path2D(edge);
       const bottom = (view.height - view.offsetY) / view.scale + 2;
-      ground.lineTo(WORLD_WIDTH, bottom);
-      ground.lineTo(0, bottom);
-      ground.closePath();
-
       const shading = ctx.createLinearGradient(0, 300, 0, Math.max(540, bottom));
       shading.addColorStop(0, "#1a4650");
       shading.addColorStop(.47, "#12303a");
       shading.addColorStop(1, "#0b1424");
       ctx.fillStyle = shading;
-      ctx.fill(ground);
+      ctx.fill(cached.path);
+      ctx.fillRect(0, WORLD_HEIGHT, ground.width, Math.max(0, bottom - WORLD_HEIGHT));
       ctx.save();
+      ctx.beginPath();
+      ctx.rect(1, 0, ground.width - 2, WORLD_HEIGHT - 1);
+      ctx.clip();
       ctx.strokeStyle = "#6ff1de";
       ctx.shadowColor = "#59e4df";
       ctx.shadowBlur = 9;
       ctx.lineWidth = 1.9;
-      ctx.stroke(edge);
+      ctx.stroke(cached.path);
       ctx.restore();
 
       ctx.strokeStyle = "#42637570";
       ctx.lineWidth = 1;
       for (let x = 40; x < WORLD_WIDTH; x += 40) {
-        const y = flat ? GROUND : surfaceAt(x);
+        const y = ground.surface(x);
+        const endY = y + (x % 200 === 0 ? 20 : 14);
+        if (!ground.solid(x, endY)) continue;
         ctx.beginPath();
         ctx.moveTo(x, y + 9);
-        ctx.lineTo(x, y + (x % 200 === 0 ? 20 : 14));
+        ctx.lineTo(x, endY);
         ctx.stroke();
       }
     }
@@ -1896,8 +1948,7 @@
       context.drawImage(art.hull, -32, -29, 64, 32);
     }
 
-    function drawTank(x, angle, { large = false, dummy = false, boss = false, hp = 100, maxHp = 100, art, showHealth = true, impact } = {}) {
-      const y = large ? GROUND : surfaceAt(x);
+    function drawTank(x, angle, { y, large = false, dummy = false, boss = false, hp = 100, maxHp = 100, art, showHealth = true, impact } = {}) {
       const accent = boss ? "#ffbb78" : dummy ? "#ff9d9a" : "#6debd8";
       const scale = large ? 1.8 : 1;
       ctx.save();
@@ -2048,7 +2099,7 @@
         const distance = (42 + i * 37 % 130) * effect.age * effect.radius / 44;
         const x = Math.cos(angle) * distance;
         const y = Math.sin(angle) * distance + 95 * effect.age ** 2;
-        if (effect.y + y >= surfaceAt(effect.x + x)) continue;
+        if (terrain.solid(effect.x + x, effect.y + y)) continue;
         ctx.globalAlpha = fade * (.55 + i % 4 * .12);
         if (i % 3 === 0) {
           ctx.lineWidth = 1;
@@ -2103,7 +2154,7 @@
           const vy = Math.sin(angle) * speed - 24;
           const endX = vx * age;
           const endY = vy * age + 100 * age ** 2;
-          if (y + endY >= surfaceAt(x + endX)) continue;
+          if (terrain.solid(x + endX, y + endY)) continue;
           const streak = Math.min(age, (.035 + strength * .075) * fade);
           const startAge = age - streak;
           ctx.strokeStyle = i % 3 ? color : "#fff5d4";
@@ -2146,7 +2197,7 @@
       ctx.globalAlpha = .52;
       const { x, y } = cursor;
       if (tool === "dummy" && !jetpack) {
-        drawTank(x, 141, { dummy: true });
+        drawTank(x, 141, { dummy: true, y: terrain.surface(x, y) });
       } else if (["bar", "bumper", "portal"].includes(tool) && !jetpack) {
         drawObstacle(makeObstacle(tool, x, y, Boolean(pendingPortal)), true);
       } else {
@@ -2155,7 +2206,7 @@
         ctx.setLineDash([4, 5]);
         ctx.lineWidth = 1.5;
         ctx.beginPath();
-        ctx.arc(x, jetpack ? surfaceAt(x) - 10 : y, radius, 0, Math.PI * 2);
+        ctx.arc(x, jetpack ? terrain.surface(x, y) - 10 : y, radius, 0, Math.PI * 2);
         ctx.stroke();
       }
       ctx.restore();
@@ -2176,14 +2227,14 @@
       ctx.setTransform(view.scale, 0, 0, view.scale, 0, view.offsetY);
       drawTerrain(mode === "main");
       if (mode === "main") {
-        drawTank(870, 146, { large: true });
+        drawTank(870, 146, { y: homeTerrain.surface(870), large: true });
         return;
       }
       for (const obstacle of obstacles) drawObstacle(obstacle);
       if (battle && !battle.result) for (const enemy of dummies) {
         if (!enemy.hp || enemy.chargeTargetX === undefined) continue;
         const x = enemy.chargeTargetX;
-        const y = surfaceAt(x) - 10;
+        const y = (enemy.chargeTargetY ?? targetCenter(tank)) + 3;
         const radius = catalog.weapons[enemyAttack(enemy)?.weaponId ?? enemy.weaponId].radius;
         ctx.save();
         ctx.strokeStyle = "#ffac8d";
@@ -2195,11 +2246,11 @@
         ctx.restore();
       }
       if (canAim() && currentWeaponId() && tool === "aim" && !volley && !jetpack && tank.hp > 0) drawAim();
-      drawTank(tank.x, tank.angle, { hp: tank.hp, art: battle?.art, showHealth: false,
+      drawTank(tank.x, tank.angle, { y: tank.y, hp: tank.hp, art: battle?.art, showHealth: false,
         impact: impacts.findLast(effect => effect.hit?.target === tank) });
       const showTargetHealth = dummies.filter(dummy => dummy.hp > 0).length > 1;
       for (const dummy of dummies) drawTank(dummy.x, dummy.angle ?? 141,
-        { dummy: true, boss: dummy.boss, hp: dummy.hp, maxHp: dummy.health ?? START_TANK.hp, showHealth: showTargetHealth && dummy.hp > 0,
+        { y: dummy.y, dummy: true, boss: dummy.boss, hp: dummy.hp, maxHp: dummy.health ?? START_TANK.hp, showHealth: showTargetHealth && dummy.hp > 0,
           impact: impacts.findLast(effect => effect.hit?.target === dummy) });
       for (const shell of shotQueue) drawProjectile(shell);
       for (const impact of impacts) drawImpact(impact);
@@ -2208,7 +2259,7 @@
       const actor = battle?.phase === "enemy" ? dummies[battle.enemyIndex] : tank;
       turnMarker.hidden = Boolean(battle?.result) || !actor.hp;
       if (!turnMarker.hidden) {
-        const y = surfaceAt(actor.x) - TANK_GROUND_GAP - BARREL_HEIGHT - BARREL_LENGTH - 6;
+        const y = actor.y - TANK_GROUND_GAP - BARREL_HEIGHT - BARREL_LENGTH - 6;
         turnMarker.style.left = actor.x / WORLD_WIDTH * 100 + "%";
         turnMarker.style.top = (y * view.scale + view.offsetY) / view.height * 100 + "%";
       }
@@ -2334,6 +2385,7 @@
         return;
       }
       tank.x = clamp(point.x, 40, WORLD_WIDTH - 40);
+      tank.y = terrain.surface(tank.x, point.y);
       chooseTool("aim");
       setShotStatus("제트팩 이동");
       if (mode === "battle") consumeRunItem(runItem.value);
@@ -2346,17 +2398,18 @@
       }
       switch (tool) {
         case "aim": {
-          const dy = Math.max(0, surfaceAt(tank.x) - TANK_GROUND_GAP - BARREL_HEIGHT - point.y);
+          const dy = Math.max(0, tank.y - TANK_GROUND_GAP - BARREL_HEIGHT - point.y);
           tank.angle = clamp(Math.atan2(dy, point.x - tank.x) * 180 / Math.PI, 5, 175);
           break;
         }
         case "dummy": {
           const x = clamp(point.x, 35, WORLD_WIDTH - 35);
-          const spaceTaken = Math.abs(x - tank.x) < 58 || dummies.some(dummy => Math.abs(x - dummy.x) < 58);
+          const y = terrain.surface(x, point.y);
+          const spaceTaken = [tank, ...dummies].some(unit => Math.abs(x - unit.x) < 58 && Math.abs(y - unit.y) < 30);
           if (spaceTaken) {
             placementHint.textContent = "다른 탱크와 간격을 두고 더미를 놓으세요.";
           } else {
-            dummies.push({ x, hp: 100 });
+            dummies.push({ x, y, hp: 100 });
             placementHint.textContent = toolHelp.dummy;
           }
           break;
@@ -2494,9 +2547,9 @@
 
     document.querySelector("#reset").addEventListener("click", () => {
       clearInput();
-      terrain.fill(GROUND);
-      tank = { ...START_TANK };
-      dummies = [{ x: 666, hp: 100 }];
+      terrain = flatTerrain();
+      tank = { ...START_TANK, y: terrain.surface(START_TANK.x) };
+      dummies = [{ x: 666, y: terrain.surface(666), hp: 100 }];
       obstacles = [];
       volley = null;
       shotQueue = [];
