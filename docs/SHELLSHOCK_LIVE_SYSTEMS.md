@@ -7,6 +7,8 @@
 
 **기본 플레이와 공통 시스템 · Steam판 · 조사 기준일 2026-12-10**
 
+아이템·장애물·무기·레벨업 규칙과 공식 영상 관찰은 [전투 시스템·이펙트 레퍼런스](SHELLSHOCK_LIVE_COMBAT_REFERENCE.md)에 정리했다.
+
 ## 1. 기본 전투 흐름
 
 탱크를 배치하고 탄약을 지급한다 → 자기 턴에 이동하고 조준한다 → 발사를 확정한다 → 탄도와 충돌을 처리한다 → 피해와 지형을 갱신한다 → 승패를 판정하거나 다음 턴으로 넘어간다. 직전 발사로 달라진 지형과 탱크 위치가 다음 조준에 반영된다. [Steam 제품 페이지](https://store.steampowered.com/app/326460/ShellShock_Live/) · [전투 가이드](https://steamcommunity.com/sharedfiles/filedetails/?id=970470902)

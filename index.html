@@ -62,6 +62,12 @@
     .tab[aria-selected="true"] { color: var(--cyan); background: #152b32; border-color: #28504f; }
 
     main { padding-top: 23px; }
+    .lab-layout[data-mode="test"] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 276px;
+      align-items: start;
+      gap: 12px;
+    }
     .arena {
       position: relative;
       overflow: hidden;
@@ -74,7 +80,7 @@
 
     canvas { display: block; width: 100%; height: 100%; }
     canvas:focus-visible { outline-offset: -5px; }
-    .arena[data-mode="test"] canvas { cursor: crosshair; }
+    .arena[data-mode="test"] canvas { cursor: crosshair; touch-action: none; }
 
     .screen {
       position: absolute;
@@ -133,7 +139,37 @@
     }
     .range-top h1 { margin: 0 0 5px; font-size: clamp(19px, 2.35vw, 28px); letter-spacing: -.045em; }
     .range-top p { margin: 0; color: var(--muted); font-size: 13px; }
+    .range-top #shot-status { color: #d6e8f6; font-variant-numeric: tabular-nums; }
+    .range-top #tank-status { margin-top: 5px; color: var(--cyan); }
     .range-top .soft { min-height: 39px; background: #101b2c; }
+
+    .lab-tools {
+      display: grid;
+      gap: 14px;
+      padding: 15px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 11px;
+    }
+    .lab-tools h2 { margin: 0 0 8px; font-size: 14px; }
+    .placement-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .placement-grid .soft { padding: 4px 7px; min-height: 36px; font-size: 12px; }
+    .placement-grid .soft[aria-pressed="true"] { color: var(--cyan); border-color: #5c9e96; background: #1a363d; }
+    .tool-help { min-height: 32px; margin: 8px 0 0; font-size: 12px; color: var(--muted); }
+    .lab-field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
+    .lab-field select {
+      width: 100%; min-width: 0; min-height: 36px; padding: 5px 8px;
+      border: 1px solid #35465b; border-radius: 6px; font: inherit; color: #deebfa; background: #131e30;
+    }
+    .item-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
+    .item-row .soft, #restore-targets { min-height: 36px; font-size: 12px; }
+    .perk-options { display: grid; gap: 6px; }
+    .perk-options label {
+      display: flex; align-items: center; gap: 8px; padding: 8px;
+      border: 1px solid #2c3d52; border-radius: 6px; font-size: 12px; cursor: pointer;
+    }
+    .perk-options input { margin: 0; width: 16px; height: 16px; accent-color: var(--cyan); }
+    .perk-options span { color: var(--muted); }
 
     .controls {
       display: grid;
@@ -168,6 +204,9 @@
     .key-help { display: flex; flex-wrap: wrap; gap: 8px 23px; margin: 13px 0 0; color: var(--muted); font-size: 12px; }
     kbd { color: #e9f6ff; font: 700 12px ui-monospace, monospace; margin-right: 5px; }
 
+    @media (max-width: 940px) {
+      .lab-layout[data-mode="test"] { grid-template-columns: minmax(0, 1fr); }
+    }
     @media (max-width: 700px) {
       .shell { padding-inline: 17px; }
       .header { min-height: 66px; }
@@ -207,54 +246,101 @@
     </header>
 
     <main>
-      <div class="arena" id="arena" data-mode="main">
-        <canvas id="battlefield" aria-label="FortRogue 평지 사격장" tabindex="-1"></canvas>
-        <section class="screen menu-screen" id="main-panel" role="tabpanel" aria-labelledby="main-tab">
-          <div class="menu-copy">
-            <h1>Fort<span>Rogue</span></h1>
-            <p>턴제 포격 로그라이크</p>
-            <button class="primary" id="enter-range" type="button">사격장 시작 <span aria-hidden="true">→</span></button>
+      <div class="lab-layout" id="lab-layout" data-mode="main">
+        <div>
+          <div class="arena" id="arena" data-mode="main">
+            <canvas id="battlefield" aria-label="FortRogue 전투 실험실 전장" tabindex="-1"></canvas>
+            <section class="screen menu-screen" id="main-panel" role="tabpanel" aria-labelledby="main-tab">
+              <div class="menu-copy">
+                <h1>Fort<span>Rogue</span></h1>
+                <p>턴제 포격 로그라이크</p>
+                <button class="primary" id="enter-range" type="button">실험실 열기 <span aria-hidden="true">→</span></button>
+              </div>
+            </section>
+            <section class="screen" id="test-panel" role="tabpanel" aria-labelledby="test-tab" hidden>
+              <div class="range-top">
+                <div>
+                  <h1>전투 실험실</h1>
+                  <p id="shot-status" role="status">발사 준비</p>
+                  <p id="tank-status">내 탱크 HP 100 / 100</p>
+                </div>
+                <button class="soft" id="reset" type="button">전장 초기화</button>
+              </div>
+            </section>
           </div>
-        </section>
-        <section class="screen" id="test-panel" role="tabpanel" aria-labelledby="test-tab" hidden>
-          <div class="range-top">
-            <div>
-              <h1>평지 사격장</h1>
-              <p id="shot-status" role="status">발사 준비</p>
-            </div>
-            <button class="soft" id="reset" type="button">초기화</button>
-          </div>
-        </section>
-      </div>
 
-      <div id="range-controls" hidden>
-        <div class="controls" aria-label="탱크 조작">
+          <div id="range-controls" hidden>
+            <div class="controls" aria-label="탱크 조작">
+              <div>
+                <div class="field-label">이동</div>
+                <div class="control-pair">
+                  <button class="control" data-action="left" aria-label="왼쪽 이동" type="button">←</button>
+                  <button class="control" data-action="right" aria-label="오른쪽 이동" type="button">→</button>
+                </div>
+              </div>
+              <div>
+                <div class="field-label">조준각 <output id="angle">42°</output></div>
+                <div class="control-pair">
+                  <button class="control" data-action="down" aria-label="조준각 줄이기" type="button">−</button>
+                  <button class="control" data-action="up" aria-label="조준각 늘리기" type="button">+</button>
+                </div>
+              </div>
+              <div class="power">
+                <div class="field-label">발사 파워 <output id="power">55%</output></div>
+                <div class="power-track"><meter id="power-meter" aria-label="발사 파워" min="0" max="100" value="55"></meter></div>
+              </div>
+              <button class="primary" id="fire" data-action="fire" type="button">차지 · 발사</button>
+            </div>
+            <div class="key-help">
+              <span><kbd>A / D</kbd>이동</span>
+              <span><kbd>W / S</kbd>조준</span>
+              <span><kbd>Space</kbd>길게 눌러 차지, 놓으면 발사</span>
+            </div>
+          </div>
+        </div>
+        <aside class="lab-tools" id="lab-tools" aria-label="실험실 설정" hidden>
           <div>
-            <div class="field-label">이동</div>
-            <div class="control-pair">
-              <button class="control" data-action="left" aria-label="왼쪽 이동" type="button">←</button>
-              <button class="control" data-action="right" aria-label="오른쪽 이동" type="button">→</button>
+            <h2>배치 도구</h2>
+            <div class="placement-grid" role="group" aria-label="배치 모드">
+              <button class="soft" data-tool="aim" aria-pressed="true" type="button">조준</button>
+              <button class="soft" data-tool="dummy" aria-pressed="false" type="button">더미</button>
+              <button class="soft" data-tool="raise" aria-pressed="false" type="button">지형 올리기</button>
+              <button class="soft" data-tool="carve" aria-pressed="false" type="button">지형 깎기</button>
+              <button class="soft" data-tool="bar" aria-pressed="false" type="button">막대 범퍼</button>
+              <button class="soft" data-tool="bumper" aria-pressed="false" type="button">원형 범퍼</button>
+              <button class="soft" data-tool="portal" aria-pressed="false" type="button">포털 한 쌍</button>
+              <button class="soft" data-tool="erase" aria-pressed="false" type="button">지우기</button>
+            </div>
+            <p class="tool-help" id="placement-hint" aria-live="polite">전장을 클릭해 조준합니다.</p>
+          </div>
+          <label class="lab-field" for="weapon">무기
+            <select id="weapon">
+              <option value="shell">기본탄</option>
+              <option value="scatter">산개탄 · 3발</option>
+              <option value="heavy">중포탄 · 넓은 폭발</option>
+            </select>
+          </label>
+          <div class="lab-field">
+            <label for="item">아이템</label>
+            <div class="item-row">
+              <select id="item">
+                <option value="boost">강화 장약 · 다음 발</option>
+                <option value="repair">수리 키트 · HP +35</option>
+                <option value="jetpack">제트팩 · 위치 이동</option>
+              </select>
+              <button class="soft" id="use-item" type="button">사용</button>
             </div>
           </div>
           <div>
-            <div class="field-label">조준각 <output id="angle">42°</output></div>
-            <div class="control-pair">
-              <button class="control" data-action="down" aria-label="조준각 줄이기" type="button">−</button>
-              <button class="control" data-action="up" aria-label="조준각 늘리기" type="button">+</button>
+            <h2>Perk</h2>
+            <div class="perk-options">
+              <label><input type="checkbox" value="barrel"> 강화 포신 <span>피해 +8</span></label>
+              <label><input type="checkbox" value="fuse"> 광역 신관 <span>반경 +25%</span></label>
+              <label><input type="checkbox" value="arc"> 고각 연습 <span>60° 이상 직격 반경 +35%</span></label>
             </div>
           </div>
-          <div class="power">
-            <div class="field-label">발사 파워 <output id="power">55%</output></div>
-            <div class="power-track"><meter id="power-meter" aria-label="발사 파워" min="0" max="100" value="55"></meter></div>
-          </div>
-          <button class="primary" id="fire" data-action="fire" type="button">차지 · 발사</button>
-        </div>
-        <div class="key-help">
-          <span><kbd>A / D</kbd>이동</span>
-          <span><kbd>W / S</kbd>조준</span>
-          <span><kbd>Space</kbd>길게 눌러 차지, 놓으면 발사</span>
-          <span>전장을 클릭해 조준</span>
-        </div>
+          <button class="soft" id="restore-targets" type="button">더미 체력 초기화</button>
+        </aside>
       </div>
     </main>
   </div>
@@ -273,14 +359,45 @@
     const powerMeter = document.querySelector("#power-meter");
     const fireButton = document.querySelector("#fire");
     const shotStatus = document.querySelector("#shot-status");
+    const tankStatus = document.querySelector("#tank-status");
+    const lab = document.querySelector("#lab-tools");
+    const labLayout = document.querySelector("#lab-layout");
+    const toolButtons = [...lab.querySelectorAll("[data-tool]")];
+    const perkInputs = [...lab.querySelectorAll(".perk-options input")];
+    const placementHint = document.querySelector("#placement-hint");
+    const weaponSelect = document.querySelector("#weapon");
+    const itemSelect = document.querySelector("#item");
+    const useItem = document.querySelector("#use-item");
+    const restoreTargets = document.querySelector("#restore-targets");
 
     const WORLD_WIDTH = 1200;
     const WORLD_HEIGHT = 520;
     const GROUND = 400;
+    const FLOOR = 498;
     const GRAVITY = 540;
+    const TERRAIN_STEP = 3;
+    const SHELL_STEP = 1 / 240;
+    const SHOT_RADIUS = 3;
     const BARREL_LENGTH = 33;
-    const PIVOT_Y = GROUND - 22;
-    const START_TANK = { x: 264, angle: 42, power: 55 };
+    const PORTAL_RADIUS = 19;
+    const START_TANK = { x: 264, angle: 42, power: 55, hp: 100 };
+
+    const weapons = {
+      shell: { damage: 34, radius: 44, carve: 36, spread: [0], color: "#ffcc83" },
+      scatter: { damage: 21, radius: 30, carve: 25, spread: [-8, 0, 8], color: "#a7ecff" },
+      heavy: { damage: 50, radius: 69, carve: 60, spread: [0], color: "#ff9d8e" }
+    };
+
+    const toolHelp = {
+      aim: "전장을 클릭해 조준합니다.",
+      dummy: "클릭한 위치의 지면에 더미를 놓습니다.",
+      raise: "클릭하거나 드래그해 지형을 올립니다.",
+      carve: "클릭하거나 드래그해 지형을 깎습니다.",
+      bar: "전장을 클릭해 막대 범퍼를 놓습니다.",
+      bumper: "전장을 클릭해 원형 범퍼를 놓습니다.",
+      portal: "전장을 두 번 클릭해 포털을 연결합니다.",
+      erase: "더미나 장애물을 클릭해 제거합니다."
+    };
 
     const keys = {
       KeyA: "left", ArrowLeft: "left", KeyD: "right", ArrowRight: "right",
@@ -288,11 +405,23 @@
     };
 
     const held = new Map();
+    const activePerks = new Set();
+    const terrain = new Float32Array(WORLD_WIDTH / TERRAIN_STEP + 1).fill(GROUND);
     let mode = "main";
     let tank = { ...START_TANK };
+    let dummies = [{ x: 666, hp: 100 }];
+    let obstacles = [];
+    let pendingPortal = null;
+    let tool = "aim";
+    let brush = null;
+    let cursor = null;
+    let jetpack = false;
+    let boosted = false;
     let charge = null;
-    let projectile = null;
-    let impact = null;
+    let volley = null;
+    let shotQueue = [];
+    let impacts = [];
+    let floatingDamage = [];
     let view = null;
     let lastFrame = 0;
 
@@ -304,25 +433,145 @@
       return degrees * Math.PI / 180;
     }
 
-    function shotFromTank(power) {
-      const angle = radians(tank.angle);
-      const speed = 120 + 560 * power / 100;
-      const origin = {
-        x: tank.x + Math.cos(angle) * BARREL_LENGTH,
-        y: PIVOT_Y - Math.sin(angle) * BARREL_LENGTH
-      };
-      const vx = Math.cos(angle) * speed;
-      const vy = -Math.sin(angle) * speed;
-      const groundTime = (-vy + Math.sqrt(vy * vy + 2 * GRAVITY * (GROUND - origin.y))) / GRAVITY;
-      const exitTime = (vx >= 0 ? WORLD_WIDTH - origin.x : -origin.x) / vx;
-      return { origin, vx, vy, duration: Math.min(groundTime, exitTime), hitsGround: groundTime <= exitTime };
+    function surfaceAt(x) {
+      const column = clamp(x / TERRAIN_STEP, 0, terrain.length - 1);
+      const left = Math.floor(column);
+      const right = Math.min(terrain.length - 1, left + 1);
+      return terrain[left] + (terrain[right] - terrain[left]) * (column - left);
     }
 
-    function pointAt(shot, time) {
+    function editTerrain(x, y, radius, raise) {
+      const left = Math.max(0, Math.ceil((x - radius) / TERRAIN_STEP));
+      const right = Math.min(terrain.length - 1, Math.floor((x + radius) / TERRAIN_STEP));
+      let changed = false;
+      for (let column = left; column <= right; column++) {
+        const dx = column * TERRAIN_STEP - x;
+        const reach = Math.sqrt(Math.max(0, radius * radius - dx * dx));
+        const previous = terrain[column];
+        const next = raise
+          ? Math.min(previous, clamp(y - reach, 150, FLOOR))
+          : previous >= y - reach && previous <= y + reach ? Math.min(FLOOR, y + reach) : previous;
+        if (Math.abs(next - previous) > .05) {
+          terrain[column] = next;
+          changed = true;
+        }
+      }
+      return changed;
+    }
+
+    function shotSpec() {
+      const weapon = weapons[weaponSelect.value];
+      const damageBonus = activePerks.has("barrel") ? 8 : 0;
       return {
-        x: shot.origin.x + shot.vx * time,
-        y: shot.origin.y + shot.vy * time + GRAVITY * time * time / 2
+        ...weapon,
+        damage: (weapon.damage + damageBonus) * (boosted ? 1.25 : 1),
+        radius: weapon.radius * (activePerks.has("fuse") ? 1.25 : 1),
+        arc: activePerks.has("arc") && Math.min(tank.angle, 180 - tank.angle) >= 60
       };
+    }
+
+    function makeShell(spec, spread, power) {
+      const angle = radians(clamp(tank.angle + spread, 3, 177));
+      const speed = 120 + 560 * power / 100;
+      return {
+        spec,
+        x: tank.x + Math.cos(angle) * BARREL_LENGTH,
+        y: surfaceAt(tank.x) - 22 - Math.sin(angle) * BARREL_LENGTH,
+        vx: Math.cos(angle) * speed,
+        vy: -Math.sin(angle) * speed,
+        age: 0,
+        portalUntil: 0,
+        trail: []
+      };
+    }
+
+    function bounceOff(shell, nx, ny, overlap) {
+      const incoming = shell.vx * nx + shell.vy * ny;
+      if (incoming >= 0) return false;
+      shell.vx -= 1.94 * incoming * nx;
+      shell.vy -= 1.94 * incoming * ny;
+      shell.x += nx * (overlap + .3);
+      shell.y += ny * (overlap + .3);
+      return true;
+    }
+
+    function hitObstacle(shell, obstacle) {
+      const dx = shell.x - obstacle.x;
+      const dy = shell.y - obstacle.y;
+      if (obstacle.type === "bar") {
+        const marginX = obstacle.width / 2 + SHOT_RADIUS - Math.abs(dx);
+        const marginY = obstacle.height / 2 + SHOT_RADIUS - Math.abs(dy);
+        if (marginX <= 0 || marginY <= 0) return false;
+        return marginX < marginY
+          ? bounceOff(shell, Math.sign(dx) || -Math.sign(shell.vx), 0, marginX)
+          : bounceOff(shell, 0, Math.sign(dy) || -Math.sign(shell.vy), marginY);
+      }
+      const distance = Math.hypot(dx, dy);
+      const radius = obstacle.radius + SHOT_RADIUS;
+      if (distance >= radius) return false;
+      if (obstacle.type === "portal") {
+        if (shell.age < shell.portalUntil) return false;
+        const speed = Math.hypot(shell.vx, shell.vy);
+        if (!speed) return false;
+        shell.x = obstacle.exit.x + shell.vx / speed * (radius + 4);
+        shell.y = obstacle.exit.y + shell.vy / speed * (radius + 4);
+        shell.portalUntil = shell.age + .18;
+        shell.trail.length = 0;
+        return true;
+      }
+      if (distance === 0) return bounceOff(shell, 0, -1, radius);
+      return bounceOff(shell, dx / distance, dy / distance, radius - distance);
+    }
+
+    function targetCenter(target) {
+      return surfaceAt(target.x) - 13;
+    }
+
+    function advanceShell(shell, dt) {
+      shell.age += dt;
+      shell.x += shell.vx * dt;
+      shell.y += (shell.vy + GRAVITY * dt / 2) * dt;
+      shell.vy += GRAVITY * dt;
+      if (shell.x < 0 || shell.x > WORLD_WIDTH || shell.age > 7) return { type: "miss" };
+      for (const obstacle of obstacles) {
+        if (hitObstacle(shell, obstacle)) return { type: obstacle.type };
+      }
+
+      const contact = target => target.hp > 0 &&
+        Math.hypot(shell.x - target.x, shell.y - targetCenter(target)) < 21 + SHOT_RADIUS;
+      const direct = dummies.find(contact) || (shell.age > .2 && contact(tank) ? tank : null);
+      if (direct) return { type: "impact", direct };
+      const surface = surfaceAt(shell.x);
+      if (shell.y >= surface) {
+        shell.y = surface;
+        return { type: "impact", direct: null };
+      }
+      return null;
+    }
+
+    function resolveImpact(shell, direct) {
+      const { spec, x, y } = shell;
+      const radius = spec.radius * (direct && spec.arc ? 1.35 : 1);
+      const effect = { x, y, radius, age: 0, color: spec.color };
+      impacts.push(effect);
+      volley.impacts++;
+      // Sample the tank positions before modifying the surface under them.
+      for (const target of [...dummies, tank]) {
+        if (target.hp === 0) continue;
+        const centerY = targetCenter(target);
+        const distance = Math.hypot(x - target.x, y - centerY);
+        if (target !== direct && distance >= radius) continue;
+        const damage = target === direct ? spec.damage : Math.max(1, spec.damage * (1 - distance / radius));
+        const applied = Math.min(target.hp, Math.round(damage));
+        target.hp -= applied;
+        floatingDamage.push({ x: target.x, y: centerY - 22, amount: applied, age: 0,
+          direct: target === direct, offset: volley.hits % 3 * 13 });
+        volley.damage += applied;
+        volley.hits++;
+        if (target === direct) volley.directs++;
+      }
+      const carveRadius = spec.carve * radius / spec.radius;
+      if (editTerrain(x, y, carveRadius, false)) volley.carved = true;
     }
 
     function currentPower() {
@@ -332,6 +581,7 @@
     function clearInput() {
       held.clear();
       charge = null;
+      brush = null;
       if (shotStatus.textContent === "충전 중") shotStatus.textContent = "발사 준비";
       syncControls();
     }
@@ -340,6 +590,7 @@
       if (mode !== next) clearInput();
       mode = next;
       arena.dataset.mode = next;
+      labLayout.dataset.mode = next;
       for (const tab of tabs) {
         const selected = tab.dataset.mode === next;
         tab.setAttribute("aria-selected", String(selected));
@@ -347,17 +598,20 @@
         document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
       }
       controls.hidden = next !== "test";
+      lab.hidden = next !== "test";
       canvas.tabIndex = next === "test" ? 0 : -1;
       if (next === "test" && focusBattlefield) canvas.focus({ preventScroll: true });
       render();
     }
 
     function fire() {
-      if (projectile) return;
+      if (volley || jetpack || tank.hp === 0) return;
       tank.power = currentPower();
-      projectile = { ...shotFromTank(tank.power), age: 0 };
+      const spec = shotSpec();
+      shotQueue = spec.spread.map(spread => makeShell(spec, spread, tank.power));
+      volley = { elapsed: 0, damage: 0, directs: 0, hits: 0, carved: false, impacts: 0 };
       charge = null;
-      impact = null;
+      boosted = false;
       shotStatus.textContent = "탄 비행 중";
       syncControls();
     }
@@ -365,7 +619,7 @@
     function beginInput(token, action) {
       if (held.has(token)) return;
       if (action === "fire") {
-        if (projectile || charge) return;
+        if (volley || charge || jetpack || tank.hp === 0) return;
         charge = { token, power: 12 };
         shotStatus.textContent = "충전 중";
       }
@@ -373,9 +627,13 @@
       syncControls();
     }
 
+    function moveTank(distance) {
+      if (tank.hp > 0 && !volley) tank.x = clamp(tank.x + distance, 40, WORLD_WIDTH - 40);
+    }
+
     function nudge(action) {
       if (action === "left" || action === "right") {
-        tank.x = clamp(tank.x + (action === "right" ? 12 : -12), 40, WORLD_WIDTH - 40);
+        moveTank(action === "right" ? 12 : -12);
       } else {
         tank.angle = clamp(tank.angle + (action === "up" ? 3 : -3), 5, 175);
       }
@@ -409,35 +667,58 @@
         powerOutput.textContent = power + "%";
         powerMeter.value = power;
       }
-      fireButton.disabled = Boolean(projectile);
+      const hpText = "내 탱크 HP " + tank.hp + " / 100";
+      if (tankStatus.textContent !== hpText) tankStatus.textContent = hpText;
+      fireButton.disabled = Boolean(volley || jetpack || tank.hp === 0);
+      useItem.disabled = Boolean(volley);
+      useItem.textContent = jetpack ? "취소" : "사용";
+      restoreTargets.disabled = Boolean(volley);
       const actions = [...held.values()];
       for (const button of actionButtons) {
         button.toggleAttribute("data-held", actions.includes(button.dataset.action));
       }
     }
 
+    function finishVolley() {
+      const { damage, directs, carved, impacts: hitGround } = volley;
+      const result = damage > 0
+        ? (directs ? "직격" : "폭발 명중") + " · 총 피해 " + damage
+        : hitGround ? "착탄 · 피해 없음" : "사격장 밖으로 벗어남";
+      shotStatus.textContent = result + (carved ? " · 지형 파괴" : "");
+      volley = null;
+    }
+
+    function advanceVolley(dt) {
+      volley.elapsed += dt;
+      while (volley.elapsed >= SHELL_STEP && shotQueue.length > 0) {
+        volley.elapsed -= SHELL_STEP;
+        shotQueue = shotQueue.filter(shell => {
+          const event = advanceShell(shell, SHELL_STEP);
+          if (event?.type === "impact") {
+            resolveImpact(shell, event.direct);
+            return false;
+          }
+          if (event?.type === "miss") return false;
+          if (Math.round(shell.age / SHELL_STEP) % 3 === 0) {
+            shell.trail.push({ x: shell.x, y: shell.y });
+            if (shell.trail.length > 9) shell.trail.shift();
+          }
+          return true;
+        });
+      }
+      if (shotQueue.length === 0) finishVolley();
+    }
+
     function update(dt) {
-      tank.x = clamp(tank.x + actionAxis("right", "left") * 214 * dt, 40, WORLD_WIDTH - 40);
+      const horizontal = actionAxis("right", "left");
+      if (horizontal) moveTank(horizontal * 214 * dt);
       tank.angle = clamp(tank.angle + actionAxis("up", "down") * 81 * dt, 5, 175);
       if (charge) charge.power = Math.min(100, charge.power + dt * 74);
-
-      if (impact) {
-        impact.age += dt;
-        if (impact.age > .68) impact = null;
-      }
-
-      if (projectile) {
-        projectile.age += dt;
-        if (projectile.age >= projectile.duration) {
-          if (projectile.hitsGround) {
-            impact = { x: pointAt(projectile, projectile.duration).x, age: 0 };
-            shotStatus.textContent = "착탄";
-          } else {
-            shotStatus.textContent = "포탄이 사격장을 벗어남";
-          }
-          projectile = null;
-        }
-      }
+      for (const effect of impacts) effect.age += dt;
+      impacts = impacts.filter(effect => effect.age < .72);
+      for (const damage of floatingDamage) damage.age += dt;
+      floatingDamage = floatingDamage.filter(damage => damage.age < 1.25);
+      if (volley) advanceVolley(dt);
       syncControls();
     }
 
@@ -492,30 +773,6 @@
       fillShape([[0, 399], [0, 360], [133, 344], [238, 378], [384, 343], [524, 380], [648, 348],
         [760, 370], [898, 325], [1020, 367], [1200, 343], [1200, 402]], "#14283d");
 
-      const ground = ctx.createLinearGradient(0, GROUND, 0, GROUND + 150);
-      ground.addColorStop(0, "#112c35");
-      ground.addColorStop(1, "#0b1424");
-      ctx.fillStyle = ground;
-      ctx.fillRect(0, GROUND, WORLD_WIDTH, Math.max(1, bottom - GROUND + 3));
-      ctx.save();
-      ctx.strokeStyle = "#6ff1de";
-      ctx.shadowColor = "#59e4df";
-      ctx.shadowBlur = 10;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.moveTo(0, GROUND);
-      ctx.lineTo(WORLD_WIDTH, GROUND);
-      ctx.stroke();
-      ctx.restore();
-
-      ctx.strokeStyle = "#42637566";
-      ctx.lineWidth = 1;
-      for (let x = 40; x < WORLD_WIDTH; x += 40) {
-        ctx.beginPath();
-        ctx.moveTo(x, GROUND + 10);
-        ctx.lineTo(x, GROUND + (x % 200 === 0 ? 20 : 14));
-        ctx.stroke();
-      }
     }
 
     function resize() {
@@ -534,72 +791,214 @@
       render();
     }
 
-    function drawTank(x, angle, large = false) {
+    function drawTerrain(flat) {
+      const edge = new Path2D();
+      edge.moveTo(0, flat ? GROUND : terrain[0]);
+      for (let i = 1; i < terrain.length; i++) {
+        edge.lineTo(i * TERRAIN_STEP, flat ? GROUND : terrain[i]);
+      }
+      const ground = new Path2D(edge);
+      const bottom = (view.height - view.offsetY) / view.scale + 2;
+      ground.lineTo(WORLD_WIDTH, bottom);
+      ground.lineTo(0, bottom);
+      ground.closePath();
+
+      const shading = ctx.createLinearGradient(0, 300, 0, Math.max(540, bottom));
+      shading.addColorStop(0, "#1a4650");
+      shading.addColorStop(.47, "#12303a");
+      shading.addColorStop(1, "#0b1424");
+      ctx.fillStyle = shading;
+      ctx.fill(ground);
       ctx.save();
-      ctx.translate(x, GROUND - 1);
-      ctx.scale(large ? 1.8 : 1, large ? 1.8 : 1);
+      ctx.strokeStyle = "#6ff1de";
+      ctx.shadowColor = "#59e4df";
+      ctx.shadowBlur = 9;
+      ctx.lineWidth = 1.9;
+      ctx.stroke(edge);
+      ctx.restore();
+
+      ctx.strokeStyle = "#42637570";
+      ctx.lineWidth = 1;
+      for (let x = 40; x < WORLD_WIDTH; x += 40) {
+        const y = flat ? GROUND : surfaceAt(x);
+        ctx.beginPath();
+        ctx.moveTo(x, y + 9);
+        ctx.lineTo(x, y + (x % 200 === 0 ? 20 : 14));
+        ctx.stroke();
+      }
+    }
+
+    function drawTank(x, angle, { large = false, dummy = false, hp = 100 } = {}) {
+      const y = large ? GROUND : surfaceAt(x);
+      const accent = dummy ? "#ff9d9a" : "#6debd8";
+      const light = dummy ? "#ffccc0" : "#abffed";
+      const metal = dummy ? "#9f505c" : "#307b7d";
+      const scale = large ? 1.8 : 1;
+      ctx.save();
+      ctx.translate(x, y - 1);
+      ctx.scale(scale, scale);
+      ctx.globalAlpha *= hp ? 1 : .4;
       ctx.lineWidth = 1.25;
       ctx.lineJoin = "round";
-      ctx.shadowColor = "#69f2dc";
+      ctx.shadowColor = accent;
       ctx.shadowBlur = 9;
-      fillShape([[-29, -5], [-26, -12], [26, -12], [29, -5], [24, 0], [-24, 0]], "#132d3b", "#6debd8");
+      fillShape([[-29, -5], [-26, -12], [26, -12], [29, -5], [24, 0], [-24, 0]], "#132d3b", accent);
       ctx.shadowBlur = 0;
-      for (const wheel of [-18, -9, 0, 9, 18]) circle(wheel, -6, 2.1, "#7db8c3");
+      for (const wheel of [-18, -9, 0, 9, 18]) circle(wheel, -6, 2.1, accent);
 
       ctx.save();
       ctx.translate(0, -21);
       ctx.rotate(-radians(angle));
-      fillShape([[0, -3.2], [31, -3.2], [33, -1.5], [33, 1.5], [31, 3.2], [0, 3.2]], "#307b7d", "#abffed");
+      fillShape([[0, -3.2], [31, -3.2], [33, -1.5], [33, 1.5], [31, 3.2], [0, 3.2]], metal, light);
       ctx.restore();
 
-      fillShape([[-23, -12], [-17, -20], [14, -20], [24, -12]], "#237377", "#90ffeb");
-      fillShape([[-11, -20], [-6, -26], [8, -26], [13, -20]], "#539f9a", "#bafff0");
+      fillShape([[-23, -12], [-17, -20], [14, -20], [24, -12]], metal, light);
+      fillShape([[-11, -20], [-6, -26], [8, -26], [13, -20]], metal, light);
+      if (!large) {
+        ctx.fillStyle = "#091323";
+        ctx.fillRect(-25, -49, 50, 5);
+        ctx.fillStyle = accent;
+        ctx.fillRect(-25, -49, 50 * hp / 100, 5);
+      }
+      ctx.restore();
+    }
+
+    function drawObstacle(obstacle, preview = false) {
+      ctx.save();
+      ctx.translate(obstacle.x, obstacle.y);
+      const isPortal = obstacle.type === "portal";
+      const color = isPortal ? obstacle.color : "#be9aff";
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = color;
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 10;
+      if (preview) ctx.setLineDash([5, 5]);
+      if (obstacle.type === "bar") {
+        const { width, height } = obstacle;
+        ctx.fillStyle = "#30264b";
+        ctx.fillRect(-width / 2, -height / 2, width, height);
+        ctx.strokeRect(-width / 2, -height / 2, width, height);
+      } else {
+        circle(0, 0, obstacle.radius, isPortal ? "#0b163e" : "#202342");
+        ctx.stroke();
+        if (isPortal) {
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.arc(0, 0, obstacle.radius - 5, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.fillStyle = "#e9e3ff";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.font = "700 12px Segoe UI, sans-serif";
+          ctx.fillText(obstacle.label || "", 0, 1);
+        }
+      }
       ctx.restore();
     }
 
     function drawAim() {
-      const shot = shotFromTank(currentPower());
-      const length = Math.min(shot.duration, .77);
-      for (let time = .065; time < length; time += .056) {
-        const point = pointAt(shot, time);
-        ctx.globalAlpha = .9 - time / length * .63;
-        circle(point.x, point.y, 2.2, charge ? "#ffdf86" : "#9bffec");
+      const spec = shotSpec();
+      const preview = makeShell(spec, 0, currentPower());
+      for (let i = 1; i < 188; i++) {
+        const event = advanceShell(preview, SHELL_STEP);
+        if (event?.type === "impact" || event?.type === "miss") break;
+        if (i % 13 === 0) {
+          ctx.globalAlpha = .9 - i / 188 * .62;
+          circle(preview.x, preview.y, 2.1, charge || boosted ? "#ffdf86" : "#9bffec");
+        }
       }
       ctx.globalAlpha = 1;
     }
 
-    function drawProjectile(shot) {
+    function drawProjectile(shell) {
       ctx.save();
-      ctx.shadowColor = "#ffdb75";
-      ctx.shadowBlur = 12;
-      for (let step = 6; step >= 0; step--) {
-        const time = shot.age - step * .018;
-        if (time < 0) continue;
-        const point = pointAt(shot, time);
-        ctx.globalAlpha = 1 - step / 7;
-        circle(point.x, point.y, step === 0 ? 4.1 : 3 - step * .33, step === 0 ? "#fff3ce" : "#ffba63");
+      ctx.shadowColor = shell.spec.color;
+      ctx.shadowBlur = 10;
+      for (const [index, point] of shell.trail.entries()) {
+        const strength = (index + 1) / (shell.trail.length + 1);
+        ctx.globalAlpha = strength * .7;
+        circle(point.x, point.y, .8 + strength * 2, shell.spec.color);
       }
+      ctx.globalAlpha = 1;
+      circle(shell.x, shell.y, 3.9, "#fff9df");
       ctx.restore();
     }
 
     function drawImpact(effect) {
-      const fade = 1 - effect.age / .68;
+      const fade = 1 - effect.age / .72;
+      const radius = effect.radius * (.35 + effect.age * 1.5);
       ctx.save();
-      ctx.translate(effect.x, GROUND);
-      ctx.shadowColor = "#ffbd60";
-      ctx.shadowBlur = 12;
-      ctx.globalAlpha = fade * .85;
-      ctx.strokeStyle = "#ffde91";
-      ctx.lineWidth = 1.8;
+      ctx.translate(effect.x, effect.y);
+      if (effect.age < .24) {
+        const flare = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.65);
+        flare.addColorStop(0, "#fffbea");
+        flare.addColorStop(.22, effect.color);
+        flare.addColorStop(1, "#ffac5900");
+        ctx.globalAlpha = .96 * (1 - effect.age / .24);
+        circle(0, 0, radius * 1.65, flare);
+      }
+      ctx.globalAlpha = fade * .72;
+      ctx.strokeStyle = effect.color;
+      ctx.lineWidth = 1.65;
+      ctx.shadowColor = effect.color;
+      ctx.shadowBlur = 8;
       ctx.beginPath();
-      ctx.ellipse(0, -2, 10 + effect.age * 75, 4 + effect.age * 25, 0, 0, Math.PI * 2);
+      ctx.arc(0, 0, radius, 0, Math.PI * 2);
       ctx.stroke();
-      for (let i = 0; i < 19; i++) {
-        const angle = (i + .5) * Math.PI / 19;
-        const distance = (25 + i * 21 % 96) * effect.age;
+
+      for (let i = 0; i < 24; i++) {
+        const angle = (i + .6) * Math.PI * 2 / 24;
+        const distance = (42 + i * 37 % 130) * effect.age * effect.radius / 44;
         const x = Math.cos(angle) * distance;
-        const y = -Math.sin(angle) * distance + 48 * effect.age ** 2;
-        if (y < 0) circle(x, y, 1.8 + i % 3 * .35, i % 3 ? "#ffc375" : "#faffee");
+        const y = Math.sin(angle) * distance + 95 * effect.age ** 2;
+        if (effect.y + y >= surfaceAt(effect.x + x)) continue;
+        ctx.globalAlpha = fade * (.55 + i % 4 * .12);
+        if (i % 3 === 0) {
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(x * .86, y - 3);
+          ctx.lineTo(x, y);
+          ctx.stroke();
+        } else {
+          circle(x, y, 1.35 + i % 4 * .35, i % 4 ? effect.color : "#fff9dc");
+        }
+      }
+      ctx.restore();
+    }
+
+    function drawDamage(damage) {
+      const y = Math.max(-24, damage.y - damage.age * 38 - damage.offset);
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, (1.25 - damage.age) / .42);
+      ctx.textAlign = "center";
+      ctx.font = (damage.direct ? "900 26px" : "800 22px") + " Segoe UI, sans-serif";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = "#151025";
+      ctx.fillStyle = damage.direct ? "#fff0a3" : "#ffe5e2";
+      ctx.strokeText("−" + damage.amount, damage.x, y);
+      ctx.fillText("−" + damage.amount, damage.x, y);
+      ctx.restore();
+    }
+
+    function drawPlacementPreview() {
+      if (pendingPortal) drawObstacle(pendingPortal, true);
+      if (!cursor || volley || (tool === "aim" && !jetpack)) return;
+      ctx.save();
+      ctx.globalAlpha = .52;
+      const { x, y } = cursor;
+      if (tool === "dummy" && !jetpack) {
+        drawTank(x, 141, { dummy: true });
+      } else if (["bar", "bumper", "portal"].includes(tool) && !jetpack) {
+        drawObstacle(makeObstacle(tool, x, y, Boolean(pendingPortal)), true);
+      } else {
+        const radius = jetpack ? 12 : tool === "erase" ? 26 : 46;
+        ctx.strokeStyle = jetpack ? "#ffdd94" : "#9df9e8";
+        ctx.setLineDash([4, 5]);
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(x, jetpack ? surfaceAt(x) - 10 : y, radius, 0, Math.PI * 2);
+        ctx.stroke();
       }
       ctx.restore();
     }
@@ -609,20 +1008,25 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.drawImage(background, 0, 0);
       ctx.setTransform(view.scale, 0, 0, view.scale, 0, view.offsetY);
+      drawTerrain(mode === "main");
       if (mode === "main") {
-        drawTank(870, 146, true);
+        drawTank(870, 146, { large: true });
         return;
       }
-      if (!projectile) drawAim();
-      drawTank(tank.x, tank.angle);
-      if (projectile) drawProjectile(projectile);
-      if (impact) drawImpact(impact);
+      for (const obstacle of obstacles) drawObstacle(obstacle);
+      if (tool === "aim" && !volley && !jetpack && tank.hp > 0) drawAim();
+      drawTank(tank.x, tank.angle, tank);
+      for (const dummy of dummies) drawTank(dummy.x, 141, { dummy: true, hp: dummy.hp });
+      for (const shell of shotQueue) drawProjectile(shell);
+      for (const impact of impacts) drawImpact(impact);
+      for (const damage of floatingDamage) drawDamage(damage);
+      drawPlacementPreview();
     }
 
     function frame(now) {
       const dt = Math.min((now - (lastFrame || now)) / 1000, .045);
       lastFrame = now;
-      if (mode === "test" && (held.size || projectile || impact)) {
+      if (mode === "test" && (held.size || volley || impacts.length || floatingDamage.length)) {
         update(dt);
         render();
       }
@@ -641,25 +1045,225 @@
       });
     }
 
+    function makeObstacle(type, x, y, second = false) {
+      if (type === "portal") {
+        return { type, x: clamp(x, 28, WORLD_WIDTH - 28), y: clamp(y, 96, FLOOR - 24),
+          radius: PORTAL_RADIUS, color: second ? "#ffab78" : "#8cb6ff" };
+      }
+      if (type === "bar") {
+        return { type, x: clamp(x, 60, WORLD_WIDTH - 60), y: clamp(y, 96, FLOOR - 12),
+          width: 110, height: 12 };
+      }
+      return { type, x: clamp(x, 32, WORLD_WIDTH - 32), y: clamp(y, 96, FLOOR - 30), radius: 27 };
+    }
+
+    let portalNumber = 1;
+
+    function chooseTool(next) {
+      tool = next;
+      brush = null;
+      pendingPortal = null;
+      jetpack = false;
+      for (const button of toolButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.tool === next));
+      }
+      placementHint.textContent = toolHelp[next];
+      syncControls();
+      render();
+    }
+
+    function placePortal(point) {
+      const portal = makeObstacle("portal", point.x, point.y, Boolean(pendingPortal));
+      if (!pendingPortal) {
+        pendingPortal = portal;
+        placementHint.textContent = "포털 출구를 놓을 위치를 클릭하세요.";
+        return;
+      }
+      if (Math.hypot(portal.x - pendingPortal.x, portal.y - pendingPortal.y) < 58) {
+        placementHint.textContent = "입구에서 조금 더 떨어진 곳에 출구를 놓으세요.";
+        return;
+      }
+      pendingPortal.label = portal.label = String(portalNumber++);
+      portal.exit = { x: pendingPortal.x, y: pendingPortal.y };
+      pendingPortal.exit = { x: portal.x, y: portal.y };
+      obstacles.push(pendingPortal, portal);
+      pendingPortal = null;
+      placementHint.textContent = toolHelp.portal;
+    }
+
+    function eraseAt(point) {
+      const obstacle = obstacles.findLast(candidate => candidate.type === "bar"
+        ? Math.abs(point.x - candidate.x) < candidate.width / 2 + 5 && Math.abs(point.y - candidate.y) < 13
+        : Math.hypot(point.x - candidate.x, point.y - candidate.y) < candidate.radius + 6);
+      if (obstacle) {
+        obstacles = obstacles.filter(candidate => candidate !== obstacle &&
+          !(obstacle.type === "portal" && candidate.type === "portal" && candidate.label === obstacle.label));
+        return;
+      }
+      const dummy = dummies.findLast(candidate => Math.hypot(point.x - candidate.x, point.y - targetCenter(candidate)) < 30);
+      if (dummy) dummies = dummies.filter(candidate => candidate !== dummy);
+    }
+
+    function pointFromEvent(event) {
+      const box = canvas.getBoundingClientRect();
+      return {
+        x: clamp((event.clientX - box.left) / box.width * WORLD_WIDTH, 0, WORLD_WIDTH),
+        y: ((event.clientY - box.top) * canvas.height / box.height - view.offsetY) / view.scale
+      };
+    }
+
+    function warpTank(point) {
+      if (Math.abs(point.x - tank.x) > 220) {
+        placementHint.textContent = "제트팩 사거리를 벗어났습니다. 가까운 지점을 선택하세요.";
+        return;
+      }
+      tank.x = clamp(point.x, 40, WORLD_WIDTH - 40);
+      chooseTool("aim");
+      shotStatus.textContent = "제트팩 이동";
+    }
+
+    function actAt(point) {
+      if (jetpack) {
+        warpTank(point);
+        return;
+      }
+      switch (tool) {
+        case "aim": {
+          const dy = Math.max(0, surfaceAt(tank.x) - 22 - point.y);
+          tank.angle = clamp(Math.atan2(dy, point.x - tank.x) * 180 / Math.PI, 5, 175);
+          break;
+        }
+        case "dummy": {
+          const x = clamp(point.x, 35, WORLD_WIDTH - 35);
+          const spaceTaken = Math.abs(x - tank.x) < 58 || dummies.some(dummy => Math.abs(x - dummy.x) < 58);
+          if (spaceTaken) {
+            placementHint.textContent = "다른 탱크와 간격을 두고 더미를 놓으세요.";
+          } else {
+            dummies.push({ x, hp: 100 });
+            placementHint.textContent = toolHelp.dummy;
+          }
+          break;
+        }
+        case "raise":
+        case "carve":
+          editTerrain(point.x, point.y, 46, tool === "raise");
+          break;
+        case "bar":
+        case "bumper":
+          obstacles.push(makeObstacle(tool, point.x, point.y));
+          break;
+        case "portal":
+          placePortal(point);
+          break;
+        case "erase":
+          eraseAt(point);
+          break;
+      }
+    }
+
     document.querySelector("#enter-range").addEventListener("click", () => selectMode("test", true));
     document.querySelector("#reset").addEventListener("click", () => {
       clearInput();
+      terrain.fill(GROUND);
       tank = { ...START_TANK };
-      projectile = null;
-      impact = null;
+      dummies = [{ x: 666, hp: 100 }];
+      obstacles = [];
+      volley = null;
+      shotQueue = [];
+      impacts = [];
+      floatingDamage = [];
+      boosted = false;
+      portalNumber = 1;
       shotStatus.textContent = "발사 준비";
-      syncControls();
+      chooseTool("aim");
       canvas.focus({ preventScroll: true });
+    });
+
+    for (const button of toolButtons) {
+      button.addEventListener("click", () => chooseTool(button.dataset.tool));
+    }
+    for (const input of perkInputs) {
+      input.addEventListener("change", () => {
+        if (input.checked) activePerks.add(input.value);
+        else activePerks.delete(input.value);
+        render();
+      });
+    }
+    weaponSelect.addEventListener("change", render);
+    restoreTargets.addEventListener("click", () => {
+      for (const dummy of dummies) dummy.hp = 100;
+      floatingDamage = [];
+      shotStatus.textContent = dummies.length ? "더미 체력 복구" : "전장에 더미를 배치하세요";
+      render();
+    });
+
+    useItem.addEventListener("click", () => {
+      if (volley) return;
+      if (jetpack) {
+        chooseTool("aim");
+        return;
+      }
+      switch (itemSelect.value) {
+        case "boost":
+          boosted = true;
+          shotStatus.textContent = "강화 장약 준비 · 다음 발 피해 +25%";
+          break;
+        case "repair": {
+          const restored = Math.min(35, 100 - tank.hp);
+          tank.hp += restored;
+          shotStatus.textContent = restored ? "내 탱크 HP +" + restored : "이미 최대 체력입니다";
+          break;
+        }
+        case "jetpack":
+          clearInput();
+          chooseTool("aim");
+          jetpack = true;
+          placementHint.textContent = "탱크 주변의 이동할 지점을 클릭하세요.";
+          break;
+      }
+      syncControls();
       render();
     });
 
     canvas.addEventListener("pointerdown", event => {
-      if (mode !== "test" || event.button !== 0 || !view) return;
-      const box = canvas.getBoundingClientRect();
-      const x = (event.clientX - box.left) / box.width * WORLD_WIDTH;
-      const y = ((event.clientY - box.top) * canvas.height / box.height - view.offsetY) / view.scale;
-      tank.angle = clamp(Math.atan2(Math.max(0, PIVOT_Y - y), x - tank.x) * 180 / Math.PI, 5, 175);
+      if (mode !== "test" || event.button !== 0 || !view || volley) return;
+      canvas.focus({ preventScroll: true });
+      cursor = pointFromEvent(event);
+      actAt(cursor);
+      if (tool === "raise" || tool === "carve") {
+        brush = { id: event.pointerId, previous: cursor };
+        canvas.setPointerCapture(event.pointerId);
+      }
       syncControls();
+      render();
+    });
+
+    canvas.addEventListener("pointermove", event => {
+      if (mode !== "test" || !view) return;
+      cursor = pointFromEvent(event);
+      if (brush?.id === event.pointerId && !volley) {
+        const { previous } = brush;
+        const distance = Math.hypot(cursor.x - previous.x, cursor.y - previous.y);
+        if (distance > 0) {
+          const stamps = Math.ceil(distance / 15);
+          for (let i = 1; i <= stamps; i++) {
+            const fraction = i / stamps;
+            editTerrain(previous.x + (cursor.x - previous.x) * fraction,
+              previous.y + (cursor.y - previous.y) * fraction, 46, tool === "raise");
+          }
+        }
+        brush.previous = cursor;
+      }
+      if (tool !== "aim" || jetpack) render();
+    });
+
+    for (const eventName of ["pointerup", "pointercancel", "lostpointercapture"]) {
+      canvas.addEventListener(eventName, event => {
+        if (brush?.id === event.pointerId) brush = null;
+      });
+    }
+    canvas.addEventListener("pointerleave", () => {
+      cursor = null;
       render();
     });
 
@@ -689,12 +1293,15 @@
     window.addEventListener("keydown", event => {
       const action = keys[event.code];
       if (mode !== "test" || !action || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.target.closest("[role='tablist']")) return;
+      if (event.target.closest("select, input, textarea, [role='tablist']")) return;
       if (action === "fire" && event.target.closest("button") && event.target !== fireButton) return;
       event.preventDefault();
       if (!event.repeat) beginInput(event.code, action);
     });
     window.addEventListener("keyup", event => endInput(event.code));
+    window.addEventListener("keydown", event => {
+      if (mode === "test" && event.key === "Escape") chooseTool("aim");
+    });
     window.addEventListener("blur", clearInput);
     document.addEventListener("visibilitychange", () => {
       if (document.hidden) clearInput();
