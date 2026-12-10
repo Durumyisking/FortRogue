@@ -2,8 +2,9 @@
   "Normal": {
     "scrap": { "min": 10, "max": 20 },
     "pickCount": 3,
+    "perkRarityWeights": { "Common": 1, "Rare": 0.7, "Epic": 0, "Legendary": 0 },
     "pool": [
-      { "type": "perk", "rarities": ["Common", "Rare"], "weight": 1 },
+      { "type": "perk", "weight": 1 },
       { "type": "weapon", "ids": ["scatter", "heavy", "needle", "mortar", "broadsides", "skipshot", "creeper", "airburst", "drill", "bulwark", "sticky"], "weight": 1.5 },
       { "type": "item", "id": "repair", "weight": 5 },
       { "type": "item", "id": "boost", "weight": 3 },
@@ -13,8 +14,9 @@
   "Elite": {
     "scrap": { "min": 24, "max": 36 },
     "pickCount": 3,
+    "perkRarityWeights": { "Common": 0, "Rare": 0.7, "Epic": 0.46, "Legendary": 0.26 },
     "pool": [
-      { "type": "perk", "rarities": ["Rare", "Epic", "Legendary"], "weight": 1 },
+      { "type": "perk", "weight": 1 },
       { "type": "weapon", "ids": ["broadsides", "fan-barrage", "ricochet", "roller", "cluster", "deep-drill", "levee", "quake", "thunderhead"], "weight": 1.8 },
       { "type": "item", "id": "repair", "weight": 4 }
     ]
@@ -22,8 +24,9 @@
   "Boss": {
     "scrap": { "min": 45, "max": 55 },
     "pickCount": 3,
+    "perkRarityWeights": { "Common": 0, "Rare": 0, "Epic": 0.46, "Legendary": 0.26 },
     "pool": [
-      { "type": "perk", "rarities": ["Epic", "Legendary"], "weight": 1.5 },
+      { "type": "perk", "weight": 1.5 },
       { "type": "weapon", "ids": ["cluster", "deep-drill", "levee", "quake", "thunderhead"], "weight": 1 }
     ]
   }

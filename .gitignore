@@ -4,6 +4,7 @@
 .vscode/
 .codex/
 *.log
+__pycache__/
 
 # 운영체제 파일
 Thumbs.db

@@ -116,16 +116,24 @@ function rollCombatReward(rule, loadout, perks, random = Math.random) {
   const { min, max } = rule.scrap;
   const scrap = min + Math.floor(random() * (max - min + 1)) + perkAmount(perkEffects(loadout.perks, perks), "scrapBonus");
   const options = new Map();
+  const rarityWeights = rule.perkRarityWeights;
   for (const entry of rule.pool) {
-    const matchingPerks = entry.rarities && Object.keys(perks).filter(id => entry.rarities.includes(perks[id].rarity));
+    const { type } = entry;
+    const rarities = entry.rarities ?? (type === "perk" && entry.id === undefined && rarityWeights
+      ? Object.keys(rarityWeights) : undefined);
+    const matchingPerks = rarities && Object.keys(perks).filter(id => rarities.includes(perks[id].rarity));
     for (const id of entry.ids ?? matchingPerks ?? [entry.id]) {
-      const { type } = entry;
       if (type === "weapon" && loadout.weapons.has(id)) continue;
       let weight = entry.weight ?? 1;
       if (type === "perk") {
         const perk = perks[id];
         if (!perk || loadout.perks.has(id) || (perk.requiredWeaponId && !loadout.weapons.has(perk.requiredWeaponId))) continue;
-        weight *= perk.rewardWeight ?? 0;
+        if (rarityWeights) {
+          if (!Object.hasOwn(rarityWeights, perk.rarity)) continue;
+          weight *= rarityWeights[perk.rarity] * (perk.rewardWeight ?? 1);
+        } else {
+          weight *= perk.rewardWeight ?? 0;
+        }
       }
       if (weight > 0) options.set(`${type}:${id}`, { type, id, weight });
     }

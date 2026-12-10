@@ -28,7 +28,6 @@
     .shell:has(.lab-layout:not([hidden]), .character-screen:not([hidden]), .act-screen:not([hidden])) {
       --stage-gutter: clamp(8px, 1vw, 18px);
       --stage-max-width: calc(max(320px, 100dvh - 80px) * 16 / 9);
-      --lab-tools-width: 276px;
       width: 100%;
       padding: 0 var(--stage-gutter) 10px;
     }
@@ -76,13 +75,6 @@
       position: relative;
       width: min(100%, var(--stage-max-width));
       margin-inline: auto;
-    }
-    .lab-layout[data-mode="test"] {
-      display: grid;
-      grid-template-columns: minmax(0, var(--stage-max-width)) var(--lab-tools-width);
-      align-items: start;
-      justify-content: center;
-      gap: 12px;
     }
     .arena {
       position: relative;
@@ -148,44 +140,6 @@
     .soft { padding-inline: 13px; }
     .soft:hover, .control:hover, .control[data-held] { color: var(--cyan); border-color: #578181; background: #1a333d; }
 
-    .lab-tools {
-      display: grid;
-      gap: 14px;
-      padding: 15px;
-      border: 1px solid var(--line);
-      background: var(--panel);
-      border-radius: 11px;
-    }
-    .lab-tools h2 { margin: 0 0 8px; font-size: 14px; }
-    .lab-tool-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-    .lab-tool-heading h2 { margin: 0; }
-    .lab-tool-heading .soft { min-height: 36px; font-size: 12px; }
-    .placement-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
-    .placement-grid .soft { padding: 4px 7px; min-height: 36px; font-size: 12px; }
-    .placement-grid .soft[aria-pressed="true"] { color: var(--cyan); border-color: #5c9e96; background: #1a363d; }
-    .tool-help { min-height: 32px; margin: 8px 0 0; font-size: 12px; color: var(--muted); }
-    .tool-help:empty { min-height: 0; margin: 0; }
-    .lab-field { display: grid; gap: 6px; font-size: 13px; color: var(--muted); }
-    .lab-field select {
-      width: 100%; min-width: 0; min-height: 36px; padding: 5px 8px;
-      border: 1px solid #35465b; border-radius: 6px; font: inherit; color: #deebfa; background: #131e30;
-    }
-    .item-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
-    .item-row .soft, #restore-targets { min-height: 36px; font-size: 12px; }
-    .perk-options { display: grid; gap: 6px; max-height: min(32dvh, 260px); overflow-y: auto; }
-    .perk-options label {
-      display: flex; align-items: center; gap: 8px; padding: 8px;
-      border: 1px solid #2c3d52; border-radius: 6px; font-size: 12px; cursor: pointer;
-    }
-    .perk-options input { margin: 0; width: 16px; height: 16px; accent-color: var(--cyan); }
-    .perk-options .perk-effect { color: var(--muted); }
-
-    @media (width > 940px) {
-      .lab-tools { max-height: max(320px, calc(100dvh - 80px)); overflow-y: auto; }
-    }
-    @media (max-width: 940px) {
-      .lab-layout[data-mode="test"] { grid-template-columns: minmax(0, var(--stage-max-width)); }
-    }
     @media (max-width: 700px) {
       .shell { padding-inline: 17px; }
       .header { min-height: 66px; }
@@ -205,6 +159,7 @@
   </style>
   <link rel="stylesheet" href="game/main-play.css">
   <link rel="stylesheet" href="game/combat-hud.css">
+  <link rel="stylesheet" href="game/editor.css">
 </head>
 <body>
   <div class="shell">
@@ -220,6 +175,7 @@
         <button class="tab" id="main-tab" role="tab" aria-selected="true" aria-controls="main-panel" data-mode="main" type="button">메인플레이</button>
         <button class="tab" id="test-tab" role="tab" aria-selected="false" aria-controls="test-panel" data-mode="test" type="button" tabindex="-1">테스트플레이</button>
         <button class="tab" id="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" data-mode="preview" type="button" tabindex="-1">UI 시안</button>
+        <button class="tab" id="editor-tab" role="tab" aria-selected="false" aria-controls="editor-panel" data-mode="editor" type="button" tabindex="-1">에디터</button>
       </div>
     </header>
 
@@ -291,15 +247,41 @@
         </section>
       </div>
       <section id="test-panel" role="tabpanel" aria-labelledby="test-tab" hidden></section>
+      <section class="data-editor" id="editor-panel" role="tabpanel" aria-labelledby="editor-tab" hidden>
+        <header class="editor-header">
+          <h1>데이터 에디터</h1>
+          <button class="editor-button" id="editor-apply" type="button" hidden>게임에 적용</button>
+        </header>
+        <nav class="editor-categories" id="editor-categories" aria-label="데이터 종류"></nav>
+        <div class="editor-workspace">
+          <aside class="editor-sidebar" aria-label="데이터 목록">
+            <label class="editor-search">검색<input id="editor-search" type="search" placeholder="이름 또는 ID"></label>
+            <div class="editor-records" id="editor-records"></div>
+          </aside>
+          <div class="editor-document">
+            <div class="editor-document-header" id="editor-document-header" hidden>
+              <div><h2 id="editor-title"></h2><code id="editor-path"></code></div>
+              <div class="editor-actions">
+                <button class="editor-button" id="editor-reset" type="button" disabled>되돌리기</button>
+                <button class="editor-button editor-save" id="editor-save" type="submit" form="editor-fields" disabled>저장</button>
+              </div>
+            </div>
+            <p class="editor-status" id="editor-status" role="status" hidden></p>
+            <canvas class="editor-terrain" id="editor-terrain" width="900" height="190" role="img" aria-label="지형 미리보기" hidden></canvas>
+            <form class="editor-fields" id="editor-fields"></form>
+          </div>
+        </div>
+      </section>
       <section id="preview-panel" role="tabpanel" aria-labelledby="preview-tab" hidden>
-        <div class="preview-tools" id="preview-tools" role="group" aria-label="결과 화면 선택">
+        <div class="preview-tools" id="preview-tools" role="group" aria-label="UI 시안 선택">
+          <button class="tab" id="combat-preview-option" type="button" data-preview="combat" aria-pressed="false">전투 HUD</button>
           <button class="tab" type="button" data-preview="reward" aria-pressed="false">보상</button>
           <button class="tab" type="button" data-preview="win" aria-pressed="false">승리</button>
           <button class="tab" type="button" data-preview="loss" aria-pressed="false">패배</button>
         </div>
         <p id="preview-loading" role="status"></p>
       </section>
-      <div class="lab-layout" id="lab-layout" data-mode="main">
+      <div class="lab-layout" id="lab-layout">
         <div class="battlefield-layout">
           <div class="arena" id="arena" data-mode="main">
             <canvas id="battlefield" aria-label="FortRogue 전투 실험실 전장" tabindex="-1"></canvas>
@@ -322,26 +304,48 @@
                 </div>
               </div>
               <div class="combat-hud">
-                <div class="combat-health">
-                  <div class="health-meter" id="combat-player"></div>
+                <div class="combat-health combat-player-status">
+                  <div class="combat-player-vitals">
+                    <div class="health-meter" id="combat-player"></div>
+                    <span class="scrap-amount" title="고철">
+                      <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#scrap"/></svg>
+                      <span class="visually-hidden">보유 고철 </span><span id="combat-scrap-value">0</span>
+                    </span>
+                  </div>
                   <div class="combat-perks" id="combat-perks" hidden>
-                    <div class="combat-perk-line" id="combat-perk-line" role="group" aria-label="보유 Perk">
+                    <div class="combat-perk-line" id="combat-perk-line" role="group" aria-label="보유 특성">
                       <details class="combat-perk-overflow" id="combat-perk-overflow" hidden>
-                        <summary class="combat-status-icon" aria-label="숨은 Perk"><span aria-hidden="true">…</span></summary>
-                        <div id="combat-perk-list" role="group" aria-label="숨은 Perk"></div>
+                        <summary class="combat-status-icon" aria-label="숨은 특성"><span aria-hidden="true">…</span></summary>
+                        <div id="combat-perk-list" role="group" aria-label="숨은 특성"></div>
                       </details>
                     </div>
                   </div>
                   <div class="active-combat-items" id="combat-active-items" role="group" aria-label="적용 중인 아이템" hidden></div>
                 </div>
                 <div class="combat-status">
-                  <h1 id="combat-title">1층 전투</h1>
-                  <p id="battle-turn" role="status" hidden></p>
-                  <p id="battle-shot" role="status" hidden></p>
-                  <p id="shot-status" role="status" hidden>발사 준비</p>
+                  <h1 class="visually-hidden" id="combat-title">전투</h1>
+                  <p id="battle-shot" role="status"></p>
+                  <p id="placement-hint" role="status" hidden></p>
                 </div>
-                <div class="combat-health" id="combat-enemy" hidden>
-                  <div class="health-meter" data-enemy></div>
+                <div class="combat-hud-side">
+                  <div class="combat-hud-actions">
+                    <div class="combat-hud-counts" id="battle-counts" hidden>
+                      <div class="combat-hud-count" role="status">
+                        <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#clock"/></svg>
+                        <span class="visually-hidden">현재 턴 </span><span id="battle-turn"></span>
+                      </div>
+                      <div class="combat-hud-count">
+                        <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#stairs"/></svg>
+                        <span class="visually-hidden">현재 층 </span><span id="battle-floor"></span>
+                      </div>
+                    </div>
+                    <button class="soft combat-menu" id="battle-home" aria-label="메인 메뉴" type="button" hidden>
+                      <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#menu"/></svg>
+                    </button>
+                  </div>
+                  <div class="combat-health" id="combat-enemy" hidden>
+                    <div class="health-meter" data-enemy></div>
+                  </div>
                 </div>
                 <div id="combat-turn-marker" aria-hidden="true" hidden></div>
               </div>
@@ -350,10 +354,10 @@
                   <div class="outcome-emblem" aria-hidden="true"><span></span></div>
                   <h2 id="battle-outcome" tabindex="-1" aria-live="polite"></h2>
                   <p id="battle-outcome-stage" hidden></p>
-                  <p id="battle-reward-summary" aria-live="polite" aria-atomic="true" hidden>
+                  <p id="battle-reward-summary" hidden>
                     <span class="scrap-amount" title="고철">
                       <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#scrap"/></svg>
-                      <span class="visually-hidden">고철 </span><span id="battle-scrap-value"></span>
+                      <span class="visually-hidden" id="battle-scrap-label"></span><span id="battle-scrap-value" aria-hidden="true"></span>
                     </span>
                   </p>
                   <div id="battle-reward-choices" role="group" aria-label="전투 보상" hidden></div>
@@ -384,12 +388,8 @@
                 <p id="equipped-weapon-name" hidden></p>
                 <div class="loadout-slots" id="run-weapon" role="group" aria-label="무기"></div>
               </div>
-              <div class="battle-loadout" id="test-loadout" hidden>
-                <div class="loadout-slots" id="weapon" role="group" aria-label="무기"></div>
-                <p id="test-weapon-detail" aria-live="polite"></p>
-              </div>
               <div class="battle-utility" id="battle-utility" hidden>
-                <button class="battle-menu soft" id="battle-home" type="button" hidden>메인 메뉴</button>
+                <button class="battle-menu soft" id="lab-toggle" type="button" aria-controls="lab-tools" aria-expanded="false" hidden>실험실 설정</button>
                 <div class="loadout-slots" id="run-items" role="group" aria-label="아이템" hidden></div>
               </div>
             </div>
@@ -397,39 +397,31 @@
               <strong></strong>
               <span></span>
             </div>
+            <aside class="lab-tools" id="lab-tools" aria-label="실험실 설정" hidden>
+              <div>
+                <div class="lab-tool-heading">
+                  <h2>배치 도구</h2>
+                  <button class="soft" id="reset" type="button">전장 초기화</button>
+                </div>
+                <div class="placement-grid" role="group" aria-label="배치 모드">
+                  <button class="soft" data-tool="aim" aria-pressed="true" type="button">조준</button>
+                  <button class="soft" data-tool="dummy" aria-pressed="false" type="button">더미</button>
+                  <button class="soft" data-tool="raise" aria-pressed="false" type="button">지형 올리기</button>
+                  <button class="soft" data-tool="carve" aria-pressed="false" type="button">지형 깎기</button>
+                  <button class="soft" data-tool="bar" aria-pressed="false" type="button">막대 범퍼</button>
+                  <button class="soft" data-tool="bumper" aria-pressed="false" type="button">원형 범퍼</button>
+                  <button class="soft" data-tool="portal" aria-pressed="false" type="button">포털 한 쌍</button>
+                  <button class="soft" data-tool="erase" aria-pressed="false" type="button">지우기</button>
+                </div>
+              </div>
+              <div>
+                <h2>특성</h2>
+                <div class="perk-options"></div>
+              </div>
+              <button class="soft" id="restore-targets" type="button">더미 체력 초기화</button>
+            </aside>
           </div>
         </div>
-        <aside class="lab-tools" id="lab-tools" aria-label="실험실 설정" hidden>
-          <div>
-            <div class="lab-tool-heading">
-              <h2>배치 도구</h2>
-              <button class="soft" id="reset" type="button">전장 초기화</button>
-            </div>
-            <div class="placement-grid" role="group" aria-label="배치 모드">
-              <button class="soft" data-tool="aim" aria-pressed="true" type="button">조준</button>
-              <button class="soft" data-tool="dummy" aria-pressed="false" type="button">더미</button>
-              <button class="soft" data-tool="raise" aria-pressed="false" type="button">지형 올리기</button>
-              <button class="soft" data-tool="carve" aria-pressed="false" type="button">지형 깎기</button>
-              <button class="soft" data-tool="bar" aria-pressed="false" type="button">막대 범퍼</button>
-              <button class="soft" data-tool="bumper" aria-pressed="false" type="button">원형 범퍼</button>
-              <button class="soft" data-tool="portal" aria-pressed="false" type="button">포털 한 쌍</button>
-              <button class="soft" data-tool="erase" aria-pressed="false" type="button">지우기</button>
-            </div>
-            <p class="tool-help" id="placement-hint" aria-live="polite"></p>
-          </div>
-          <div class="lab-field">
-            <label for="item">아이템</label>
-            <div class="item-row">
-              <select id="item"></select>
-              <button class="soft" id="use-item" type="button">사용</button>
-            </div>
-          </div>
-          <div>
-            <h2>Perk</h2>
-            <div class="perk-options"></div>
-          </div>
-          <button class="soft" id="restore-targets" type="button">더미 체력 초기화</button>
-        </aside>
       </div>
     </main>
   </div>
@@ -449,6 +441,7 @@
   <script src="game/combat-content.js"></script>
   <script src="game/terrain.js"></script>
   <script src="game/projectile-effects.js"></script>
+  <script src="game/editor.js"></script>
   <script>
     const arena = document.querySelector("#arena");
     const canvas = document.querySelector("#battlefield");
@@ -465,19 +458,16 @@
     const fireButton = document.querySelector("#fire");
     const fireCaption = fireButton.querySelector(".fire-label");
     const firePower = fireButton.querySelector(".fire-power");
-    const shotStatus = document.querySelector("#shot-status");
     const lab = document.querySelector("#lab-tools");
+    const labToggle = document.querySelector("#lab-toggle");
     const labLayout = document.querySelector("#lab-layout");
     const previewTools = document.querySelector("#preview-tools");
     const previewLoading = document.querySelector("#preview-loading");
+    const combatPreviewOption = document.querySelector("#combat-preview-option");
     const equippedWeaponName = document.querySelector("#equipped-weapon-name");
     const toolButtons = [...lab.querySelectorAll("[data-tool]")];
     const perkOptions = lab.querySelector(".perk-options");
     const placementHint = document.querySelector("#placement-hint");
-    const testWeapons = document.querySelector("#weapon");
-    const testWeaponDetail = document.querySelector("#test-weapon-detail");
-    const itemSelect = document.querySelector("#item");
-    const useItem = document.querySelector("#use-item");
     const restoreTargets = document.querySelector("#restore-targets");
     const characterScreen = document.querySelector("#character-screen");
     const characterRoster = document.querySelector("#character-roster");
@@ -498,19 +488,23 @@
     const mapRoute = document.querySelector("#map-route");
     const combatScreen = document.querySelector("#combat-screen");
     const combatTitle = document.querySelector("#combat-title");
+    const battleCounts = document.querySelector("#battle-counts");
     const battleTurn = document.querySelector("#battle-turn");
+    const battleFloor = document.querySelector("#battle-floor");
     const battleShot = document.querySelector("#battle-shot");
     const battleResult = document.querySelector("#battle-result");
+    const battleResultPanel = battleResult.firstElementChild;
     const battleOutcome = document.querySelector("#battle-outcome");
     const battleOutcomeStage = document.querySelector("#battle-outcome-stage");
     const battleRewardSummary = document.querySelector("#battle-reward-summary");
+    const battleScrapLabel = document.querySelector("#battle-scrap-label");
     const battleScrapValue = document.querySelector("#battle-scrap-value");
+    const combatScrapValue = document.querySelector("#combat-scrap-value");
     const battleRewardChoices = document.querySelector("#battle-reward-choices");
     const returnMap = document.querySelector("#return-map");
     const continueRun = document.querySelector("#continue-run");
     const saveMessage = document.querySelector("#save-message");
     const runLoadout = document.querySelector("#run-loadout");
-    const testLoadout = document.querySelector("#test-loadout");
     const runWeapons = document.querySelector("#run-weapon");
     const battleUtility = document.querySelector("#battle-utility");
     const runItems = document.querySelector("#run-items");
@@ -535,6 +529,7 @@
     const tankActiveItems = document.querySelector("#tank-active-items");
     const enemyTankStatuses = new Map();
     const itemIcons = { heal: "health", nextShotDamageMultiplier: "perk-fuse", relocate: "jetpack" };
+    const weaponIcons = { heavy: "shell-heavy", salvo: "shell-salvo", precision: "shell-needle" };
     let displayedActiveItems = "";
 
     const DEFAULT_WORLD_WIDTH = 1200;
@@ -554,6 +549,8 @@
     const START_TANK = { x: 264, angle: 42, power: 55, hp: 100 };
     const SAVE_KEY = "fortrogue.save";
     const VICTORY_HOLD_MS = 1000;
+    let scrapCountStartedAt;
+    let rewardFold;
     const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
     const ROOM_LABELS = {
       battle: "전투", elite: "정예", event: "이벤트", shop: "상점", treasure: "보물", rest: "휴식", boss: "보스"
@@ -604,6 +601,8 @@
     let mapDrag;
     let suppressMapClick = false;
     let battle;
+    let testWeaponId;
+    let testShotStatus = "발사 준비";
     const fields = {};
     let tank = { ...START_TANK, y: terrain.surface(START_TANK.x) };
     let dummies = [{ x: 666, y: terrain.surface(666), hp: 100 }];
@@ -635,7 +634,7 @@
     }
 
     async function readData(path) {
-      const response = await fetch(path);
+      const response = await fetch(path, { cache: "no-store" });
       if (!response.ok) throw new Error(response.status + " " + path);
       return response.json();
     }
@@ -643,11 +642,7 @@
     function loadCatalog() {
       catalogRequest ??= Promise.all(["characters", "weapons", "perks", "items"].map(id => readData(`data/${id}.json`)))
         .then(([characters, weapons, perks, items]) => {
-          testWeapons.replaceChildren(...Object.entries(weapons).map(([id, weapon]) =>
-            loadoutSlot(id, weapon, "shell", { weapon: true })));
-          setTestWeapon(testWeapons.firstElementChild, weapons);
-          itemSelect.replaceChildren(...Object.entries(items).map(([id, item]) =>
-            new Option(`${item.name} · ${item.description}`, id)));
+          testWeaponId = Object.keys(weapons)[0];
           for (const [id, perk] of Object.entries(perks)) {
             if (!perk.lab) continue;
             const label = document.createElement("label");
@@ -818,7 +813,8 @@
           const place = unit => ({ ...unit, y: unit.y ?? restoredTerrain.surface(unit.x) });
           field.tank = { movementRemaining: character.movement, ...place(tank) };
           Object.assign(field, { dummies: dummies.map(place), terrain: restoredTerrain, boosted });
-          Object.assign(field.battle, state, { width, reward: reward && { ...reward } });
+          Object.assign(field.battle, state, { width, reward: reward && { ...reward },
+            showVictoryIntro: reward?.choices.length > 0 && !reward.selected });
           fields.battle = field;
         }
         run = restoredRun;
@@ -1067,11 +1063,23 @@
     }
 
     function showMainPage(page) {
+      if (page === "battle" && fields.battle.battle.reward?.selected) {
+        const field = fields.battle;
+        finishBattleOnMap(field.battle.node, field.tank.hp);
+        return;
+      }
       mainPage = page;
       selectMode(page === "battle" ? "battle" : "main", page === "battle");
       if (page === "characters") document.querySelector("#character-title").focus();
       if (page === "map") document.querySelector("#act-title").focus({ preventScroll: true });
       if (page === "home") (continueRun.hidden ? document.querySelector("#enter-main") : continueRun).focus();
+    }
+
+    function finishBattleOnMap(node, hp) {
+      run.hp = hp;
+      run.path.push(node);
+      saveRun();
+      openActMap();
     }
 
     function captureField() {
@@ -1127,7 +1135,7 @@
       showMainPage("battle");
     }
 
-    async function openResultPreview(option) {
+    async function openPreview(option) {
       const request = previewRequest = Symbol();
       previewLoading.textContent = "시안 불러오는 중";
       try {
@@ -1139,13 +1147,16 @@
 
         const view = option.dataset.preview;
         const field = createBattleField(character, art, stage.encounters.Normal[0]);
-        field.battle.phase = "finished";
-        field.battle.result = view === "loss" ? "패배" : "승리";
-        if (view === "loss") field.tank.hp = 0;
-        else for (const enemy of field.dummies) enemy.hp = 0;
-        if (view === "reward") {
+        if (view !== "combat") {
+          field.battle.phase = "finished";
+          field.battle.result = view === "loss" ? "패배" : "승리";
+          if (view === "loss") field.tank.hp = 0;
+          else for (const enemy of field.dummies) enemy.hp = 0;
+        }
+        if (view === "reward" || view === "win") {
           const { loadout } = field.battle;
           field.battle.reward = rollCombatReward(stage.rewards.Normal, loadout, catalog.perks);
+          if (view === "win") field.battle.reward.choices = [];
           loadout.scrap += field.battle.reward.scrap;
         }
 
@@ -1154,6 +1165,7 @@
         previewLoading.textContent = "";
         fields.preview = field;
         restoreField(field);
+        battleShot.textContent = "";
         battleResult.hidden = true;
         selectMode("preview");
       } catch {
@@ -1415,34 +1427,37 @@
 
     function setShotStatus(message) {
       if (battle) battle.status = message;
-      else shotStatus.textContent = message;
+      else testShotStatus = message;
     }
 
     function clearInput() {
       held.clear();
       charge = null;
       brush = null;
-      if ((battle?.status ?? shotStatus.textContent) === "충전 중") setShotStatus("발사 준비");
+      if ((battle?.status ?? testShotStatus) === "충전 중") setShotStatus("발사 준비");
       syncControls();
     }
 
     function selectMode(next, focusBattlefield = false) {
       if (mode !== next) {
         clearInput();
+        rewardFold?.cancel();
         battleResult.hidden = true;
         if (mode === "preview") {
           previewRequest = null;
           previewLoading.textContent = "";
         }
-        if (mode !== "preview" || battle) fields[mode === "main" ? "test" : mode] = captureField();
+        if (mode !== "editor" && (mode !== "preview" || battle)) fields[mode === "main" ? "test" : mode] = captureField();
         const field = fields[next === "main" ? "test" : next];
         if (field) restoreField(field);
         else battle = null;
       }
       mode = next;
       arena.dataset.mode = next;
-      arena.dataset.weaponHud = next === "battle" ? "sockets" : "";
-      labLayout.dataset.mode = next;
+      const testing = next === "test";
+      const combatPreview = next === "preview" && Boolean(battle) && combatPreviewOption.getAttribute("aria-pressed") === "true";
+      const playingBattle = next === "battle" || combatPreview;
+      arena.dataset.weaponHud = testing || playingBattle ? "sockets" : "";
       const selectedMode = next === "battle" ? "main" : next;
       for (const tab of tabs) {
         const selected = tab.dataset.mode === selectedMode;
@@ -1450,29 +1465,30 @@
         tab.tabIndex = selected ? 0 : -1;
         const panel = document.getElementById(tab.getAttribute("aria-controls"));
         panel.hidden = !selected;
-        if (selected && labLayout.parentElement !== panel) panel.append(labLayout);
+        if (selected && next !== "editor" && labLayout.parentElement !== panel) panel.append(labLayout);
       }
       characterScreen.hidden = next !== "main" || mainPage !== "characters";
       actScreen.hidden = next !== "main" || mainPage !== "map";
-      labLayout.hidden = (next === "main" && mainPage !== "home") || (next === "preview" && !battle);
+      labLayout.hidden = next === "editor" || (next === "main" && mainPage !== "home") || (next === "preview" && !battle);
       document.querySelector("#home-screen").hidden = next !== "main";
       continueRun.hidden = save.run?.version !== 1;
       combatScreen.hidden = next === "main";
       const floor = battle?.node?.floor ?? 1;
-      combatTitle.textContent = next === "test" ? "전투 실험실" : `${floor}층 ${battle?.encounter.name ?? "전투"}`;
-      shotStatus.hidden = next !== "test";
-      battleTurn.hidden = battleShot.hidden = !battle;
+      combatTitle.textContent = testing ? "전투 실험실" : "전투";
+      battleCounts.hidden = !battle;
+      if (battle) battleFloor.textContent = floor;
+      placementHint.hidden = !testing;
       battleDock.hidden = next === "main";
-      movementReadout.hidden = next !== "battle";
-      runLoadout.hidden = !battle;
-      battleUtility.hidden = !battle;
-      battleHome.hidden = next !== "battle";
-      testLoadout.hidden = next !== "test";
-      lab.hidden = next !== "test";
+      movementReadout.hidden = !playingBattle;
+      runLoadout.hidden = battleUtility.hidden = !battle && !testing;
+      battleHome.hidden = !playingBattle && !testing;
+      labToggle.hidden = !testing;
+      setLabToolsOpen(false);
+      if (testing) syncPlacementTool();
       canvas.tabIndex = next === "main" ? -1 : 0;
       canvas.setAttribute("aria-label", battle ? `FortRogue ${floor}층 전장` : "FortRogue 전투 실험실 전장");
       syncPracticeHealth();
-      syncRunLoadout();
+      syncLoadout();
       syncCombatPerks();
       syncControls();
       if (!labLayout.hidden && next !== "main" && focusBattlefield) {
@@ -1489,8 +1505,10 @@
       tank.power = currentPower();
       const spec = shotSpec(id);
       launchVolley(spec.spread.map(spread => makeShell(spec, spread, tank.power)));
-      if (battle) spendWeapon(battle.loadout, id, catalog.weapons[id], battle.turn, perkAmount(playerEffects(id), "cooldownReduction"));
-      syncRunLoadout();
+      if (battle) {
+        spendWeapon(battle.loadout, id, catalog.weapons[id], battle.turn, perkAmount(playerEffects(id), "cooldownReduction"));
+        syncLoadout();
+      }
       charge = null;
       boosted = false;
       setShotStatus("탄 비행 중");
@@ -1777,6 +1795,8 @@
       const maximum = tank.maxHp ?? START_TANK.hp;
       playerHealth(tank, name, maximum);
       playerTankHealth(tank, name, maximum);
+      const scrap = String(battle?.loadout.scrap ?? 0);
+      if (combatScrapValue.textContent !== scrap) combatScrapValue.textContent = scrap;
       const enemy = hoveredEnemy ?? selectedEnemy;
       enemyMeter.hidden = !enemy;
       if (enemy) enemyHealth(enemy, enemy.name ?? "더미", enemy.health ?? START_TANK.hp);
@@ -1801,7 +1821,7 @@
     }
 
     function currentWeaponId() {
-      if (!battle) return testWeapons.querySelector('[aria-pressed="true"]')?.value;
+      if (!battle) return testWeaponId;
       const selected = battle.loadout.weapons.get(battle.weaponId);
       return selected?.readyTurn <= battle.turn ? battle.weaponId : readyWeapon(battle.loadout, battle.turn);
     }
@@ -1835,13 +1855,6 @@
       return button;
     }
 
-    function setTestWeapon(button, weapons) {
-      testWeapons.querySelector('[aria-pressed="true"]')?.setAttribute("aria-pressed", "false");
-      button.setAttribute("aria-pressed", "true");
-      testWeaponDetail.textContent = weapons[button.value].description;
-      revealLoadoutSlot(button);
-    }
-
     function revealLoadoutSlot(slot) {
       const strip = slot.parentElement;
       const { left, right } = slot.getBoundingClientRect();
@@ -1865,48 +1878,58 @@
       equippedWeaponName.style.left = left - runLoadout.getBoundingClientRect().left + "px";
     }
 
-    function syncRunLoadout() {
-      if (!battle) return;
+    function syncLoadout() {
+      if (!catalog || (!battle && mode !== "test")) return;
       if (battleDock.contains(inspectedCombatControl)) hideCombatTooltip();
       equippedWeaponName.hidden = true;
-      const { loadout, turn } = battle;
-      runWeapons.replaceChildren(...[...loadout.weapons].map(([id, { shots, readyTurn }]) => {
+      const weapons = battle ? [...battle.loadout.weapons.keys()] : Object.keys(catalog.weapons);
+      runWeapons.replaceChildren(...weapons.map(id => {
         const weapon = catalog.weapons[id];
-        const waiting = Math.max(0, readyTurn - turn);
-        const icons = { heavy: "shell-heavy", salvo: "shell-salvo", precision: "shell-needle" };
-        const silhouette = icons[id] ?? icons[weapon.family] ?? "shell";
+        const state = battle?.loadout.weapons.get(id);
+        const waiting = state ? Math.max(0, state.readyTurn - battle.turn) : 0;
+        const silhouette = weaponIcons[id] ?? weaponIcons[weapon.family] ?? "shell";
         const icon = arena.dataset.weaponHud === "sockets" ? silhouette : "shell";
-        return loadoutSlot(id, weapon, icon, { weapon: true, count: shots, waiting });
+        return loadoutSlot(id, weapon, icon, { weapon: true, count: state?.shots, waiting });
       }));
-      runItems.replaceChildren(...[...loadout.items].map(([id, count]) => {
+      const items = battle ? [...battle.loadout.items.keys()] : Object.keys(catalog.items);
+      runItems.replaceChildren(...items.map(id => {
         const item = catalog.items[id];
-        return loadoutSlot(id, item, itemIcons[item.effect.type] ?? "treasure", { count });
+        return loadoutSlot(id, item, itemIcons[item.effect.type] ?? "treasure", { count: battle?.loadout.items.get(id) });
       }));
-      runItems.hidden = !loadout.items.size;
+      runItems.hidden = !items.length;
+      battleUtility.hidden = mode !== "test" && runItems.hidden;
     }
 
     function syncBattleReward() {
       const reward = battle.reward;
       const intro = battle.showVictoryIntro;
       const canChoose = !intro && reward?.choices.length > 0 && !reward.selected;
-      battleResult.dataset.view = intro ? "intro" : canChoose ? "reward" : reward?.selected ? "confirmation" : "outcome";
+      const won = battle.result === "승리";
+      rewardFold?.cancel();
+      rewardFold = null;
+      battleRewardChoices.inert = false;
+      returnMap.disabled = false;
+      battleResult.dataset.view = intro ? "intro" : canChoose ? "reward" : "outcome";
       battleResult.toggleAttribute("data-reward-pending", canChoose);
-      battleResult.dataset.outcome = battle.result === "패배" ? "loss" : "win";
-      battleOutcome.textContent = canChoose ? "보상 1개 선택"
-        : reward?.selected ? `${reward.selected} 획득` : battle.result;
-      battleOutcomeStage.hidden = Boolean(reward && !intro);
-      if (!battleOutcomeStage.hidden) battleOutcomeStage.textContent = combatTitle.textContent;
-      battleRewardSummary.hidden = !reward || intro;
+      battleResult.dataset.outcome = won ? "win" : "loss";
+      battleOutcome.textContent = canChoose ? "보상 1개 선택" : battle.result;
+      battleOutcomeStage.hidden = won;
+      if (!battleOutcomeStage.hidden) battleOutcomeStage.textContent = `${battle.node?.floor ?? 1}층 ${battle.encounter.name}`;
+      battleRewardSummary.hidden = !won;
+      if (won) {
+        const amount = reward?.scrap ?? 0;
+        battleScrapLabel.textContent = `획득 고철 ${amount}`;
+        battleScrapValue.textContent = `+${scrapCountStartedAt === undefined ? amount : 0}`;
+      }
       battleRewardChoices.hidden = !canChoose;
       returnMap.hidden = Boolean(intro);
       returnMap.textContent = canChoose ? "건너뛰기" : mode === "preview" ? "닫기"
         : battle.result === "패배" ? "메인 메뉴" : "지도로 돌아가기";
-      if (!reward || intro) return;
-      battleScrapValue.textContent = `+${reward.scrap}`;
+      if (!canChoose) return;
       const definitions = { perk: catalog.perks, weapon: catalog.weapons, item: catalog.items };
-      const kinds = { perk: "Perk", weapon: "무기", item: "아이템" };
+      const kinds = { perk: "특성", weapon: "무기", item: "아이템" };
       const rarities = { Common: "일반", Rare: "희귀", Epic: "영웅", Legendary: "전설" };
-      battleRewardChoices.replaceChildren(...(canChoose ? reward.choices : []).map((choice, index) => {
+      battleRewardChoices.replaceChildren(...reward.choices.map((choice, index) => {
         const definition = definitions[choice.type][choice.id];
         const button = document.createElement("button");
         button.type = "button";
@@ -1940,14 +1963,33 @@
           tank.maxHp = runMaxHealth(battle.character, loadout);
           tank.hp = Math.min(tank.hp, tank.maxHp);
           if (mode === "battle") saveRun(captureField());
-          syncBattleReward();
-          syncCombatPerks();
-          syncRunLoadout();
-          syncControls();
-          returnMap.focus({ preventScroll: true });
+          button.setAttribute("data-chosen", "");
+          closeRewardSelection();
         });
         return button;
       }));
+    }
+
+    function closeRewardSelection() {
+      const completed = battle;
+      const finish = () => {
+        if (battle !== completed) return;
+        if (mode === "preview") closeResultPreview();
+        else finishBattleOnMap(completed.node, tank.hp);
+      };
+      if (reducedCombatMotion.matches) {
+        finish();
+        return;
+      }
+      battleOutcome.focus({ preventScroll: true });
+      battleRewardChoices.inert = true;
+      returnMap.disabled = true;
+      rewardFold = battleResultPanel.animate([
+        { transform: "scale(1)", opacity: 1 },
+        { transform: "scale(.98, .13)", opacity: .85, offset: .76 },
+        { transform: "scale(.86, .02)", opacity: 0 }
+      ], { duration: 340, easing: "cubic-bezier(.4, 0, .26, 1)" });
+      rewardFold.onfinish = finish;
     }
 
     function focusBattleResult() {
@@ -1961,15 +2003,20 @@
       const showResult = Boolean(battle?.result) && (reducedCombatMotion.matches ||
         !impacts.some(effect => effect.hit?.target.hp === 0 && effect.age < .25));
       const revealResult = battleResult.hidden && showResult;
-      const introEnded = showResult && battle.victoryRevealAt !== undefined && performance.now() >= battle.victoryRevealAt;
+      const now = performance.now();
+      const introEnded = showResult && now >= battle.victoryRevealAt;
       if (introEnded) {
         delete battle.showVictoryIntro;
         delete battle.victoryRevealAt;
+        scrapCountStartedAt = undefined;
       }
       if (revealResult && battle.showVictoryIntro) {
-        battle.victoryRevealAt ??= performance.now() + VICTORY_HOLD_MS;
+        battle.victoryRevealAt ??= now + VICTORY_HOLD_MS;
         battleResult.style.setProperty("--victory-duration", VICTORY_HOLD_MS + "ms");
       }
+      if (revealResult) scrapCountStartedAt = battle.result === "승리" && battle.reward?.scrap > 0 &&
+        (battle.showVictoryIntro || !battle.reward.choices.length) && !reducedCombatMotion.matches
+        ? (battle.victoryRevealAt ?? now + VICTORY_HOLD_MS) - VICTORY_HOLD_MS : undefined;
       if (revealResult || introEnded) syncBattleReward();
       battleResult.hidden = !showResult;
       canvas.inert = showResult;
@@ -1981,7 +2028,7 @@
       const angle = Math.round(tank.angle);
       const power = Math.round(currentPower());
       const movementEmpty = tank.movementRemaining === 0;
-      if (mode === "battle") {
+      if (!movementReadout.hidden) {
         const amount = `${Math.ceil(tank.movementRemaining)}/${battle.character.movement}`;
         if (movementAmount.textContent !== amount) movementAmount.textContent = amount;
         movementReadout.toggleAttribute("data-empty", movementEmpty);
@@ -2000,10 +2047,8 @@
       canvas.toggleAttribute("data-point-tool", Boolean(jetpack) || (mode === "test" && tool !== "aim"));
       const fireLabel = charge ? "놓아서 발사" : "차지 · 발사";
       if (fireCaption.textContent !== fireLabel) fireCaption.textContent = fireLabel;
-      useItem.disabled = !catalog || Boolean(volley);
-      useItem.textContent = jetpack ? "취소" : "사용";
-      if (battle) {
-        const canEquip = canAim() && !charge;
+      const canEquip = canAim() && !charge && !volley;
+      if (catalog && (battle || mode === "test")) {
         const equipped = currentWeaponId();
         for (const slot of runWeapons.children) {
           const selected = slot.value === equipped;
@@ -2025,11 +2070,11 @@
           const text = active ? `${name} 취소` : name;
           if (label.textContent !== text) {
             label.textContent = text;
-            slot.setAttribute("aria-label", active ? text : name + ", " + battle.loadout.items.get(slot.value) + "개");
+            slot.setAttribute("aria-label", active || !battle ? text : `${name}, ${battle.loadout.items.get(slot.value)}개`);
           }
         }
-        battleHome.disabled = !canEquip && !battle.result;
       }
+      battleHome.disabled = battle ? !canEquip && !battle.result : Boolean(charge || volley);
       restoreTargets.disabled = Boolean(volley);
       const actions = [...held.values()];
       for (const button of actionButtons) {
@@ -2045,9 +2090,19 @@
       const phase = battle?.phase ?? "player";
       if (arena.dataset.phase !== phase) arena.dataset.phase = phase;
       if (battle) {
-        const turn = battle.result || `${battle.turn}턴 · ${battle.phase === "player" ? "내 차례" : "적 차례"}`;
+        const turn = String(battle.turn);
         if (battleTurn.textContent !== turn) battleTurn.textContent = turn;
-        if (battleShot.textContent !== battle.status) battleShot.textContent = battle.status;
+      }
+      const log = mode === "test" ? testShotStatus : battle?.status ?? "";
+      if (battleShot.textContent !== log) {
+        battleShot.textContent = log;
+        for (const motion of battleShot.getAnimations()) motion.cancel();
+        if (log && !reducedCombatMotion.matches) {
+          battleShot.animate([
+            { opacity: 0, transform: "translateY(9px)" },
+            { opacity: 1, transform: "translateY(0)" }
+          ], { duration: 240, easing: "cubic-bezier(.16, 1, .3, 1)" });
+        }
       }
       syncBattleResult();
     }
@@ -2097,7 +2152,7 @@
         battle.turn++;
         tank.movementRemaining = battle.character.movement;
         recoverHealth(perkAmount(playerEffects(), "turnHeal"));
-        syncRunLoadout();
+        syncLoadout();
         if (mode === "battle") saveRun(captureField());
       } else {
         battle.enemyIndex = nextEnemy;
@@ -2642,6 +2697,13 @@
       lastFrame = now;
       const active = (mode === "test" || battle) && (held.size || volley || impacts.length || floatingDamage.length ||
         battle?.phase === "enemy");
+      if (scrapCountStartedAt !== undefined && battle?.reward && !battleResult.hidden) {
+        const progress = clamp((now - scrapCountStartedAt - 120) / 760, 0, 1);
+        const amount = Math.floor(battle.reward.scrap * (1 - (1 - progress) ** 2));
+        const value = `+${amount}`;
+        if (battleScrapValue.textContent !== value) battleScrapValue.textContent = value;
+        if (progress === 1) scrapCountStartedAt = undefined;
+      }
       if (active) update(dt);
       else if (now >= battle?.victoryRevealAt) syncBattleResult();
       if (active || cameraMoving) render(dt);
@@ -2652,20 +2714,26 @@
       if (tab.dataset.mode === "test") {
         selectMode("test", focusBattlefield);
         if (!catalog) {
-          setShotStatus("전투 콘텐츠 불러오는 중");
+          testShotStatus = "전투 콘텐츠 불러오는 중";
+          syncControls();
           try {
             await loadCatalog();
-            shotStatus.textContent = "발사 준비";
+            testShotStatus = "발사 준비";
           } catch {
-            shotStatus.textContent = "전투 콘텐츠를 불러올 수 없습니다";
+            testShotStatus = "전투 콘텐츠를 불러올 수 없습니다";
           }
           if (mode === "test") {
+            syncLoadout();
             syncControls();
             render();
           }
         }
       }
       else if (tab.dataset.mode === "preview") selectMode("preview");
+      else if (tab.dataset.mode === "editor") {
+        selectMode("editor");
+        openDataEditor();
+      }
       else if (mainPage === "characters") openCharacters();
       else showMainPage(mainPage);
     }
@@ -2696,15 +2764,24 @@
 
     let portalNumber = 1;
 
+    function setLabToolsOpen(open) {
+      lab.hidden = !open;
+      labToggle.setAttribute("aria-expanded", String(open));
+    }
+
+    function syncPlacementTool() {
+      for (const button of toolButtons) {
+        button.setAttribute("aria-pressed", String(button.dataset.tool === tool));
+      }
+      placementHint.textContent = pendingPortal ? "포털 출구를 놓을 위치를 클릭하세요." : toolHelp[tool];
+    }
+
     function chooseTool(next) {
       tool = next;
       brush = null;
       pendingPortal = null;
       jetpack = false;
-      for (const button of toolButtons) {
-        button.setAttribute("aria-pressed", String(button.dataset.tool === next));
-      }
-      placementHint.textContent = toolHelp[next];
+      syncPlacementTool();
       syncControls();
       render();
     }
@@ -2756,9 +2833,7 @@
 
     function warpTank(point) {
       if (Math.abs(point.x - tank.x) > jetpack.range) {
-        const message = "제트팩 사거리를 벗어났습니다. 가까운 지점을 선택하세요.";
-        if (battle) setShotStatus(message);
-        else placementHint.textContent = message;
+        setShotStatus("제트팩 사거리를 벗어났습니다. 가까운 지점을 선택하세요.");
         return;
       }
       const { itemId } = jetpack;
@@ -2809,7 +2884,7 @@
     document.querySelector("#return-home").addEventListener("click", () => showMainPage("home"));
     document.querySelector("#map-home").addEventListener("click", () => showMainPage("home"));
     battleHome.addEventListener("click", () => {
-      if (canAim() || battle.result === "승리") saveRun(captureField());
+      if (mode === "battle" && (canAim() || battle.result === "승리")) saveRun(captureField());
       showMainPage("home");
     });
     confirmCharacter.addEventListener("click", () => {
@@ -2860,10 +2935,7 @@
         showMainPage("home");
         return;
       }
-      run.hp = tank.hp;
-      run.path.push(battle.node);
-      saveRun();
-      openActMap();
+      finishBattleOnMap(battle.node, tank.hp);
     });
 
     const mapLegend = document.querySelector("#map-legend");
@@ -2919,6 +2991,12 @@
       suppressMapClick = false;
     }, true);
 
+    labToggle.addEventListener("click", () => {
+      const open = lab.hidden;
+      setLabToolsOpen(open);
+      if (open) toolButtons.find(button => button.dataset.tool === tool).focus({ preventScroll: true });
+    });
+
     document.querySelector("#reset").addEventListener("click", () => {
       clearInput();
       terrain = flatTerrain();
@@ -2931,14 +3009,19 @@
       floatingDamage = [];
       boosted = false;
       portalNumber = 1;
-      shotStatus.textContent = "발사 준비";
+      setShotStatus("발사 준비");
       syncPracticeHealth();
       chooseTool("aim");
+      setLabToolsOpen(false);
       canvas.focus({ preventScroll: true });
     });
 
     for (const button of toolButtons) {
-      button.addEventListener("click", () => chooseTool(button.dataset.tool));
+      button.addEventListener("click", () => {
+        chooseTool(button.dataset.tool);
+        setLabToolsOpen(false);
+        canvas.focus({ preventScroll: true });
+      });
     }
     perkOptions.addEventListener("change", ({ target: input }) => {
       if (input.checked) activePerks.add(input.value);
@@ -2948,24 +3031,20 @@
       syncControls();
       render();
     });
-    testWeapons.addEventListener("click", event => {
-      const slot = event.target.closest(".loadout-slot");
-      if (!slot) return;
-      setTestWeapon(slot, catalog.weapons);
-      render();
-    });
     restoreTargets.addEventListener("click", () => {
       for (const dummy of dummies) dummy.hp = 100;
       floatingDamage = [];
-      shotStatus.textContent = dummies.length ? "더미 체력 복구" : "전장에 더미를 배치하세요";
-      syncCombatHealth();
+      setShotStatus(dummies.length ? "더미 체력 복구" : "전장에 더미를 배치하세요");
+      syncControls();
+      setLabToolsOpen(false);
+      canvas.focus({ preventScroll: true });
       render();
     });
 
     function applyItem(item, itemId) {
       if (jetpack) {
         chooseTool("aim");
-        if (battle) setShotStatus("제트팩 사용 취소");
+        setShotStatus("제트팩 사용 취소");
         return false;
       }
       switch (item.effect.type) {
@@ -2984,37 +3063,35 @@
           clearInput();
           chooseTool("aim");
           jetpack = { range: item.effect.range, itemId };
-          if (battle) setShotStatus("탱크 주변의 이동할 지점을 클릭하세요.");
-          else placementHint.textContent = "탱크 주변의 이동할 지점을 클릭하세요.";
+          setShotStatus("탱크 주변의 이동할 지점을 클릭하세요.");
           return false;
       }
     }
-
-    useItem.addEventListener("click", () => {
-      if (volley) return;
-      applyItem(catalog.items[itemSelect.value]);
-      syncControls();
-      render();
-    });
 
     function consumeRunItem(id) {
       const { items } = battle.loadout;
       const remaining = items.get(id) - 1;
       if (remaining > 0) items.set(id, remaining);
       else items.delete(id);
-      syncRunLoadout();
+      syncLoadout();
       if (mode === "battle") saveRun(captureField());
     }
 
     previewTools.addEventListener("click", event => {
       const option = event.target.closest("[data-preview]");
-      if (option) openResultPreview(option);
+      if (option) openPreview(option);
     });
     runWeapons.addEventListener("click", event => {
       const slot = event.target.closest(".loadout-slot");
       if (!slot || slot.disabled || slot.hasAttribute("data-cooldown")) return;
-      battle.weaponId = slot.value;
-      setShotStatus(`${catalog.weapons[battle.weaponId].name} · 발사 준비`);
+      const id = slot.value;
+      if (battle) {
+        battle.weaponId = id;
+        setShotStatus(`${catalog.weapons[id].name} · 발사 준비`);
+      } else {
+        testWeaponId = id;
+        setShotStatus("발사 준비");
+      }
       if (mode === "battle") saveRun(captureField());
       syncControls();
       render();
@@ -3023,7 +3100,7 @@
       const slot = event.target.closest(".loadout-slot");
       if (!slot || slot.disabled) return;
       const id = slot.value;
-      if (applyItem(catalog.items[id], id)) {
+      if (applyItem(catalog.items[id], id) && battle) {
         consumeRunItem(id);
         canvas.focus({ preventScroll: true });
       }
@@ -3117,7 +3194,7 @@
     window.addEventListener("keydown", event => {
       const action = keys[event.code];
       if (!canAim() || !action || event.altKey || event.ctrlKey || event.metaKey) return;
-      if (event.target.closest("select, input, textarea, summary, [role='tablist']")) return;
+      if (event.target.closest("select, input, textarea, summary, #lab-tools, [role='tablist']")) return;
       if (action === "fire" && event.target.closest("button") && event.target !== fireButton) return;
       event.preventDefault();
       if (!event.repeat) beginInput(event.code, action);
@@ -3128,7 +3205,12 @@
         hideCombatTooltip();
         return;
       }
-      if (mode === "test" && event.key === "Escape") chooseTool("aim");
+      if (mode !== "test" || event.key !== "Escape") return;
+      if (lab.hidden) chooseTool("aim");
+      else {
+        setLabToolsOpen(false);
+        labToggle.focus({ preventScroll: true });
+      }
     });
     window.addEventListener("blur", clearInput);
     document.addEventListener("visibilitychange", () => {
