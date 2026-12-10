@@ -15,10 +15,10 @@ function readyWeapon(loadout, turn) {
   return [...loadout.weapons].find(([, state]) => state.readyTurn <= turn)?.[0];
 }
 
-function spendWeapon(loadout, id, { usage }, turn) {
+function spendWeapon(loadout, id, { usage }, turn, cooldownReduction = 0) {
   const state = loadout.weapons.get(id);
   if (usage.type === "ammo" && --state.shots === 0) loadout.weapons.delete(id);
-  if (usage.type === "cooldown") state.readyTurn = turn + usage.turns + 1;
+  if (usage.type === "cooldown") state.readyTurn = turn + Math.max(0, usage.turns - cooldownReduction) + 1;
 }
 
 function perkEffects(ids, perks, weaponId) {
@@ -28,42 +28,116 @@ function perkEffects(ids, perks, weaponId) {
   });
 }
 
-function maximumHealth(character, effects) {
-  return effects.reduce((hp, effect) => effect.type === "maxHealthBonus" ? hp + effect.amount : hp, character.health);
+function perkAmount(effects, type) {
+  return effects.reduce((total, effect) => effect.type === type ? total + effect.amount : total, 0);
 }
 
-function applyShotEffects(weapon, effects, angle, nextShotMultiplier) {
-  const spec = { ...weapon, directRadiusMultiplier: 1 };
+function maximumHealth(character, effects) {
+  return Math.max(1, character.health + perkAmount(effects, "maxHealthBonus"));
+}
+
+const SHOT_MULTIPLIER_FIELDS = {
+  shotRadiusMultiplier: "radius", shotCarveMultiplier: "carve",
+  speedMultiplier: "speedMultiplier", gravityMultiplier: "gravityMultiplier",
+  directDamageMultiplier: "directDamageMultiplier", splashDamageMultiplier: "splashDamageMultiplier",
+  selfDamageMultiplier: "selfDamageMultiplier", directRadiusMultiplier: "directRadiusMultiplier"
+};
+
+function matchesShotCondition(condition, weapon, shot) {
+  if (!condition) return true;
+  const within = (value, lower, upper) =>
+    (lower === undefined || value >= lower) && (upper === undefined || value <= upper);
+  return within(shot.angle, condition.minAngle, condition.maxAngle) &&
+    within(shot.power, condition.minPower, condition.maxPower) &&
+    within(shot.turn, condition.minTurn, condition.maxTurn) &&
+    within(shot.healthRatio, condition.minHealthRatio, condition.maxHealthRatio) &&
+    within(shot.targetDistance, condition.minDistance, condition.maxDistance) &&
+    within(shot.elevation, condition.minElevation, condition.maxElevation) &&
+    within(shot.enemyCount, condition.minEnemies, condition.maxEnemies) &&
+    (!condition.turnCycle || shot.turn % condition.turnCycle.every === condition.turnCycle.remainder) &&
+    (!condition.usage || weapon.usage.type === condition.usage) &&
+    (!condition.plainShell || (weapon.spread.length === 1 && !weapon.projectile && !weapon.drill));
+}
+
+function applyShotEffects(weapon, effects, angle, nextShotMultiplier, context = {}) {
+  const spec = { ...weapon, directRadiusMultiplier: weapon.directRadiusMultiplier ?? 1 };
+  const shot = { ...context, angle: Math.min(angle, 180 - angle), healthRatio: context.hp / context.maxHp };
+  let damageMultiplier = nextShotMultiplier || 1;
+  let spreadMultiplier = 1;
+  let extraSpread = [];
+  let drillDepthBonus = 0;
   for (const effect of effects) {
+    if (!matchesShotCondition(effect.condition, weapon, shot)) continue;
+    if (effect.minAngle !== undefined && shot.angle < effect.minAngle) continue;
+    const field = SHOT_MULTIPLIER_FIELDS[effect.type];
+    if (field) {
+      spec[field] = (spec[field] ?? 1) * effect.amount;
+      continue;
+    }
     switch (effect.type) {
       case "shotDamageBonus": spec.damage += effect.amount; break;
-      case "shotRadiusMultiplier": spec.radius *= effect.amount; break;
-      case "directRadiusMultiplier":
-        if (Math.min(angle, 180 - angle) >= effect.minAngle) spec.directRadiusMultiplier *= effect.amount;
+      case "shotDamageMultiplier": damageMultiplier *= effect.amount; break;
+      case "spreadMultiplier": spreadMultiplier *= effect.amount; break;
+      case "addSpread": extraSpread = [...extraSpread, ...effect.offsets]; break;
+      case "healOnDirect":
+      case "terrainImpactHeal": spec[effect.type] = (spec[effect.type] ?? 0) + effect.amount; break;
+      case "drillOnTerrainImpact": {
+        const { depth, speed } = spec.drill ?? { depth: 0, speed: 0 };
+        spec.drill = { depth: Math.max(depth, effect.depth), speed: Math.max(speed, effect.speed) };
         break;
-      case "drillOnTerrainImpact": spec.drill = effect; break;
+      }
+      case "drillDepthBonus": drillDepthBonus += effect.amount; break;
+      case "projectile": spec.projectile ??= effect.projectile; break;
+      case "buildRadiusMultiplier":
+        if (spec.projectile?.type === "build") spec.projectile = { ...spec.projectile, radius: spec.projectile.radius * effect.amount };
+        break;
+      case "splitWidthMultiplier":
+        if (["splitAtApex", "splitOnImpact"].includes(spec.projectile?.type)) {
+          spec.projectile = { ...spec.projectile, offsets: spec.projectile.offsets.map(offset => offset * effect.amount) };
+        }
+        break;
+      case "delayMultiplier":
+        if (spec.projectile?.type === "delay") spec.projectile = { ...spec.projectile, seconds: spec.projectile.seconds * effect.amount };
+        break;
+      case "bounceContactsBonus":
+        if (spec.projectile?.type === "bounce") spec.projectile = { ...spec.projectile, contacts: spec.projectile.contacts + effect.amount };
+        break;
     }
   }
-  spec.damage *= nextShotMultiplier || 1;
+  spec.damage = Math.max(0, spec.damage * damageMultiplier);
+  if (extraSpread.length || spreadMultiplier !== 1) {
+    spec.spread = [...new Set([...spec.spread, ...extraSpread])].map(offset => offset * spreadMultiplier);
+  }
+  if (spec.drill && drillDepthBonus) spec.drill = { ...spec.drill, depth: spec.drill.depth + drillDepthBonus };
   return spec;
 }
 
 function rollCombatReward(rule, loadout, perks, random = Math.random) {
   const { min, max } = rule.scrap;
-  const scrap = min + Math.floor(random() * (max - min + 1));
-  const candidates = rule.pool.filter(({ type, id }) => {
-    if (type === "weapon") return !loadout.weapons.has(id);
-    if (type !== "perk") return true;
-    const { requiredWeaponId } = perks[id];
-    return !loadout.perks.has(id) && (!requiredWeaponId || loadout.weapons.has(requiredWeaponId));
-  });
+  const scrap = min + Math.floor(random() * (max - min + 1)) + perkAmount(perkEffects(loadout.perks, perks), "scrapBonus");
+  const options = new Map();
+  for (const entry of rule.pool) {
+    const matchingPerks = entry.rarities && Object.keys(perks).filter(id => entry.rarities.includes(perks[id].rarity));
+    for (const id of entry.ids ?? matchingPerks ?? [entry.id]) {
+      const { type } = entry;
+      if (type === "weapon" && loadout.weapons.has(id)) continue;
+      let weight = entry.weight ?? 1;
+      if (type === "perk") {
+        const perk = perks[id];
+        if (!perk || loadout.perks.has(id) || (perk.requiredWeaponId && !loadout.weapons.has(perk.requiredWeaponId))) continue;
+        weight *= perk.rewardWeight ?? 0;
+      }
+      if (weight > 0) options.set(`${type}:${id}`, { type, id, weight });
+    }
+  }
   const choices = [];
+  const candidates = [...options.values()];
   while (choices.length < rule.pickCount && candidates.length) {
-    const weights = candidates.map(({ type, id }) => type === "perk" ? perks[id].rewardWeight : 1);
-    let roll = random() * weights.reduce((total, weight) => total + weight, 0);
-    const index = weights.findIndex(weight => (roll -= weight) < 0);
+    let roll = random() * candidates.reduce((total, candidate) => total + candidate.weight, 0);
+    const index = candidates.findIndex(candidate => (roll -= candidate.weight) < 0);
     if (index === -1) break;
-    choices.push(candidates.splice(index, 1)[0]);
+    const [{ type, id }] = candidates.splice(index, 1);
+    choices.push({ type, id });
   }
   return { scrap, choices };
 }

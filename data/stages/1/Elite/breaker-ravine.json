@@ -1,0 +1,8 @@
+{
+  "id": "breaker-ravine",
+  "name": "분쇄기의 협곡",
+  "background": "assets/backgrounds/scout-valley.svg",
+  "terrainId": "breaker-ravine",
+  "playerX": 269,
+  "enemies": [{ "enemyId": "ravine-breaker", "x": 864 }]
+}

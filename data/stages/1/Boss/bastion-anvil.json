@@ -1,0 +1,8 @@
+{
+  "id": "bastion-anvil",
+  "name": "모루 요새 공성전",
+  "background": "assets/backgrounds/scout-valley.svg",
+  "terrainId": "anvil-approach",
+  "playerX": 263,
+  "enemies": [{ "enemyId": "anvil-bastion", "x": 907 }]
+}

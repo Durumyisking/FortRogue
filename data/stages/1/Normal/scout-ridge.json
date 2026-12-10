@@ -1,5 +1,6 @@
 {
   "id": "scout-ridge",
+  "name": "정찰 능선",
   "background": "assets/backgrounds/scout-valley.svg",
   "terrainId": "scout-ridge",
   "playerX": 235,

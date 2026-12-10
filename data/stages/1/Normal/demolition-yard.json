@@ -1,0 +1,12 @@
+{
+  "id": "demolition-yard",
+  "name": "채석장 경비대",
+  "background": "assets/backgrounds/scout-valley.svg",
+  "terrainId": "quarry-bench",
+  "playerX": 312,
+  "enemies": [
+    { "enemyId": "salvage-runner", "x": 719 },
+    { "enemyId": "salvage-runner", "x": 778 },
+    { "enemyId": "salvage-runner", "x": 837 }
+  ]
+}

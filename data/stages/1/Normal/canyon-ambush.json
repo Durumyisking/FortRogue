@@ -1,0 +1,11 @@
+{
+  "id": "canyon-ambush",
+  "name": "협곡 양면 매복",
+  "background": "assets/backgrounds/scout-valley.svg",
+  "terrainId": "forked-canyon",
+  "playerX": 543,
+  "enemies": [
+    { "enemyId": "flanker", "x": 322 },
+    { "enemyId": "flanker", "x": 841 }
+  ]
+}

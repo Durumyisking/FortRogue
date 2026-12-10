@@ -1,26 +1,466 @@
 {
   "HardBody": {
     "name": "HardBody", "description": "최대 체력 +50",
+    "rarity": "Starter",
     "effects": [{ "type": "maxHealthBonus", "amount": 50 }]
   },
   "DrillBabyDrill": {
-    "name": "DrillBabyDrill", "description": "지면에 닿은 포탄이 땅속으로 파고든 뒤 폭발합니다.", "lab": true,
+    "name": "DrillBabyDrill", "description": "지면에 닿은 포탄이 땅속으로 파고든 뒤 폭발합니다.",
+    "rarity": "Starter", "lab": true,
     "effects": [{ "type": "drillOnTerrainImpact", "depth": 48, "speed": 160 }]
   },
   "barrel": {
-    "name": "강화 포신", "description": "피해 +8", "icon": "perk-barrel", "lab": true,
-    "rewardWeight": 1, "effects": [{ "type": "shotDamageBonus", "amount": 8 }]
+    "name": "강화 포신", "description": "피해 +8",
+    "rarity": "Common", "icon": "perk-barrel", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "shotDamageBonus", "amount": 8 }]
   },
   "fuse": {
-    "name": "광역 신관", "description": "반경 +25%", "icon": "perk-fuse", "lab": true,
-    "rewardWeight": 1, "effects": [{ "type": "shotRadiusMultiplier", "amount": 1.25 }]
+    "name": "광역 신관", "description": "반경 +25%",
+    "rarity": "Common", "icon": "perk-fuse", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "shotRadiusMultiplier", "amount": 1.25 }]
   },
   "arc": {
-    "name": "고각 연습", "description": "60° 이상 직격 반경 +35%", "icon": "perk-arc", "lab": true,
-    "rewardWeight": 1, "effects": [{ "type": "directRadiusMultiplier", "minAngle": 60, "amount": 1.35 }]
+    "name": "고각 연습", "description": "60° 이상 직격 반경 +35%",
+    "rarity": "Common", "icon": "perk-arc", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "directRadiusMultiplier", "minAngle": 60, "amount": 1.35 }]
   },
   "ScatterPacking": {
-    "name": "산개 장약", "description": "산개탄 투사체 피해 +4", "requiredWeaponId": "scatter",
-    "rewardWeight": 1, "effects": [{ "type": "shotDamageBonus", "amount": 4 }]
+    "name": "산개 장약", "description": "산개탄 투사체 피해 +4",
+    "rarity": "Rare", "requiredWeaponId": "scatter", "lab": true, "rewardWeight": 0.7,
+    "effects": [{ "type": "shotDamageBonus", "amount": 4 }]
+  },
+  "PlatedHull": {
+    "name": "보강 차체", "description": "최대 체력 +16",
+    "rarity": "Common", "rewardWeight": 1,
+    "effects": [{ "type": "maxHealthBonus", "amount": 16 }]
+  },
+  "FieldDressing": {
+    "name": "야전 붕대", "description": "전투 승리 시 체력 5 회복",
+    "rarity": "Common", "rewardWeight": 1,
+    "effects": [{ "type": "victoryHeal", "amount": 5 }]
+  },
+  "SpallLiner": {
+    "name": "파편 방호판", "description": "적에게 받는 피해 −2",
+    "rarity": "Common", "rewardWeight": 1,
+    "effects": [{ "type": "incomingDamageReduction", "amount": 2 }]
+  },
+  "BlastPadding": {
+    "name": "폭압 완충재", "description": "자신의 포탄에 받는 피해 −40%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "selfDamageMultiplier", "amount": 0.6 }]
+  },
+  "QuickAxle": {
+    "name": "경량 차축", "description": "이동 속도 +32",
+    "rarity": "Common", "rewardWeight": 1,
+    "effects": [{ "type": "moveSpeedBonus", "amount": 32 }]
+  },
+  "Trencher": {
+    "name": "굴착 날", "description": "포탄의 지형 파괴 범위 +30%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "shotCarveMultiplier", "amount": 1.3 }]
+  },
+  "ShockCup": {
+    "name": "충격 컵", "description": "폭발에 휘말린 적에게 주는 피해 +18%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "splashDamageMultiplier", "amount": 1.18 }]
+  },
+  "CopperTip": {
+    "name": "동제 탄두", "description": "직격 피해 +16%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "directDamageMultiplier", "amount": 1.16 }]
+  },
+  "Overbore": {
+    "name": "고속 장약", "description": "탄속 +12%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "speedMultiplier", "amount": 1.12 }]
+  },
+  "DropSpring": {
+    "name": "낙하 스프링", "description": "포탄에 적용되는 중력 +22%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "gravityMultiplier", "amount": 1.22 }]
+  },
+  "FloatCollar": {
+    "name": "경량 탄피", "description": "포탄에 적용되는 중력 −16%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "gravityMultiplier", "amount": 0.84 }]
+  },
+  "OpeningCharge": {
+    "name": "초탄 장약", "description": "첫 턴의 포탄 피해 +10",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "shotDamageBonus", "amount": 10, "condition": {"maxTurn":1} }]
+  },
+  "SoftCharge": {
+    "name": "저압 장약", "description": "45% 이하의 파워로 발사하면 피해 +9",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "shotDamageBonus", "amount": 9, "condition": {"maxPower":45} }]
+  },
+  "PressureFuse": {
+    "name": "고압 신관", "description": "85% 이상의 파워로 발사하면 폭발 반경 +20%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "shotRadiusMultiplier", "amount": 1.2, "condition": {"minPower":85} }]
+  },
+  "LandGrader": {
+    "name": "지면 깎기", "description": "25° 이하로 발사하면 지형 파괴 범위 +36%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "shotCarveMultiplier", "amount": 1.36, "condition": {"maxAngle":25} }]
+  },
+  "ArcFocus": {
+    "name": "고각 초점", "description": "65° 이상으로 발사하면 직격 피해 +20%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "directDamageMultiplier", "amount": 1.2, "condition": {"minAngle":65} }]
+  },
+  "CrowdShock": {
+    "name": "밀집 사격", "description": "살아 있는 적이 둘 이상이면 폭발 피해 +23%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "splashDamageMultiplier", "amount": 1.23, "condition": {"minEnemies":2} }]
+  },
+  "SalvageHabit": {
+    "name": "잔해 수집", "description": "전투 승리 시 고철 +4",
+    "rarity": "Common", "rewardWeight": 1,
+    "effects": [{ "type": "scrapBonus", "amount": 4 }]
+  },
+  "TightCharge": {
+    "name": "압축 탄두", "description": "피해 +8, 폭발 반경 −22%",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [
+      { "type": "shotDamageBonus", "amount": 8 },
+      { "type": "shotRadiusMultiplier", "amount": 0.78 }
+    ]
+  },
+  "FirstAidValve": {
+    "name": "응급 밸브", "description": "적에게 직격할 때마다 체력 2 회복",
+    "rarity": "Common", "lab": true, "rewardWeight": 1,
+    "effects": [{ "type": "healOnDirect", "amount": 2 }]
+  },
+  "HollowPoint": {
+    "name": "공동 탄심", "description": "직격 피해 +45%, 주변 폭발 피해 −22%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "directDamageMultiplier", "amount": 1.45 },
+      { "type": "splashDamageMultiplier", "amount": 0.78 }
+    ]
+  },
+  "OverloadedWarhead": {
+    "name": "과적 탄두", "description": "폭발 반경 +46%, 탄속 −15%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "shotRadiusMultiplier", "amount": 1.46 },
+      { "type": "speedMultiplier", "amount": 0.85 }
+    ]
+  },
+  "HighGroundRoutine": {
+    "name": "고지 포대", "description": "가장 가까운 적보다 25 이상 높은 곳에서 쏘면 피해 +28%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [{ "type": "shotDamageMultiplier", "amount": 1.28, "condition": {"minElevation":25} }]
+  },
+  "CounterSlope": {
+    "name": "역경사 조준", "description": "가장 가까운 적보다 22 이상 낮은 곳에서 쏘면 탄속 +18%, 지형 파괴 범위 +30%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "speedMultiplier", "amount": 1.18, "condition": {"maxElevation":-22} },
+      { "type": "shotCarveMultiplier", "amount": 1.3, "condition": {"maxElevation":-22} }
+    ]
+  },
+  "CloseQuarters": {
+    "name": "근접 규율", "description": "가장 가까운 적이 280 이내일 때 직격 피해 +36%, 폭발 반경 −12%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "directDamageMultiplier", "amount": 1.36, "condition": {"maxDistance":280} },
+      { "type": "shotRadiusMultiplier", "amount": 0.88, "condition": {"maxDistance":280} }
+    ]
+  },
+  "Rangefinder": {
+    "name": "장거리 거리계", "description": "가장 가까운 적이 550 이상 떨어져 있으면 탄속 +10%, 직격 피해 +25%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "speedMultiplier", "amount": 1.1, "condition": {"minDistance":550} },
+      { "type": "directDamageMultiplier", "amount": 1.25, "condition": {"minDistance":550} }
+    ]
+  },
+  "RedlineFuse": {
+    "name": "위기 신관", "description": "체력이 최대의 50% 이하일 때 폭발 반경 +45%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [{ "type": "shotRadiusMultiplier", "amount": 1.45, "condition": {"maxHealthRatio":0.5} }]
+  },
+  "FreshSpring": {
+    "name": "예열 없는 장전", "description": "체력이 최대의 85% 이상일 때 탄속 +18%, 피해 +6",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "speedMultiplier", "amount": 1.18, "condition": {"minHealthRatio":0.85} },
+      { "type": "shotDamageBonus", "amount": 6, "condition": {"minHealthRatio":0.85} }
+    ]
+  },
+  "OddShell": {
+    "name": "홀수 턴 장약", "description": "홀수 턴에는 피해 +12, 폭발 반경 −15%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "shotDamageBonus", "amount": 12, "condition": {"turnCycle":{"every":2,"remainder":1}} },
+      { "type": "shotRadiusMultiplier", "amount": 0.85, "condition": {"turnCycle":{"every":2,"remainder":1}} }
+    ]
+  },
+  "EvenArc": {
+    "name": "짝수 턴 고각술", "description": "짝수 턴에 55° 이상으로 쏘면 직격 피해 +42%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [{ "type": "directDamageMultiplier", "amount": 1.42, "condition": {"minAngle":55,"turnCycle":{"every":2,"remainder":0}} }]
+  },
+  "SalvageContract": {
+    "name": "폐품 계약", "description": "승리 시 고철 +9, 최대 체력 −12",
+    "rarity": "Rare", "rewardWeight": 0.7,
+    "effects": [
+      { "type": "scrapBonus", "amount": 9 },
+      { "type": "maxHealthBonus", "amount": -12 }
+    ]
+  },
+  "PatchingClock": {
+    "name": "자동 봉합기", "description": "적 차례가 끝날 때마다 체력 3 회복, 최대 체력 −14",
+    "rarity": "Rare", "rewardWeight": 0.7,
+    "effects": [
+      { "type": "turnHeal", "amount": 3 },
+      { "type": "maxHealthBonus", "amount": -14 }
+    ]
+  },
+  "FortifiedSuspension": {
+    "name": "장갑 현가장치", "description": "최대 체력 +28, 이동 속도 −38",
+    "rarity": "Rare", "rewardWeight": 0.7,
+    "effects": [
+      { "type": "maxHealthBonus", "amount": 28 },
+      { "type": "moveSpeedBonus", "amount": -38 }
+    ]
+  },
+  "LowAngleDoctrine": {
+    "name": "저각 교범", "description": "22° 이하로 쏘면 직격 피해 +38%, 포탄 중력 −10%",
+    "rarity": "Rare", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "directDamageMultiplier", "amount": 1.38, "condition": {"maxAngle":22} },
+      { "type": "gravityMultiplier", "amount": 0.9, "condition": {"maxAngle":22} }
+    ]
+  },
+  "ShellCalibration": {
+    "name": "기본탄 정밀 교정", "description": "기본탄을 90% 이상 파워로 쏘면 직격 피해 +35%",
+    "rarity": "Rare", "requiredWeaponId": "shell", "lab": true, "rewardWeight": 0.7,
+    "effects": [{ "type": "directDamageMultiplier", "amount": 1.35, "condition": {"minPower":90} }]
+  },
+  "ScatterChoke": {
+    "name": "산개 조임쇠", "description": "산개탄의 퍼지는 각도 −45%, 직격 피해 +18%",
+    "rarity": "Rare", "requiredWeaponId": "scatter", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "spreadMultiplier", "amount": 0.55 },
+      { "type": "directDamageMultiplier", "amount": 1.18 }
+    ]
+  },
+  "HeavyCooling": {
+    "name": "중포 냉각판", "description": "중포탄 재사용 대기 −1턴",
+    "rarity": "Rare", "requiredWeaponId": "heavy", "rewardWeight": 0.7,
+    "effects": [{ "type": "cooldownReduction", "amount": 1 }]
+  },
+  "NeedleReturn": {
+    "name": "침탄 회수", "description": "백침탄으로 적을 직격할 때마다 체력 5 회복",
+    "rarity": "Rare", "requiredWeaponId": "needle", "lab": true, "rewardWeight": 0.7,
+    "effects": [{ "type": "healOnDirect", "amount": 5 }]
+  },
+  "RicochetCushion": {
+    "name": "반사탄 완충 코어", "description": "반향탄의 지면 반사 +1회, 폭발 반경 +18%",
+    "rarity": "Rare", "requiredWeaponId": "ricochet", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "bounceContactsBonus", "amount": 1 },
+      { "type": "shotRadiusMultiplier", "amount": 1.18 }
+    ]
+  },
+  "RoadRoller": {
+    "name": "급류탄 충돌판", "description": "급류탄의 폭발 피해 +32%, 지형 파괴 범위 −22%",
+    "rarity": "Rare", "requiredWeaponId": "roller", "lab": true, "rewardWeight": 0.7,
+    "effects": [
+      { "type": "splashDamageMultiplier", "amount": 1.32 },
+      { "type": "shotCarveMultiplier", "amount": 0.78 }
+    ]
+  },
+  "WideBulwark": {
+    "name": "확장 성벽틀", "description": "토벽탄이 만드는 지형 반경 +45%",
+    "rarity": "Rare", "requiredWeaponId": "bulwark", "lab": true, "rewardWeight": 0.7,
+    "effects": [{ "type": "buildRadiusMultiplier", "amount": 1.45 }]
+  },
+  "ClusterBloom": {
+    "name": "집속 확산기", "description": "화톳불탄 자탄의 가로 분산 +48%",
+    "rarity": "Rare", "requiredWeaponId": "cluster", "lab": true, "rewardWeight": 0.7,
+    "effects": [{ "type": "splitWidthMultiplier", "amount": 1.48 }]
+  },
+  "EmergencyExcavator": {
+    "name": "응급 굴착", "description": "체력이 45% 이하일 때 지형을 파괴하는 착탄마다 체력 4 회복, 파괴 반경 +25%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "terrainImpactHeal", "amount": 4, "condition": {"maxHealthRatio":0.45} },
+      { "type": "shotCarveMultiplier", "amount": 1.25, "condition": {"maxHealthRatio":0.45} }
+    ]
+  },
+  "DeepAuger": {
+    "name": "굴착 연장봉", "description": "나선굴착탄이 25 더 깊이 파고들고 지형 파괴 범위 +35%",
+    "rarity": "Epic", "requiredWeaponId": "drill", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "drillDepthBonus", "amount": 25 },
+      { "type": "shotCarveMultiplier", "amount": 1.35 }
+    ]
+  },
+  "LowGravityChamber": {
+    "name": "저중력 약실", "description": "포탄 중력 −38%, 탄속 −14%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "gravityMultiplier", "amount": 0.62 },
+      { "type": "speedMultiplier", "amount": 0.86 }
+    ]
+  },
+  "TungstenArc": {
+    "name": "텅스텐 포물선", "description": "포탄 중력 +60%, 폭발 반경 +42%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "gravityMultiplier", "amount": 1.6 },
+      { "type": "shotRadiusMultiplier", "amount": 1.42 }
+    ]
+  },
+  "Sidecar": {
+    "name": "쌍포 결합", "description": "일반 단발에 ±6° 포탄 추가, 각 포탄의 피해 −36%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "addSpread", "offsets": [-6,6], "condition": {"plainShell":true} },
+      { "type": "shotDamageMultiplier", "amount": 0.64, "condition": {"plainShell":true} }
+    ]
+  },
+  "CrossfireFan": {
+    "name": "측면 포위", "description": "가장 가까운 적이 420 이상 떨어져 있으면 일반 단발 좌우 12°에 추가 포탄, 발당 피해 −32%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "addSpread", "offsets": [-12,12], "condition": {"plainShell":true,"minDistance":420} },
+      { "type": "shotDamageMultiplier", "amount": 0.68, "condition": {"plainShell":true,"minDistance":420} }
+    ]
+  },
+  "FieldSurgeon": {
+    "name": "야전 의무관", "description": "전투 승리 시 체력 20 회복, 포탄 피해 −10%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "victoryHeal", "amount": 20 },
+      { "type": "shotDamageMultiplier", "amount": 0.9 }
+    ]
+  },
+  "BlastShelter": {
+    "name": "충격 대피소", "description": "적에게 받는 피해 −5, 자기 포탄 피해 −60%, 포탄 피해 −19%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "incomingDamageReduction", "amount": 5 },
+      { "type": "selfDamageMultiplier", "amount": 0.4 },
+      { "type": "shotDamageMultiplier", "amount": 0.81 }
+    ]
+  },
+  "DenseCharge": {
+    "name": "고밀도 포탄", "description": "포탄 피해 +40%, 지형 파괴 범위 −50%, 폭발 반경 −12%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "shotDamageMultiplier", "amount": 1.4 },
+      { "type": "shotCarveMultiplier", "amount": 0.5 },
+      { "type": "shotRadiusMultiplier", "amount": 0.88 }
+    ]
+  },
+  "SiegeRhythm": {
+    "name": "삼박자 공성", "description": "3턴마다 포탄 피해 +48%, 폭발 반경 +35%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "shotDamageMultiplier", "amount": 1.48, "condition": {"turnCycle":{"every":3,"remainder":0}} },
+      { "type": "shotRadiusMultiplier", "amount": 1.35, "condition": {"turnCycle":{"every":3,"remainder":0}} }
+    ]
+  },
+  "DispersalDoctrine": {
+    "name": "진형 분쇄", "description": "살아 있는 적이 둘 이상이면 폭발 피해 +45%, 폭발 반경 +25%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "splashDamageMultiplier", "amount": 1.45, "condition": {"minEnemies":2} },
+      { "type": "shotRadiusMultiplier", "amount": 1.25, "condition": {"minEnemies":2} }
+    ]
+  },
+  "LoneTarget": {
+    "name": "단독 표적", "description": "살아 있는 적이 하나일 때 직격 피해 +48%, 폭발 반경 −10%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "directDamageMultiplier", "amount": 1.48, "condition": {"minEnemies":1,"maxEnemies":1} },
+      { "type": "shotRadiusMultiplier", "amount": 0.9, "condition": {"minEnemies":1,"maxEnemies":1} }
+    ]
+  },
+  "MobileSalvage": {
+    "name": "중장비 회수팀", "description": "전투 승리 시 체력 8 회복과 고철 +12, 이동 속도 −40",
+    "rarity": "Epic", "rewardWeight": 0.46,
+    "effects": [
+      { "type": "victoryHeal", "amount": 8 },
+      { "type": "scrapBonus", "amount": 12 },
+      { "type": "moveSpeedBonus", "amount": -40 }
+    ]
+  },
+  "FastFuses": {
+    "name": "급속 장전기", "description": "쿨다운 무기의 재사용 대기 −1턴, 해당 무기 피해 −15%",
+    "rarity": "Epic", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "cooldownReduction", "amount": 1 },
+      { "type": "shotDamageMultiplier", "amount": 0.85, "condition": {"usage":"cooldown"} }
+    ]
+  },
+  "QuickFuse": {
+    "name": "단축 기폭선", "description": "쌍점착탄의 착탄 후 폭발 대기 시간 −45%, 피해 +22%",
+    "rarity": "Epic", "requiredWeaponId": "sticky", "lab": true, "rewardWeight": 0.46,
+    "effects": [
+      { "type": "delayMultiplier", "amount": 0.55 },
+      { "type": "shotDamageMultiplier", "amount": 1.22 }
+    ]
+  },
+  "SubsurfaceDoctrine": {
+    "name": "지하 사격 교리", "description": "일반 단발을 45° 이하로 쏘면 땅속으로 파고들어 폭발하고 지형 파괴 범위 +50%",
+    "rarity": "Legendary", "lab": true, "rewardWeight": 0.26,
+    "effects": [
+      { "type": "drillOnTerrainImpact", "depth": 68, "speed": 180, "condition": {"plainShell":true,"maxAngle":45} },
+      { "type": "shotCarveMultiplier", "amount": 1.5, "condition": {"plainShell":true,"maxAngle":45} }
+    ]
+  },
+  "OpeningBroadside": {
+    "name": "개막 일제사격", "description": "첫 두 턴의 일반 단발에 ±9°, ±17° 포탄 추가, 각 포탄의 피해 −48%",
+    "rarity": "Legendary", "lab": true, "rewardWeight": 0.26,
+    "effects": [
+      { "type": "addSpread", "offsets": [-17,-9,9,17], "condition": {"plainShell":true,"maxTurn":2} },
+      { "type": "shotDamageMultiplier", "amount": 0.52, "condition": {"plainShell":true,"maxTurn":2} }
+    ]
+  },
+  "LastBulwark": {
+    "name": "최후의 포좌", "description": "최대 체력 −20. 체력이 30% 이하일 때 포탄 피해 +65%, 지형 파괴 범위 +50%",
+    "rarity": "Legendary", "lab": true, "rewardWeight": 0.26,
+    "effects": [
+      { "type": "maxHealthBonus", "amount": -20 },
+      { "type": "shotDamageMultiplier", "amount": 1.65, "condition": {"maxHealthRatio":0.3} },
+      { "type": "shotCarveMultiplier", "amount": 1.5, "condition": {"maxHealthRatio":0.3} }
+    ]
+  },
+  "RecoveryFinisher": {
+    "name": "역전 구급대", "description": "체력이 50% 이하일 때 직격마다 체력 8 회복. 전투 승리 시 체력 12 회복",
+    "rarity": "Legendary", "lab": true, "rewardWeight": 0.26,
+    "effects": [
+      { "type": "healOnDirect", "amount": 8, "condition": {"maxHealthRatio":0.5} },
+      { "type": "victoryHeal", "amount": 12 }
+    ]
+  },
+  "ArmoredIndemnity": {
+    "name": "감압 장갑", "description": "적에게 받는 피해 −8, 최대 체력 −20",
+    "rarity": "Legendary", "rewardWeight": 0.26,
+    "effects": [
+      { "type": "incomingDamageReduction", "amount": 8 },
+      { "type": "maxHealthBonus", "amount": -20 }
+    ]
+  },
+  "CrownedArc": {
+    "name": "정점 왕관", "description": "일반 단발을 60° 이상·파워 85% 이상으로 쏘면 정점에서 자탄 3발로 분열",
+    "rarity": "Legendary", "lab": true, "rewardWeight": 0.26,
+    "effects": [{ "type": "projectile", "projectile": {"type":"splitAtApex","offsets":[-115,0,115],"verticalSpeed":28,"damageMultiplier":0.65,"radiusMultiplier":0.74}, "condition": {"plainShell":true,"minAngle":60,"minPower":85} }]
+  },
+  "SiegeEngine": {
+    "name": "장기전 공성기", "description": "첫 3턴은 포탄 피해 −18%. 4턴부터 피해 +35%, 폭발 반경 +45%, 탄속 +10%",
+    "rarity": "Legendary", "lab": true, "rewardWeight": 0.26,
+    "effects": [
+      { "type": "shotDamageMultiplier", "amount": 0.82, "condition": {"maxTurn":3} },
+      { "type": "shotDamageMultiplier", "amount": 1.35, "condition": {"minTurn":4} },
+      { "type": "shotRadiusMultiplier", "amount": 1.45, "condition": {"minTurn":4} },
+      { "type": "speedMultiplier", "amount": 1.1, "condition": {"minTurn":4} }
+    ]
   }
 }

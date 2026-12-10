@@ -1,0 +1,8 @@
+{
+  "id": "silt-trench",
+  "name": "가라앉은 갱도",
+  "background": "assets/backgrounds/scout-valley.svg",
+  "terrainId": "silt-channel",
+  "playerX": 275,
+  "enemies": [{ "enemyId": "trench-raider", "x": 765 }]
+}

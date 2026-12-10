@@ -1,3 +1,76 @@
 {
-  "scout-tank": { "name": "정찰 탱크", "health": 64, "weaponId": "shell", "shotDamage": 18, "shotColor": "#ff9d8e" }
+  "scout-tank": { "name": "정찰 탱크", "health": 64, "weaponId": "shell", "shotDamage": 18, "shotColor": "#ff9d8e" },
+  "flanker": {
+    "name": "협곡 척후병", "health": 32, "weaponId": "needle", "shotDamage": 9, "shotColor": "#ffad91",
+    "attackPattern": [
+      { "name": "낮은 각 사격", "type": "shot", "flightTime": 1.05, "aimOffset": 26 },
+      { "name": "조준 사격", "type": "shot", "flightTime": 1.2, "aimOffset": -14 }
+    ]
+  },
+  "mortar-tank": {
+    "name": "곡사 포대", "health": 58, "weaponId": "mortar", "shotDamage": 15, "shotColor": "#ffbe97",
+    "attackPattern": [
+      { "name": "예비 포격", "type": "shot", "flightTime": 1.68, "aimOffset": -33 },
+      { "name": "고각 포격", "type": "shot", "flightTime": 1.85, "aimOffset": 12 }
+    ]
+  },
+  "peak-sentry": {
+    "name": "능선 감시병", "health": 38, "weaponId": "shell", "shotDamage": 10, "shotColor": "#ff9d8e"
+  },
+  "ridge-marksman": {
+    "name": "능선 사수", "health": 35, "weaponId": "needle", "shotDamage": 12, "shotColor": "#ff827b",
+    "attackPattern": [
+      { "name": "거리 측정", "type": "shot", "flightTime": 1.16, "aimOffset": -32 },
+      { "name": "능선 관측 사격", "type": "shot", "flightTime": 1.32, "aimOffset": 7 }
+    ]
+  },
+  "trench-raider": {
+    "name": "갱도 습격병", "health": 66, "weaponId": "scatter", "shotDamage": 9, "shotColor": "#ffb498",
+    "attackPattern": [
+      { "name": "산개 포격", "type": "shot", "flightTime": 1.48, "aimOffset": -17 },
+      { "name": "협곡 포격", "type": "shot", "weaponId": "shell", "damage": 14, "flightTime": 1.63, "aimOffset": 20 }
+    ]
+  },
+  "salvage-runner": {
+    "name": "채석장 경비", "health": 20, "weaponId": "shell", "shotDamage": 6, "shotColor": "#ff9d8e"
+  },
+  "gate-warden": {
+    "name": "관문 축성병", "health": 53, "weaponId": "shell", "shotDamage": 12, "shotColor": "#ff9b83",
+    "attackPattern": [
+      { "name": "엄폐벽 건설", "type": "wall", "wallRadius": 42 },
+      { "name": "관문 사격", "type": "shot", "flightTime": 1.45, "aimOffset": 19 }
+    ]
+  },
+  "gate-gunner": {
+    "name": "관문 연발포", "health": 55, "weaponId": "broadsides", "shotDamage": 9, "shotColor": "#ffbb8e",
+    "attackPattern": [
+      { "name": "먼쪽 엄폐 포격", "type": "shot", "weaponId": "mortar", "damage": 13, "flightTime": 1.75, "aimOffset": 24 },
+      { "name": "좁은 연발 사격", "type": "shot", "flightTime": 1.51, "aimOffset": -23 }
+    ]
+  },
+  "ravine-breaker": {
+    "name": "협곡 분쇄기", "health": 102, "weaponId": "heavy", "shotDamage": 18, "shotColor": "#ff785f",
+    "attackPattern": [
+      { "name": "발밑 중포격", "type": "shot", "flightTime": 1.58, "aimOffset": 34 },
+      { "name": "재장전 중 견제", "type": "shot", "weaponId": "shell", "damage": 9, "flightTime": 1.26, "aimOffset": -24 },
+      { "name": "협곡 중포격", "type": "shot", "flightTime": 1.63, "aimOffset": -14 }
+    ]
+  },
+  "signal-artillery": {
+    "name": "신호탄 포대", "health": 88, "weaponId": "mortar", "shotDamage": 23, "shotColor": "#ffa777",
+    "attackPattern": [
+      { "name": "다음 곡사 조준", "type": "charge" },
+      { "name": "표식 위치에 곡사", "type": "shot", "flightTime": 1.92, "aimOffset": 0 },
+      { "name": "산개 견제탄", "type": "shot", "weaponId": "scatter", "damage": 8, "flightTime": 1.53, "aimOffset": -24 }
+    ]
+  },
+  "anvil-bastion": {
+    "boss": true,
+    "name": "모루 요새", "health": 150, "weaponId": "heavy", "shotDamage": 30, "shotColor": "#ff805c",
+    "attackPattern": [
+      { "name": "다음 중포격 조준", "type": "charge" },
+      { "name": "표식 위치에 공성포", "type": "shot", "flightTime": 1.63, "aimOffset": 0 },
+      { "name": "전방 방벽 재건", "type": "wall", "wallRadius": 65 }
+    ]
+  }
 }

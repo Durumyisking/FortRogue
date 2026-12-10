@@ -1,7 +1,21 @@
 {
   "1": {
-    "Normal": ["data/stages/1/Normal/scout-patrol.json", "data/stages/1/Normal/scout-ridge.json"],
-    "Elite": [], "Boss": [], "rewards": "data/stages/1/rewards.json"
+    "Normal": [
+      "data/stages/1/Normal/scout-patrol.json",
+      "data/stages/1/Normal/scout-ridge.json",
+      "data/stages/1/Normal/canyon-ambush.json",
+      "data/stages/1/Normal/mortar-pit.json",
+      "data/stages/1/Normal/twin-peaks.json",
+      "data/stages/1/Normal/silt-trench.json",
+      "data/stages/1/Normal/demolition-yard.json"
+    ],
+    "Elite": [
+      "data/stages/1/Elite/twin-gates.json",
+      "data/stages/1/Elite/breaker-ravine.json",
+      "data/stages/1/Elite/signal-battery.json"
+    ],
+    "Boss": ["data/stages/1/Boss/bastion-anvil.json"],
+    "rewards": "data/stages/1/rewards.json"
   },
   "2": { "Normal": [], "Elite": [], "Boss": [], "rewards": "data/stages/2/rewards.json" },
   "3": { "Normal": [], "Elite": [], "Boss": [], "rewards": "data/stages/3/rewards.json" }

@@ -1,5 +1,6 @@
 {
   "id": "scout-patrol",
+  "name": "정찰 순찰로",
   "background": "assets/backgrounds/scout-valley.svg",
   "terrainId": "scout-valley",
   "playerX": 255,

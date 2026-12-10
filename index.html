@@ -173,7 +173,7 @@
     }
     .item-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; }
     .item-row .soft, #restore-targets { min-height: 36px; font-size: 12px; }
-    .perk-options { display: grid; gap: 6px; }
+    .perk-options { display: grid; gap: 6px; max-height: min(32dvh, 260px); overflow-y: auto; }
     .perk-options label {
       display: flex; align-items: center; gap: 8px; padding: 8px;
       border: 1px solid #2c3d52; border-radius: 6px; font-size: 12px; cursor: pointer;
@@ -324,6 +324,7 @@
                   <h1 id="combat-title">1층 전투</h1>
                   <p id="battle-turn" role="status" hidden></p>
                   <p id="battle-shot" role="status" hidden></p>
+                  <p id="enemy-intent" hidden></p>
                   <p id="shot-status" role="status" hidden>발사 준비</p>
                 </div>
                 <div class="health-meter combat-health" id="combat-enemy" data-enemy></div>
@@ -419,6 +420,7 @@
   <script src="game/health-meter.js"></script>
   <script src="game/act-map.js"></script>
   <script src="game/combat-content.js"></script>
+  <script src="game/projectile-effects.js"></script>
   <script>
     const arena = document.querySelector("#arena");
     const canvas = document.querySelector("#battlefield");
@@ -462,6 +464,7 @@
     const combatTitle = document.querySelector("#combat-title");
     const battleTurn = document.querySelector("#battle-turn");
     const battleShot = document.querySelector("#battle-shot");
+    const enemyIntent = document.querySelector("#enemy-intent");
     const battleResult = document.querySelector("#battle-result");
     const battleOutcome = document.querySelector("#battle-outcome");
     const battleRewardSummary = document.querySelector("#battle-reward-summary");
@@ -509,6 +512,7 @@
     };
 
     const FIRST_STAGE = "1";
+    const COMBAT_ROOMS = { battle: "Normal", elite: "Elite", boss: "Boss" };
 
     const toolHelp = {
       aim: "전장을 클릭해 조준합니다.",
@@ -614,14 +618,20 @@
       stageRequest ??= Promise.all([readData("data/stages/index.json"), readData("data/terrains.json"), readData("data/enemies.json")])
         .then(async ([stages, terrains, enemies]) => {
           const definition = stages[FIRST_STAGE];
+          const backgrounds = new Map();
           const [rewards, encounters] = await Promise.all([
             readData(definition.rewards),
-            Promise.all(definition.Normal.map(async path => {
-              const preset = await readData(path);
-              return { ...preset, points: terrains[preset.terrainId], backdrop: await loadImage(preset.background) };
+            Promise.all(Object.values(COMBAT_ROOMS).map(async room => {
+              const presets = await Promise.all(definition[room].map(async path => {
+                const preset = await readData(path);
+                if (!backgrounds.has(preset.background)) backgrounds.set(preset.background, loadImage(preset.background));
+                const terrain = terrains[preset.terrainId];
+                return { ...preset, points: terrain.points ?? terrain, backdrop: await backgrounds.get(preset.background) };
+              }));
+              return [room, presets];
             }))
           ]);
-          stage = { rewards, encounters, enemies };
+          stage = { rewards, encounters: Object.fromEntries(encounters), enemies };
         }).catch(error => {
           stageRequest = undefined;
           throw error;
@@ -685,6 +695,7 @@
         characterId: character.id,
         map: act.map(row => row.map(({ column, type, next }) => ({ column, type, next: next.map(node => node.column) }))),
         path: path.map(node => node.column),
+        encounterIds: path.map(node => node.encounterId),
         hp: field?.tank.hp ?? hp,
         loadout: {
           perks: [...loadout.perks], weapons: [...loadout.weapons].map(([id, state]) => [id, { ...state }]),
@@ -692,9 +703,9 @@
         }
       };
       if (field) {
-        const { node, turn, phase, result, status, reward, weaponId } = field.battle;
+        const { node, encounter, turn, phase, result, status, reward, weaponId } = field.battle;
         save.run.combat = {
-          column: node.column, turn, phase, result, status, reward: reward && { ...reward }, weaponId,
+          column: node.column, encounterId: encounter.id, turn, phase, result, status, reward: reward && { ...reward }, weaponId,
           tank: { ...field.tank }, dummies: field.dummies.map(enemy => ({ ...enemy })),
           terrain: [...field.terrain], boosted: field.boosted
         };
@@ -711,11 +722,16 @@
         await Promise.all([loadCatalog(), loadStage()]);
         const character = catalog.characters.find(({ id, enabled }) => enabled && id === saved.characterId);
         const art = await loadCharacterArt(character);
-        const act = saved.map.map((row, index) => row.map(({ column, type }) => ({ floor: index + 1, column, type, next: [] })));
+        const act = saved.map.map((row, index) => row.map(({ column, type }) => ({
+          floor: index + 1, column, type: COMBAT_ROOMS[type] ? type : "battle", next: []
+        })));
         saved.map.forEach((row, index) => row.forEach(({ next }, position) => {
           act[index][position].next = next.map(column => act[index + 1].find(node => node.column === column));
         }));
         const path = saved.path.map((column, index) => act[index].find(node => node.column === column));
+        path.forEach((node, index) => {
+          node.encounterId = saved.encounterIds?.[index] ?? stage.encounters.Normal[index]?.id;
+        });
         const { perks, weapons, items, scrap } = saved.loadout;
         const loadout = {
           perks: new Set(perks), weapons: new Map(weapons.map(([id, state]) => [id, { ...state }])),
@@ -724,9 +740,11 @@
         const restoredRun = { act, path, character, art, hp: saved.hp, loadout };
         if (save.run !== saved || mainPage !== "home" || mode !== "main") return;
         if (saved.combat) {
-          const { column, tank, dummies, terrain, boosted, reward, ...state } = saved.combat;
+          const { column, encounterId, tank, dummies, terrain, boosted, reward, ...state } = saved.combat;
           const node = act[path.length].find(room => room.column === column);
-          const field = createBattleField(character, art, stage.encounters[node.floor - 1], node, loadout, saved.hp);
+          const encounter = encounterForNode(node, path, encounterId);
+          node.encounterId = encounter.id;
+          const field = createBattleField(character, art, encounter, node, loadout, saved.hp);
           Object.assign(field, { tank: { ...tank }, dummies: dummies.map(enemy => ({ ...enemy })), terrain: Float32Array.from(terrain), boosted });
           Object.assign(field.battle, state, { reward: reward && { ...reward } });
           fields.battle = field;
@@ -833,7 +851,7 @@
 
     function mapPosition(node) {
       const x = node.column + .5;
-      const y = ACT_FLOORS + 1.5 - node.floor;
+      const y = run.act.length + .5 - node.floor;
       if (node.type === "boss" || node.floor === 1) return { x, y };
       return {
         x: x + ((node.column * 11 + node.floor * 7) % 5 - 2) * .095,
@@ -863,10 +881,20 @@
       for (const element of highlightedMapElements) element.classList.add("is-highlighted");
     }
 
+    function encounterForNode(node, path, savedId) {
+      const pool = stage.encounters[COMBAT_ROOMS[node.type]];
+      if (savedId) return pool.find(encounter => encounter.id === savedId);
+      if (node.type === "battle" && node.floor <= 2) return pool[node.floor - 1];
+      const seen = new Set(path.map(room => room.encounterId));
+      const unused = pool.filter(encounter => !seen.has(encounter.id));
+      const candidates = unused.length ? unused : pool;
+      return candidates[(node.floor + node.column) % candidates.length];
+    }
+
     function availableBattles() {
       const { act, path } = run;
       const next = path.at(-1)?.next ?? act[0];
-      return next.filter(node => node.type === "battle" && stage.encounters[node.floor - 1]);
+      return next.filter(node => encounterForNode(node, path));
     }
 
     function runMaxHealth(character, loadout) {
@@ -876,13 +904,21 @@
     function renderAct() {
       const { act, path, character, hp, loadout } = run;
       const available = availableBattles();
+      const mapFloors = document.querySelector("#map-floors");
+      mapFloors.parentElement.style.setProperty("--map-floors", act.length);
+      mapFloors.replaceChildren(...act.map((_, index) => {
+        const floor = act.length - index;
+        const label = document.createElement("span");
+        label.textContent = index === 0 ? "B" : String(floor).padStart(2, "0");
+        return label;
+      }));
       hoveredMapNode = undefined;
       focusedMapNode = undefined;
       syncMapHighlight();
       mapNodes.clear();
       const lines = document.createElementNS(SVG_NAMESPACE, "svg");
       lines.classList.add("map-connections");
-      lines.setAttribute("viewBox", `0 0 ${ACT_WIDTH} ${ACT_FLOORS + 1}`);
+      lines.setAttribute("viewBox", `0 0 ${ACT_WIDTH} ${act.length}`);
       lines.setAttribute("preserveAspectRatio", "none");
       lines.setAttribute("aria-hidden", "true");
       mapRoute.replaceChildren(lines);
@@ -892,11 +928,13 @@
           const visited = path.includes(node);
           const { x, y } = mapPosition(node);
           const label = ROOM_LABELS[node.type];
-          const name = node.type === "boss" ? label : `${node.floor}층 ${label} · 경로 ${index + 1}`;
+          const preset = unlocked ? encounterForNode(node, path) : null;
+          const name = preset?.name ? `${node.floor}층 ${label} · ${preset.name}`
+            : node.type === "boss" ? label : `${node.floor}층 ${label} · 경로 ${index + 1}`;
           const element = document.createElement(unlocked ? "button" : "span");
           element.className = "map-node";
           element.style.left = x / ACT_WIDTH * 100 + "%";
-          element.style.top = y / (ACT_FLOORS + 1) * 100 + "%";
+          element.style.top = y / act.length * 100 + "%";
           element.dataset.room = node.type;
           element.append(runIcon(node.type));
           if (visited) element.dataset.result = "✓";
@@ -943,7 +981,7 @@
       actHealth.textContent = `${character.name}  ${hp} / ${runMaxHealth(character, loadout)}`;
       actMessage.textContent = available.length
         ? `진입할 ${available[0].floor}층 전투를 선택하세요${path.length ? ` · 고철 ${loadout.scrap}` : ""}`
-        : `${path.at(-1).floor}층 전투 승리 · 고철 ${loadout.scrap}`;
+        : `1막 클리어 · 고철 ${loadout.scrap}`;
     }
 
     function openActMap() {
@@ -986,7 +1024,7 @@
       }
       const enemies = encounter.enemies.map(({ enemyId, x }) => {
         const definition = stage.enemies[enemyId];
-        return { ...definition, x, hp: definition.health, angle: 141 };
+        return { ...definition, x, hp: definition.health, angle: x < encounter.playerX ? 39 : 141 };
       });
       const maxHp = runMaxHealth(character, loadout);
       const weaponId = readyWeapon(loadout, 1);
@@ -1004,7 +1042,9 @@
       if (mode !== "main" || mainPage !== "map" || !availableBattles().includes(node)) return;
       const { character, art, loadout, hp } = run;
       for (const weapon of loadout.weapons.values()) weapon.readyTurn = 1;
-      const field = createBattleField(character, art, stage.encounters[node.floor - 1], node, loadout, hp);
+      const encounter = encounterForNode(node, run.path);
+      node.encounterId = encounter.id;
+      const field = createBattleField(character, art, encounter, node, loadout, hp);
       fields.battle = field;
       saveRun(field);
       showMainPage("battle");
@@ -1022,7 +1062,7 @@
         const character = catalog.characters.find(character => character.enabled && character.unlockedByDefault);
         if (!character) throw new Error("Preview character unavailable");
         const art = await loadCharacterArt(character);
-        fields.preview ??= createBattleField(character, art, stage.encounters[0]);
+        fields.preview ??= createBattleField(character, art, stage.encounters.Normal[0]);
       } catch {
         previewLoading.textContent = "전투를 불러올 수 없습니다. UI시안 탭을 다시 눌러 주세요.";
         return;
@@ -1066,15 +1106,26 @@
       return changed;
     }
 
-    function shotSpec(weaponId) {
+    function playerEffects(weaponId) {
       const ids = new Set(battle?.loadout.perks);
       if (mode !== "battle") for (const id of activePerks) ids.add(id);
-      return applyShotEffects(catalog.weapons[weaponId], perkEffects(ids, catalog.perks, weaponId), tank.angle, boosted);
+      return perkEffects(ids, catalog.perks, weaponId);
+    }
+
+    function shotSpec(weaponId) {
+      const enemies = dummies.filter(enemy => enemy.hp > 0);
+      const target = enemies.reduce((nearest, enemy) => !nearest || Math.abs(tank.x - enemy.x) < Math.abs(tank.x - nearest.x)
+        ? enemy : nearest, null);
+      return applyShotEffects(catalog.weapons[weaponId], playerEffects(weaponId), tank.angle, boosted, {
+        turn: battle?.turn ?? 1, power: currentPower(), hp: tank.hp, maxHp: tank.maxHp ?? START_TANK.hp,
+        targetDistance: target ? Math.abs(tank.x - target.x) : Infinity,
+        elevation: target ? surfaceAt(target.x) - surfaceAt(tank.x) : 0, enemyCount: enemies.length
+      });
     }
 
     function makeShell(spec, spread, power, shooter = tank) {
       const angle = radians(clamp(shooter.angle + spread, 3, 177));
-      const speed = 120 + 560 * power / 100;
+      const speed = (120 + 560 * power / 100) * (spec.speedMultiplier ?? 1);
       return {
         spec,
         shooter,
@@ -1130,6 +1181,12 @@
       return surfaceAt(target.x) - 13;
     }
 
+    function findShellContact(shell) {
+      const contact = target => target.hp > 0 && (target !== shell.shooter || shell.age > .2) &&
+        Math.hypot(shell.x - target.x, shell.y - targetCenter(target)) < 21 + SHOT_RADIUS;
+      return dummies.find(contact) || (contact(tank) ? tank : null);
+    }
+
     function advanceShell(shell, dt) {
       shell.age += dt;
       if (shell.drillEnd !== undefined) {
@@ -1137,21 +1194,26 @@
         if (shell.y === shell.drillEnd) return { type: "impact", direct: null };
         return null;
       }
+      const ongoing = advanceWeaponMotion(shell, dt, surfaceAt, WORLD_WIDTH, findShellContact);
+      if (ongoing !== undefined) return ongoing;
+      const previousVy = shell.vy;
+      const gravity = GRAVITY * (shell.spec.gravityMultiplier ?? 1);
       shell.x += shell.vx * dt;
-      shell.y += (shell.vy + GRAVITY * dt / 2) * dt;
-      shell.vy += GRAVITY * dt;
+      shell.y += (shell.vy + gravity * dt / 2) * dt;
+      shell.vy += gravity * dt;
       if (shell.x < 0 || shell.x > WORLD_WIDTH || shell.age > 7) return { type: "miss" };
+      const split = weaponApexEvent(shell, previousVy);
+      if (split) return split;
       for (const obstacle of obstacles) {
         if (hitObstacle(shell, obstacle)) return { type: obstacle.type };
       }
 
-      const contact = target => target.hp > 0 && (target !== shell.shooter || shell.age > .2) &&
-        Math.hypot(shell.x - target.x, shell.y - targetCenter(target)) < 21 + SHOT_RADIUS;
-      const direct = dummies.find(contact) || (contact(tank) ? tank : null);
-      if (direct) return { type: "impact", direct };
+      const direct = findShellContact(shell);
+      if (direct) return reactToWeaponContact(shell, direct, surfaceAt) ? null : { type: "impact", direct };
       const surface = surfaceAt(shell.x);
       if (shell.y >= surface) {
         shell.y = surface;
+        if (reactToWeaponContact(shell, null, surfaceAt)) return null;
         if (shell.spec.drill && surface < FLOOR) {
           shell.drillEnd = Math.min(FLOOR, surface + shell.spec.drill.depth);
           shell.drillSurface = surface;
@@ -1168,6 +1230,7 @@
       const effect = { x, y, radius, age: 0, color: spec.color };
       impacts.push(effect);
       volley.impacts++;
+      const reduction = shell.shooter === tank ? 0 : perkAmount(playerEffects(), "incomingDamageReduction");
       // Sample the tank positions before modifying the surface under them.
       for (const target of [...dummies, tank]) {
         if (target.hp === 0) continue;
@@ -1175,8 +1238,11 @@
         const distance = Math.hypot(x - target.x, y - centerY);
         if (target !== direct && distance >= radius) continue;
         const isDirect = target === direct;
-        const damage = isDirect ? spec.damage : Math.max(1, spec.damage * (1 - distance / radius));
-        const applied = Math.min(target.hp, Math.round(damage));
+        const damage = isDirect ? spec.damage * (spec.directDamageMultiplier ?? 1)
+          : spec.damage * (1 - distance / radius) * (spec.splashDamageMultiplier ?? 1);
+        const adjusted = target === tank ? damage * (spec.selfDamageMultiplier ?? 1) - reduction : damage;
+        if (damage <= 0) continue;
+        const applied = Math.min(target.hp, Math.max(1, Math.round(adjusted)));
         const strength = isDirect ? Math.min(1, applied / MAX_IMPACT_DAMAGE) ** .7 : 0;
         target.hp -= applied;
         const labelY = isDirect ? Math.min(centerY - 22, y - 17 - strength * 18) : centerY - 22;
@@ -1190,13 +1256,31 @@
         }
       }
       const carveRadius = spec.carve * radius / spec.radius;
+      let destroyed = false;
       // Connect the underground blast to the entry point in the height field.
-      if (shell.drillSurface !== undefined) {
+      if (carveRadius > 0 && shell.drillSurface !== undefined) {
         for (let depth = shell.drillSurface; depth < y; depth += carveRadius) {
-          if (editTerrain(x, depth, carveRadius, false)) volley.carved = true;
+          destroyed = editTerrain(x, depth, carveRadius, false) || destroyed;
         }
       }
-      if (editTerrain(x, y, carveRadius, false)) volley.carved = true;
+      if (carveRadius > 0) destroyed = editTerrain(x, y, carveRadius, false) || destroyed;
+      if (destroyed) volley.carved = true;
+      if (buildWeaponTerrain(shell, surfaceAt, editTerrain)) volley.built = true;
+      if (shell.shooter === tank) recoverHealth((effect.hit && direct !== tank ? spec.healOnDirect ?? 0 : 0) +
+        (destroyed ? spec.terrainImpactHeal ?? 0 : 0));
+    }
+
+    function recoverHealth(amount) {
+      if (tank.hp > 0 && amount > 0) tank.hp = Math.min(tank.maxHp ?? START_TANK.hp, tank.hp + amount);
+    }
+
+    function syncPracticeHealth() {
+      if (!catalog || (mode !== "test" && mode !== "preview")) return;
+      const character = battle?.character ?? { health: START_TANK.hp };
+      const maximum = maximumHealth(character, playerEffects());
+      const difference = maximum - (tank.maxHp ?? START_TANK.hp);
+      if (tank.hp > 0) tank.hp = clamp(tank.hp + difference, 1, maximum);
+      tank.maxHp = maximum;
     }
 
     function currentPower() {
@@ -1248,7 +1332,7 @@
       continueRun.hidden = save.run?.version !== 1;
       combatScreen.hidden = next === "main";
       const floor = battle?.node?.floor ?? 1;
-      combatTitle.textContent = next === "test" ? "전투 실험실" : `${floor}층 전투`;
+      combatTitle.textContent = next === "test" ? "전투 실험실" : `${floor}층 ${battle?.encounter.name ?? "전투"}`;
       shotStatus.hidden = next !== "test";
       battleTurn.hidden = battleShot.hidden = !battle;
       controls.hidden = next === "main";
@@ -1256,6 +1340,7 @@
       lab.hidden = next !== "test";
       canvas.tabIndex = next === "main" ? -1 : 0;
       canvas.setAttribute("aria-label", battle ? `FortRogue ${floor}층 전장` : "FortRogue 전투 실험실 전장");
+      syncPracticeHealth();
       syncRunLoadout();
       syncBattleReward();
       syncCombatPerks();
@@ -1274,7 +1359,7 @@
       tank.power = currentPower();
       const spec = shotSpec(id);
       launchVolley(spec.spread.map(spread => makeShell(spec, spread, tank.power)));
-      if (battle) spendWeapon(battle.loadout, id, catalog.weapons[id], battle.turn);
+      if (battle) spendWeapon(battle.loadout, id, catalog.weapons[id], battle.turn, perkAmount(playerEffects(id), "cooldownReduction"));
       syncRunLoadout();
       charge = null;
       boosted = false;
@@ -1287,20 +1372,49 @@
       volley = { elapsed: 0, damage: 0, directs: 0, hits: 0, carved: false, impacts: 0 };
     }
 
+    function enemyAttack(enemy) {
+      const pattern = enemy.attackPattern;
+      return pattern?.[(battle.turn - 1) % pattern.length];
+    }
+
     function fireEnemy() {
       const enemy = dummies[battle.enemyIndex];
-      const offset = [-15, 23, 0][(battle.turn - 1) % 3];
-      const targetX = tank.x + offset;
-      const targetY = targetCenter(tank);
-      const time = 1.26 + (enemy.x - targetX) / WORLD_WIDTH * .5;
-      const vy = (targetY - surfaceAt(enemy.x) + TANK_GROUND_GAP + BARREL_HEIGHT) / time - GRAVITY * time / 2;
+      const attack = enemyAttack(enemy);
+      if (attack?.type === "charge") {
+        enemy.chargeTargetX = tank.x;
+        setShotStatus(`${enemy.name} · ${attack.name}`);
+        finishEnemyAction();
+        return;
+      }
+      if (attack?.type === "wall") {
+        const distance = Math.abs(tank.x - enemy.x);
+        const x = enemy.x + Math.sign(tank.x - enemy.x) * Math.min(140, distance / 2);
+        const radius = Math.min(attack.wallRadius, Math.min(distance / 2, 140) - 25);
+        if (radius > 8) editTerrain(x, surfaceAt(x), radius, true);
+        setShotStatus(`${enemy.name} · ${radius > 8 ? attack.name : "방벽 설치 공간 없음"}`);
+        finishEnemyAction();
+        return;
+      }
+      const offset = attack?.aimOffset ?? [-15, 23, 0][(battle.turn - 1) % 3];
+      const targetX = clamp((enemy.chargeTargetX ?? tank.x) + offset, 0, WORLD_WIDTH);
+      const targetY = surfaceAt(targetX) - 13;
+      delete enemy.chargeTargetX;
+      const time = attack?.flightTime ?? (1.26 + Math.abs(enemy.x - targetX) / WORLD_WIDTH * .5);
+      const spec = { ...catalog.weapons[attack?.weaponId ?? enemy.weaponId],
+        damage: attack?.damage ?? enemy.shotDamage, color: enemy.shotColor };
+      const gravity = GRAVITY * (spec.gravityMultiplier ?? 1);
+      const vy = (targetY - surfaceAt(enemy.x) + TANK_GROUND_GAP + BARREL_HEIGHT) / time - gravity * time / 2;
       enemy.angle = Math.atan2(-vy, (targetX - enemy.x) / time) * 180 / Math.PI;
-      const spec = { ...catalog.weapons[enemy.weaponId], damage: enemy.shotDamage, color: enemy.shotColor };
-      const shell = makeShell(spec, 0, 0, enemy);
-      shell.vx = (targetX - shell.x) / time;
-      shell.vy = (targetY - shell.y) / time - GRAVITY * time / 2;
-      launchVolley([shell]);
-      setShotStatus("적 포탄 비행 중");
+      launchVolley(spec.spread.map(spread => {
+        const shell = makeShell(spec, spread, 0, enemy);
+        const rotation = -radians(spread);
+        const vx = (targetX - shell.x) / time;
+        const vy = (targetY - shell.y) / time - gravity * time / 2;
+        shell.vx = vx * Math.cos(rotation) - vy * Math.sin(rotation);
+        shell.vy = vx * Math.sin(rotation) + vy * Math.cos(rotation);
+        return shell;
+      }));
+      setShotStatus(attack ? `${enemy.name} · ${attack.name}` : "적 포탄 비행 중");
     }
 
     function beginInput(token, action) {
@@ -1315,8 +1429,16 @@
     }
 
     function moveTank(distance) {
-      const boundary = battle ? dummies[0].x - 54 : WORLD_WIDTH - 40;
-      if (tank.hp > 0 && !volley) tank.x = clamp(tank.x + distance, 40, boundary);
+      if (!tank.hp || volley) return;
+      let left = 40;
+      let right = WORLD_WIDTH - 40;
+      if (battle) for (const enemy of dummies) {
+        if (!enemy.hp) continue;
+        if (enemy.x < tank.x) left = Math.max(left, Math.min(tank.x, enemy.x + 54));
+        else right = Math.min(right, Math.max(tank.x, enemy.x - 54));
+      }
+      const speed = Math.max(60, 214 + perkAmount(playerEffects(), "moveSpeedBonus"));
+      tank.x = clamp(tank.x + distance * speed / 214, left, right);
     }
 
     function nudge(action) {
@@ -1440,6 +1562,12 @@
       if (enemy) {
         enemyHealth(enemy, enemy.name ?? "더미", enemy.health ?? START_TANK.hp);
       }
+      const intent = battle && !battle.result && enemy?.hp > 0 ? enemyAttack(enemy)?.name : null;
+      enemyIntent.hidden = !intent;
+      if (intent) {
+        const text = `예고 · ${intent}`;
+        if (enemyIntent.textContent !== text) enemyIntent.textContent = text;
+      }
     }
 
     function currentWeaponId() {
@@ -1495,6 +1623,7 @@
           }
           reward.selected = definition.name;
           tank.maxHp = runMaxHealth(battle.character, loadout);
+          tank.hp = Math.min(tank.hp, tank.maxHp);
           saveRun(captureField());
           syncBattleReward();
           syncCombatPerks();
@@ -1552,11 +1681,11 @@
     }
 
     function finishVolley() {
-      const { damage, directs, carved, impacts: hitGround } = volley;
+      const { damage, directs, carved, built, impacts: hitGround } = volley;
       const result = damage > 0
         ? (directs ? "직격" : "폭발 명중") + " · 총 피해 " + damage
         : hitGround ? "착탄 · 피해 없음" : "사격장 밖으로 벗어남";
-      setShotStatus(result + (carved ? " · 지형 파괴" : ""));
+      setShotStatus(result + (carved ? " · 지형 파괴" : "") + (built ? " · 방벽 생성" : ""));
       volley = null;
       if (!battle) return;
 
@@ -1564,10 +1693,12 @@
         held.clear();
         battle.phase = "finished";
         battle.result = tank.hp ? "승리" : "패배";
+        if (tank.hp) recoverHealth(perkAmount(playerEffects(), "victoryHeal"));
         if (mode === "battle") {
           if (tank.hp) {
-            if (stage.rewards.Normal) {
-              battle.reward = rollCombatReward(stage.rewards.Normal, battle.loadout, catalog.perks);
+            const rule = stage.rewards[COMBAT_ROOMS[battle.node.type]];
+            if (rule) {
+              battle.reward = rollCombatReward(rule, battle.loadout, catalog.perks);
               battle.loadout.scrap += battle.reward.scrap;
             }
             saveRun(captureField());
@@ -1583,16 +1714,21 @@
         battle.enemyIndex = dummies.findIndex(enemy => enemy.hp > 0);
         battle.enemyDelay = .9;
       } else {
-        const nextEnemy = dummies.findIndex((enemy, index) => index > battle.enemyIndex && enemy.hp > 0);
-        if (nextEnemy === -1) {
-          battle.phase = "player";
-          battle.turn++;
-          syncRunLoadout();
-          if (mode === "battle") saveRun(captureField());
-        } else {
-          battle.enemyIndex = nextEnemy;
-          battle.enemyDelay = .9;
-        }
+        finishEnemyAction();
+      }
+    }
+
+    function finishEnemyAction() {
+      const nextEnemy = dummies.findIndex((enemy, index) => index > battle.enemyIndex && enemy.hp > 0);
+      if (nextEnemy === -1) {
+        battle.phase = "player";
+        battle.turn++;
+        recoverHealth(perkAmount(playerEffects(), "turnHeal"));
+        syncRunLoadout();
+        if (mode === "battle") saveRun(captureField());
+      } else {
+        battle.enemyIndex = nextEnemy;
+        battle.enemyDelay = .9;
       }
     }
 
@@ -1600,10 +1736,16 @@
       volley.elapsed += dt;
       while (volley.elapsed >= SHELL_STEP && shotQueue.length > 0) {
         volley.elapsed -= SHELL_STEP;
+        const spawned = [];
         shotQueue = shotQueue.filter(shell => {
           const event = advanceShell(shell, SHELL_STEP);
           if (event?.type === "impact") {
             resolveImpact(shell, event.direct);
+            spawned.push(...weaponImpactChildren(shell));
+            return false;
+          }
+          if (event?.type === "split") {
+            spawned.push(...event.shells);
             return false;
           }
           if (event?.type === "miss") return false;
@@ -1613,6 +1755,7 @@
           }
           return true;
         });
+        shotQueue.push(...spawned);
       }
       if (shotQueue.length === 0) finishVolley();
     }
@@ -1753,9 +1896,9 @@
       context.drawImage(art.hull, -32, -29, 64, 32);
     }
 
-    function drawTank(x, angle, { large = false, dummy = false, hp = 100, maxHp = 100, art, showHealth = true, impact } = {}) {
+    function drawTank(x, angle, { large = false, dummy = false, boss = false, hp = 100, maxHp = 100, art, showHealth = true, impact } = {}) {
       const y = large ? GROUND : surfaceAt(x);
-      const accent = dummy ? "#ff9d9a" : "#6debd8";
+      const accent = boss ? "#ffbb78" : dummy ? "#ff9d9a" : "#6debd8";
       const scale = large ? 1.8 : 1;
       ctx.save();
       ctx.translate(x, y - TANK_GROUND_GAP);
@@ -1781,8 +1924,8 @@
         drawCharacterArt(ctx, art, angle);
         ctx.shadowBlur = 0;
       } else {
-        const light = dummy ? "#ffccc0" : "#abffed";
-        const metal = dummy ? "#9f505c" : "#307b7d";
+        const light = boss ? "#ffdcad" : dummy ? "#ffccc0" : "#abffed";
+        const metal = boss ? "#8b573e" : dummy ? "#9f505c" : "#307b7d";
         ctx.lineWidth = 1.25;
         ctx.lineJoin = "round";
         ctx.shadowColor = accent;
@@ -1798,7 +1941,9 @@
         ctx.restore();
 
         fillShape([[-23, -12], [-17, -20], [14, -20], [24, -12]], metal, light);
-        fillShape([[-11, -20], [-6, -26], [8, -26], [13, -20]], metal, light);
+        const turret = boss ? [[-17, -20], [-13, -29], [-6, -26], [7, -26], [13, -29], [17, -20]]
+          : [[-11, -20], [-6, -26], [8, -26], [13, -20]];
+        fillShape(turret, metal, light);
       }
       ctx.restore();
       if (!large && showHealth) {
@@ -1849,7 +1994,7 @@
       const preview = makeShell(spec, 0, currentPower());
       for (let i = 1; i < 188; i++) {
         const event = advanceShell(preview, SHELL_STEP);
-        if (event?.type === "impact" || event?.type === "miss") break;
+        if (event?.type === "impact" || event?.type === "miss" || event?.type === "split") break;
         if (i % 13 === 0) {
           ctx.globalAlpha = .9 - i / 188 * .62;
           circle(preview.x, preview.y, 2.1, charge || boosted ? "#ffdf86" : "#9bffec");
@@ -2035,12 +2180,26 @@
         return;
       }
       for (const obstacle of obstacles) drawObstacle(obstacle);
+      if (battle && !battle.result) for (const enemy of dummies) {
+        if (!enemy.hp || enemy.chargeTargetX === undefined) continue;
+        const x = enemy.chargeTargetX;
+        const y = surfaceAt(x) - 10;
+        const radius = catalog.weapons[enemyAttack(enemy)?.weaponId ?? enemy.weaponId].radius;
+        ctx.save();
+        ctx.strokeStyle = "#ffac8d";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.ellipse(x, y, radius, 11, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (canAim() && currentWeaponId() && tool === "aim" && !volley && !jetpack && tank.hp > 0) drawAim();
       drawTank(tank.x, tank.angle, { hp: tank.hp, art: battle?.art, showHealth: false,
         impact: impacts.findLast(effect => effect.hit?.target === tank) });
-      const showTargetHealth = mode === "test" && dummies.length > 1;
+      const showTargetHealth = dummies.filter(dummy => dummy.hp > 0).length > 1;
       for (const dummy of dummies) drawTank(dummy.x, dummy.angle ?? 141,
-        { dummy: true, hp: dummy.hp, showHealth: showTargetHealth,
+        { dummy: true, boss: dummy.boss, hp: dummy.hp, maxHp: dummy.health ?? START_TANK.hp, showHealth: showTargetHealth && dummy.hp > 0,
           impact: impacts.findLast(effect => effect.hit?.target === dummy) });
       for (const shell of shotQueue) drawProjectile(shell);
       for (const impact of impacts) drawImpact(impact);
@@ -2281,10 +2440,10 @@
     });
 
     const mapLegend = document.querySelector("#map-legend");
-    for (const [type, label] of Object.entries(ROOM_LABELS)) {
+    for (const type of Object.keys(COMBAT_ROOMS)) {
       const item = document.createElement("li");
       item.dataset.room = type;
-      item.append(runIcon(type), label);
+      item.append(runIcon(type), ROOM_LABELS[type]);
       mapLegend.append(item);
     }
     for (const [id, top] of [["map-to-boss", true], ["map-to-start", false]]) {
@@ -2332,12 +2491,6 @@
       event.preventDefault();
       suppressMapClick = false;
     }, true);
-    const mapFloors = document.querySelector("#map-floors");
-    for (let floor = ACT_FLOORS + 1; floor >= 1; floor--) {
-      const label = document.createElement("span");
-      label.textContent = floor > ACT_FLOORS ? "B" : String(floor).padStart(2, "0");
-      mapFloors.append(label);
-    }
 
     document.querySelector("#reset").addEventListener("click", () => {
       clearInput();
@@ -2352,6 +2505,7 @@
       boosted = false;
       portalNumber = 1;
       shotStatus.textContent = "발사 준비";
+      syncPracticeHealth();
       chooseTool("aim");
       canvas.focus({ preventScroll: true });
     });
@@ -2362,7 +2516,9 @@
     perkOptions.addEventListener("change", ({ target: input }) => {
       if (input.checked) activePerks.add(input.value);
       else activePerks.delete(input.value);
+      syncPracticeHealth();
       syncCombatPerks();
+      syncControls();
       render();
     });
     weaponSelect.addEventListener("change", render);
