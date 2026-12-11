@@ -1,3 +1,80 @@
+// Family numbers match the rows in docs/SHELLSHOCK_CONTENT_MAPPING.md.
+const namedWeaponReferences = {
+  shell: 1, heavy: 1, scatter: 2, "fan-barrage": 2, skipshot: 3, ricochet: 3,
+  drill: 4, "deep-drill": 4, creeper: 8, roller: 8, airburst: 10, cluster: 11,
+  needle: 13, thunderhead: 20, quake: 23, bulwark: 31, levee: 31, sticky: 61
+};
+
+function weaponReference(id) {
+  const numberedFamily = /^ordnance-(\d+)(?:-\d+)?$/.exec(id);
+  return shellShockReferenceFamilies[(namedWeaponReferences[id] ?? Number(numberedFamily?.[1])) - 1];
+}
+
+function weaponPattern(id, reference = weaponReference(id)) {
+  return id === "thunderhead" ? "electric" : reference?.pattern;
+}
+
+const weaponHeadPaths = Object.fromEntries(Object.entries(ordnanceOutlines).map(([shape, points]) => [
+  shape, "M" + points.map(point => point.join(" ")).join("L") + "Z"
+]));
+Object.assign(weaponHeadPaths, {
+  wheel: "M1 0A1 1 0 1 0-1 0A1 1 0 1 0 1 0ZM0-.82V.82M-.72 .42 .72-.42M-.72-.42 .72 .42",
+  ring: "M1 0A1 1 0 1 0-1 0A1 1 0 1 0 1 0ZM.48 0A.48 .48 0 1 0-.48 0A.48 .48 0 1 0 .48 0Z",
+  vortex: "M.98 .15A1 1 0 1 0-.98-.1A.72 .72 0 1 0 .36-.5A.39 .39 0 1 0 .12 .32",
+  orb: "M1 0A1 1 0 1 0-1 0A1 1 0 1 0 1 0Z",
+  numbers: "M-.84-.8H.26L.84-.22V.8H-.84ZM-.4-.25H.42M-.4 .28H.42",
+  pellet: "M1.25 0 .4 .6-.85 .6-1.14 0-.85-.6.4-.6Z"
+});
+const weaponHeadShapes = Object.fromEntries(Object.entries(weaponHeadPaths).map(([id, path]) => [id, new Path2D(path)]));
+const weaponMotionGlyphs = {
+  streak: "M5 28 14 22M7 34 18 26",
+  dash: "M4 28 8 26m4-2 4-2m-9 12 5-2",
+  dot: "M5 29h.2m5-2h.2m5-2h.2M7 35h.2",
+  spark: "M8 23v10m-5-5h10m3 3v5m-2.5-2.5h5",
+  smoke: "M4 33c-4-5 6-7 8-4 1-5 4-7 8-7",
+  liquid: "M5 27q4 4 8 0m-8 6q4 4 8 0t8 0"
+};
+
+function createOrdnanceIcons(weapons, standardIcons, namespace) {
+  const icons = {};
+  const variants = new Map();
+  for (const [id, weapon] of Object.entries(weapons)) {
+    if (standardIcons[id]) continue;
+    const reference = weaponReference(id);
+    const [trail] = ordnancePatterns.get(reference?.pattern) ?? ["streak"];
+    const glyph = ["foam", "bubble"].includes(trail) ? "liquid" : trail;
+    const head = reference?.shell ?? ({ drill: "drill", roller: "wheel", precision: "needle",
+      cluster: "rhombus", terrain: "brick", fuse: "grenade", strike: "beacon", salvo: "pellet" })[weapon.family] ?? "orb";
+    const key = head + "/" + glyph;
+    const variant = variants.get(key) ?? 0;
+    variants.set(key, variant + 1);
+
+    const icon = document.createElementNS(namespace, "svg");
+    icon.classList.add("run-icon");
+    icon.setAttribute("viewBox", "0 0 40 40");
+    icon.setAttribute("aria-hidden", "true");
+    const motion = document.createElementNS(namespace, "path");
+    motion.setAttribute("d", weaponMotionGlyphs[glyph]);
+    const silhouette = document.createElementNS(namespace, "path");
+    silhouette.setAttribute("d", weaponHeadPaths[head] ?? weaponHeadPaths.orb);
+    silhouette.setAttribute("transform", "translate(24 16) rotate(-28) scale(8.6)");
+    silhouette.setAttribute("vector-effect", "non-scaling-stroke");
+    silhouette.setAttribute("fill", "currentColor");
+    silhouette.setAttribute("fill-opacity", ".26");
+    silhouette.setAttribute("fill-rule", "evenodd");
+    icon.append(motion, silhouette);
+    if (variant) {
+      const detail = document.createElementNS(namespace, "path");
+      const notchPositions = [21, 25, 29, 33];
+      detail.setAttribute("d", notchPositions.filter((_, index) => variant & (1 << index))
+        .map(x => `M${x} 34v-4`).join(""));
+      icon.append(detail);
+    }
+    icons[id] = icon;
+  }
+  return icons;
+}
+
 const weaponTrails = {
   scatter: { width: 2.6, radius: 2.9 },
   heavy: { width: 5.2, radius: 5.8 },
@@ -18,9 +95,14 @@ function weaponVisualDot(ctx, x, y, radius) {
 function drawWeaponProjectile(ctx, shell, reducedMotion) {
   const { x, y, age, trail, spec, childOf, roll, fuse } = shell;
   const { color, weaponId } = spec;
+  const reference = weaponReference(weaponId);
+  const pattern = weaponPattern(weaponId, reference);
+  const [trailStyle] = ordnancePatterns.get(pattern) ?? ["dot"];
+  const liquidTrail = trailStyle === "foam" || trailStyle === "bubble";
+  const particleTrail = liquidTrail || trailStyle === "smoke" || trailStyle === "spark";
   const { width, radius, dotted } = childOf
-    ? { width: childOf === "skyStrike" ? 2.3 : 2.1, radius: 2.7 }
-    : weaponTrails[weaponId] ?? { width: 2.8, radius: 3.9, dotted: true };
+    ? { width: 2.2, radius: 2.7 }
+    : weaponTrails[weaponId] ?? { width: trailStyle === "streak" ? 3.3 : 2.8, radius: 4.4, dotted: trailStyle === "dot" };
   ctx.save();
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
@@ -34,7 +116,8 @@ function drawWeaponProjectile(ctx, shell, reducedMotion) {
     ctx.arc(x, y, 10, -Math.PI / 2, (-.5 + remaining * 2) * Math.PI);
     ctx.stroke();
     ctx.globalAlpha = reducedMotion ? 1 : .6 + .4 * Math.cos(remaining ** 2 * 19);
-    weaponVisualDot(ctx, x, y, 4 + (1 - remaining) * 1.4);
+    ctx.translate(x, y);
+    drawWeaponHead(ctx, reference?.shell, 4 + (1 - remaining) * 1.4, 0);
     ctx.restore();
     return;
   }
@@ -43,9 +126,21 @@ function drawWeaponProjectile(ctx, shell, reducedMotion) {
   for (const [index, point] of trail.entries()) {
     const strength = (index + 1) / (trail.length + 1);
     ctx.globalAlpha = strength * (roll ? .58 : .76);
-    if (dotted && !roll && shell.drillEnd === undefined) {
+    if (particleTrail && !roll && shell.drillEnd === undefined) {
+      if (index % 2) continue;
+      const size = width * (trailStyle === "smoke" ? 1.7 - strength : .55 + strength * .5);
+      const lift = trailStyle === "smoke" && !reducedMotion ? (1 - strength) * 9 : 0;
+      ctx.globalAlpha *= trailStyle === "smoke" ? .38 : .78;
+      if (liquidTrail) {
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(point.x, point.y, size, 0, Math.PI * 2);
+        ctx.stroke();
+      } else weaponVisualDot(ctx, point.x, point.y - lift, size);
+    } else if (dotted && !roll && shell.drillEnd === undefined) {
       weaponVisualDot(ctx, point.x, point.y, (.28 + strength * .42) * width);
     } else {
+      if (trailStyle === "dash" && !roll && shell.drillEnd === undefined && index % 3 === 0) continue;
       const next = trail[index + 1] ?? shell;
       ctx.lineWidth = (.3 + .7 * strength) * (roll ? 2 + downhillSpeed * 1.9 : width);
       const lift = roll ? 1.5 + downhillSpeed * 1.7 : 0;
@@ -57,7 +152,19 @@ function drawWeaponProjectile(ctx, shell, reducedMotion) {
   }
   ctx.globalAlpha = 1;
 
-  if (childOf === "skyStrike") {
+  if (pattern === "laser") {
+    const origin = shell.beamOrigin ?? { x: shell.launchX, y: shell.launchY };
+    ctx.globalAlpha = .75;
+    ctx.lineWidth = 4.2;
+    ctx.beginPath();
+    ctx.moveTo(origin.x, origin.y);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.strokeStyle = "#fff9df";
+    ctx.lineWidth = 1.25;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  } else if (childOf === "skyStrike" && pattern === "electric") {
     ctx.globalAlpha = .66;
     ctx.lineWidth = 1.7;
     ctx.beginPath();
@@ -107,11 +214,25 @@ function drawWeaponProjectile(ctx, shell, reducedMotion) {
     ctx.fillStyle = "#fff9df";
     ctx.fillRect(1, -.7, 7, 1.4);
   } else {
+    drawWeaponHead(ctx, reference?.shell, radius, Math.atan2(shell.vy, shell.vx));
+  }
+  ctx.restore();
+}
+
+function drawWeaponHead(ctx, head, radius, angle) {
+  const shape = weaponHeadShapes[head];
+  if (!shape) {
     weaponVisualDot(ctx, 0, 0, radius);
     ctx.fillStyle = "#fff9df";
     weaponVisualDot(ctx, 0, 0, radius * .65);
+    return;
   }
-  ctx.restore();
+  ctx.rotate(angle);
+  ctx.scale(radius, radius);
+  ctx.fill(shape, "evenodd");
+  ctx.lineWidth = 1 / radius;
+  ctx.strokeStyle = "#fff9df";
+  ctx.stroke(shape);
 }
 
 function sampleWeaponSurface(terrain, x, y, radius) {
@@ -120,6 +241,88 @@ function sampleWeaponSurface(terrain, x, y, radius) {
   const right = Math.min(terrain.width, x + radius);
   for (let px = left; px <= right; px += 4) points.push([px, terrain.surface(px, y)]);
   return points;
+}
+
+function drawWeaponImpactAccent(ctx, { x, y, age, radius, color, impactStyle, linkFrom, beamFrom, motion, type }, reducedMotion) {
+  if (age >= .48 || (type && impactStyle !== "fire")) return;
+  if ((!impactStyle || impactStyle === "kinetic") && !beamFrom && !linkFrom && motion !== "pull") return;
+  const progress = age / .48;
+  const fade = 1 - progress;
+  const travel = reducedMotion ? .45 : 1 - fade ** 2;
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.strokeStyle = ctx.fillStyle = color;
+  ctx.lineCap = "round";
+  ctx.lineWidth = 1.8;
+  ctx.globalAlpha = fade * .8;
+  if (beamFrom) {
+    ctx.beginPath();
+    ctx.moveTo(beamFrom.x - x, beamFrom.y - y);
+    ctx.lineTo(0, 0);
+    ctx.lineWidth = 7 * fade;
+    ctx.stroke();
+    ctx.strokeStyle = "#fff9df";
+    ctx.lineWidth = 1.5 * fade;
+    ctx.stroke();
+  } else if (linkFrom) {
+    const dx = linkFrom.x - x;
+    const dy = linkFrom.y - y;
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let i = 1; i < 7; i++) ctx.lineTo(dx * i / 7, dy * i / 7 + (i % 2 ? -9 : 9) * fade);
+    ctx.lineTo(dx, dy);
+    ctx.shadowColor = color;
+    ctx.shadowBlur = 8;
+    ctx.lineWidth = 3.8;
+    ctx.stroke();
+    ctx.strokeStyle = "#fff9df";
+    ctx.lineWidth = 1.2;
+    ctx.stroke();
+  } else if (motion === "pull") {
+    for (let arm = 0; arm < 3; arm++) {
+      ctx.beginPath();
+      for (let i = 0; i <= 12; i++) {
+        const unit = i / 12;
+        const angle = arm * 2 * Math.PI / 3 + unit * 2.3 + travel * 2.7;
+        const distance = radius * (1.13 - travel * .55) * (.16 + unit * .84);
+        ctx.lineTo(Math.cos(angle) * distance, Math.sin(angle) * distance * .65);
+      }
+      ctx.stroke();
+    }
+  } else if (impactStyle === "shock") {
+    for (const offset of [0, .19]) {
+      const wave = travel - offset;
+      if (wave <= 0) continue;
+      ctx.globalAlpha = fade * .78 * (1 - offset);
+      ctx.beginPath();
+      ctx.arc(0, 0, radius * (.23 + wave * 1.1), 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  } else if (impactStyle === "fire" || impactStyle === "liquid" || impactStyle === "spark" || impactStyle === "dust") {
+    const spread = radius * (.26 + travel * .74);
+    const groundAccent = impactStyle === "fire" || impactStyle === "dust";
+    for (let i = 0; i < 9; i++) {
+      const phase = (i / 8) * (groundAccent ? Math.PI : 2 * Math.PI);
+      const distance = spread * (.48 + (i % 3) * .26);
+      const px = Math.cos(phase) * distance;
+      const py = -Math.sin(phase) * distance * (groundAccent ? .52 : 1);
+      const size = 2 + (i % 3);
+      ctx.beginPath();
+      if (impactStyle === "liquid") {
+        ctx.ellipse(px, py - 3, size * .65, size, phase, 0, 2 * Math.PI);
+      } else if (impactStyle === "spark") {
+        ctx.moveTo(px - size, py);
+        ctx.lineTo(px + size, py);
+        ctx.moveTo(px, py - size);
+        ctx.lineTo(px, py + size);
+      } else {
+        ctx.moveTo(px, py);
+        ctx.lineTo(px + Math.cos(phase) * size, py - size * (impactStyle === "fire" ? 3 : 1.4));
+      }
+      ctx.stroke();
+    }
+  }
+  ctx.restore();
 }
 
 function drawWeaponEffect(ctx, effect, reducedMotion, skyY) {
@@ -137,7 +340,7 @@ function drawWeaponEffect(ctx, effect, reducedMotion, skyY) {
   ctx.globalAlpha = fade;
 
   if (type === "quake") {
-    const distance = radius * (.19 + .81 * (1 - (1 - motion) ** 2));
+    const distance = (effect.waveSpan ?? radius) * (.19 + .81 * (1 - (1 - motion) ** 2));
     for (const side of [-1, 1]) {
       for (const offset of [0, 11, 22]) {
         const front = distance - offset;
@@ -178,6 +381,26 @@ function drawWeaponEffect(ctx, effect, reducedMotion, skyY) {
     ctx.lineTo(size + 4, -2);
     ctx.moveTo(0, -18);
     ctx.lineTo(0, -7);
+    ctx.stroke();
+    ctx.globalAlpha = fade * .75;
+    for (const [px, py] of effect.marks ?? []) {
+      ctx.beginPath();
+      ctx.ellipse(px - x, py - y - 3, 8 + motion * 5, 3 + motion, 0, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  } else if (type === "column") {
+    const height = Math.max(60, y - skyY);
+    const width = Math.max(4, radius * (.18 + motion * .15));
+    const beam = ctx.createLinearGradient(0, -height, 0, 0);
+    beam.addColorStop(0, "transparent");
+    beam.addColorStop(.4, color);
+    beam.addColorStop(1, "#fffdf0");
+    ctx.fillStyle = beam;
+    ctx.globalAlpha = fade ** 2 * .7;
+    ctx.fillRect(-width / 2, -height, width, height);
+    ctx.globalAlpha = fade * .9;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, width + radius * motion, 4 + 4 * motion, 0, 0, 2 * Math.PI);
     ctx.stroke();
   } else if (type === "lightning") {
     const height = Math.max(75, y - skyY);

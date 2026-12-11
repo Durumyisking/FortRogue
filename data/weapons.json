@@ -323,8 +323,8 @@
     "damage": 20, "radius": 41, "carve": 25, "spread": [-6,-3,0,3,6], "color": "#87bdff"
   },
   "ordnance-063": {
-    "name": "상공 빗방울탄", "description": "넓은 구역 상공에서 후속탄 낙하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
-    "radius": 44, "carve": 28, "spread": [0], "color": "#87bdff", "projectile": {"type": "skyStrike", "offsets": [-214.5,-175.5,-136.5,-97.5,-58.5,-19.5,19.5,58.5,97.5,136.5,175.5,214.5], "verticalSpeed": 290, "damageMultiplier": 0.5340489990004039, "radiusMultiplier": 0.68, "height": 249}
+    "name": "상공 빗방울탄", "description": "넓은 구역에 후속탄이 차례로 쏟아짐", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
+    "radius": 44, "carve": 28, "spread": [0], "color": "#87bdff", "projectile": {"type": "skyStrike", "offsets": [-214.5,-175.5,-136.5,-97.5,-58.5,-19.5,19.5,58.5,97.5,136.5,175.5,214.5], "verticalSpeed": 290, "damageMultiplier": 0.5340489990004039, "radiusMultiplier": 0.68, "height": 249, "interval": 0.047}
   },
   "ordnance-064": {
     "name": "고무 다발탄", "description": "지형에 닿을 때 튕긴 뒤 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
@@ -363,8 +363,8 @@
     "radius": 38, "carve": 22, "spread": [0], "color": "#c8a9ff", "action": {"type": "scatterBlast", "count": 8, "spacing": 44, "damageMultiplier": 0.39}
   },
   "ordnance-072": {
-    "name": "종렬 융단탄", "description": "탄착점 상공에서 후속탄 낙하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
-    "radius": 41, "carve": 25, "spread": [0], "color": "#efae88", "projectile": {"type": "skyStrike", "offsets": [-72,-48,-24,0,24,48,72], "verticalSpeed": 275, "damageMultiplier": 0.6992342750670704, "radiusMultiplier": 0.68, "height": 231}
+    "name": "종렬 융단탄", "description": "탄착점 주변을 한쪽에서부터 차례로 폭격", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
+    "radius": 41, "carve": 25, "spread": [0], "color": "#efae88", "projectile": {"type": "skyStrike", "offsets": [-72,-48,-24,0,24,48,72], "verticalSpeed": 275, "damageMultiplier": 0.6992342750670704, "radiusMultiplier": 0.68, "height": 231, "interval": 0.09}
   },
   "ordnance-073": {
     "name": "해풍 투하정", "description": "비행하면서 아래로 후속탄 투하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
@@ -516,7 +516,7 @@
   },
   "ordnance-110": {
     "name": "부식성 낙우탄", "description": "넓은 구역 상공에서 후속탄 낙하", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
-    "radius": 35, "carve": 19, "spread": [0], "color": "#b9e980", "projectile": {"type": "skyStrike", "offsets": [-214.5,-175.5,-136.5,-97.5,-58.5,-19.5,19.5,58.5,97.5,136.5,175.5,214.5], "verticalSpeed": 245, "damageMultiplier": 0.5340489990004039, "radiusMultiplier": 0.68, "height": 195}, "burn": {"turns": 2, "damage": 8}
+    "radius": 35, "carve": 19, "spread": [0], "color": "#b9e980", "projectile": {"type": "skyStrike", "offsets": [-214.5,-175.5,-136.5,-97.5,-58.5,-19.5,19.5,58.5,97.5,136.5,175.5,214.5], "verticalSpeed": 245, "damageMultiplier": 0.5340489990004039, "radiusMultiplier": 0.68, "height": 195, "interval": 0.052}, "burn": {"turns": 2, "damage": 8}
   },
   "ordnance-111": {
     "name": "방사 꽃잎탄", "description": "착탄 주위를 원형으로 순차 폭발", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
@@ -716,7 +716,7 @@
   },
   "ordnance-158": {
     "name": "유독 이슬탄", "description": "넓은 구역 상공에서 후속탄 낙하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
-    "radius": 44, "carve": 28, "spread": [0], "color": "#b9e980", "projectile": {"type": "skyStrike", "offsets": [-117,-78,-39,0,39,78,117], "verticalSpeed": 290, "damageMultiplier": 0.6992342750670704, "radiusMultiplier": 0.68, "height": 249}, "burn": {"turns": 2, "damage": 6}
+    "radius": 44, "carve": 28, "spread": [0], "color": "#b9e980", "projectile": {"type": "skyStrike", "offsets": [-117,-78,-39,0,39,78,117], "verticalSpeed": 290, "damageMultiplier": 0.6992342750670704, "radiusMultiplier": 0.68, "height": 249, "interval": 0.069}, "burn": {"turns": 2, "damage": 6}
   },
   "ordnance-159": {
     "name": "탄성 격구탄", "description": "지형에 닿을 때 튕긴 뒤 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,

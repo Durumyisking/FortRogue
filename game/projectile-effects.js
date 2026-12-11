@@ -170,7 +170,9 @@ function weaponImpactChildren(shell, terrain, direct, targets) {
     const nearby = targets.filter(target => target.hp > 0 && target !== direct && target !== shell.shooter &&
       Math.abs(target.x - shell.x) < action.range).sort((left, right) => Math.abs(left.x - shell.x) - Math.abs(right.x - shell.x));
     nearby.slice(0, action.count).forEach((target, i) => {
-      children.push(impactChild(shell, target.x, target.y - 13, .12 * (i + 1), action.damageMultiplier, target));
+      const child = impactChild(shell, target.x, target.y - 13, .12 * (i + 1), action.damageMultiplier, target);
+      child.linkFrom = { x: shell.x, y: shell.y };
+      children.push(child);
     });
   }
   for (let i = 0; i < (shell.spec.extraBlasts ?? 0); i++) {
@@ -187,11 +189,12 @@ function weaponImpactChildren(shell, terrain, direct, targets) {
     })));
   }
   if (effect?.type === "skyStrike") {
-    children.push(...effect.offsets.map(offset => weaponChild(shell, effect, {
+    children.push(...effect.offsets.map((offset, index) => weaponChild(shell, effect, {
       x: shell.x + offset,
       y: shell.y - effect.height,
       vx: 0,
       vy: effect.verticalSpeed,
+      startDelay: index * (effect.interval ?? 0),
       childOf: "skyStrike"
     })));
   }

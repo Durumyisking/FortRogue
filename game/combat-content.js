@@ -152,6 +152,8 @@ function matchesShotCondition(condition, weapon, shot) {
     within(shot.enemyCount, condition.minEnemies, condition.maxEnemies) &&
     (!condition.turnCycle || shot.turn % condition.turnCycle.every === condition.turnCycle.remainder) &&
     (!condition.usage || weapon.usage.type === condition.usage) &&
+    (condition.minProjectiles === undefined || weapon.spread.length >= condition.minProjectiles) &&
+    (!condition.projectileType || weapon.projectile?.type === condition.projectileType) &&
     (!condition.plainShell || (weapon.spread.length === 1 && !weapon.projectile && !weapon.drill));
 }
 
@@ -287,23 +289,32 @@ function rollCombatReward(rule, loadout, { perks, weapons, items }, stats, rando
   }
   const count = rule.pickCount + perkAmount(effects, "rewardChoices");
   const candidates = [...options.values()];
-  const choices = drawRewardCards([...candidates], count, random);
+  const guaranteedPerks = drawRewardCards(candidates.filter(card => card.type === "perk"), Math.min(2, count), random);
+  const picked = new Set(guaranteedPerks.map(card => card.id));
+  const choices = guaranteedPerks.concat(drawRewardCards(
+    candidates.filter(card => card.type !== "perk" || !picked.has(card.id)), count - guaranteedPerks.length, random
+  ));
   if (weaponPerks.length && choices.length && random() < (rule.weaponPerkChance ?? .08)) {
     const group = weaponPerks[Math.floor(random() * weaponPerks.length)];
-    choices[Math.floor(random() * choices.length)] = drawRewardCards([...group], 1, random)[0];
+    const perkSlots = choices.flatMap((choice, index) => choice.type === "perk" ? [index] : []);
+    const index = perkSlots.length ? perkSlots[Math.floor(random() * perkSlots.length)] : Math.floor(random() * choices.length);
+    choices[index] = drawRewardCards([...group], 1, random)[0];
   }
   if (!rule.weaponDrop) return { scrap, choices };
 
   const atCapacity = loadout.weapons.filter(Boolean).length >= weaponSlotLimit(loadout, perks);
   const arsenal = weaponPerks.flat();
+  const unlocked = [];
   if (!atCapacity) {
     const available = Object.entries(weapons).filter(([id]) => id !== "shell" && !ownedWeapons.has(id));
     const weight = available.length ? (arsenal.length ? 8 / available.length : 1) : 0;
     for (const [id, weapon] of available) {
       const rank = Math.max(0, raritiesByRank.indexOf(weapon.rarity));
-      arsenal.push({ type: "weapon", id, weight: weight * Math.max(0, (1 + rank * stats.rarityBonus / 100)) / (1 + rank * .18) });
+      unlocked.push({ type: "weapon", id, weight: weight * Math.max(0, (1 + rank * stats.rarityBonus / 100)) / (1 + rank * .18) });
     }
   }
-  const weaponChoices = drawRewardCards(arsenal.length ? arsenal : candidates, count, random);
+  const weaponChoices = drawRewardCards(unlocked, Math.min(1, count), random);
+  const remaining = arsenal.concat(unlocked);
+  weaponChoices.push(...drawRewardCards(remaining.length ? remaining : candidates, count - weaponChoices.length, random));
   return weaponChoices.length ? { scrap, choices: weaponChoices, pendingTrait: true } : { scrap, choices };
 }

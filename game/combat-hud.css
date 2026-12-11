@@ -471,28 +471,38 @@
   background: #0d1c2af5;
   overscroll-behavior: contain;
 }
-.lab-tools h2 { margin: 0 0 8px; font-size: 14px; }
-.lab-tool-heading { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
-.lab-tool-heading h2 { margin: 0; }
+.lab-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+.lab-tabs button[aria-pressed="true"] { border-color: #5c9e96; background: #1a363d; color: var(--hud-mint); }
+.lab-tool-heading { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+#restore-targets { width: 100%; margin-top: 8px; }
 .lab-tools .soft { min-height: 36px; font-size: 12px; touch-action: manipulation; }
 .placement-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
 .placement-grid .soft { padding: 4px 7px; }
 .placement-grid .soft[aria-pressed="true"] { border-color: #5c9e96; background: #1a363d; color: var(--hud-mint); }
 .perk-options { display: grid; gap: 5px; }
-.perk-options label {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  align-items: center;
-  gap: 2px 8px;
-  padding: 7px;
-  border: 1px solid #2c3d52;
-  border-radius: 4px;
+.perk-options summary {
+  padding: 7px 5px;
+  color: var(--hud-mint);
   font-size: 12px;
   cursor: pointer;
 }
-.perk-options label:has(input:checked) { border-color: #5c9e96; background: #1a363d; }
-.perk-options input { margin: 0; width: 16px; height: 16px; accent-color: var(--hud-mint); }
-.perk-options .perk-effect { grid-column: 2; color: var(--hud-muted); }
+.perk-options button {
+  display: grid;
+  gap: 3px;
+  width: 100%;
+  margin-bottom: 5px;
+  padding: 7px;
+  border: 1px solid #2c3d52;
+  border-radius: 4px;
+  background: #132334;
+  color: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+}
+.perk-options button[aria-pressed="true"] { border-color: #5c9e96; background: #1a363d; }
+.perk-options button[aria-pressed="true"] strong { color: var(--hud-mint); }
+.perk-options .perk-effect { color: var(--hud-muted); }
 .loadout-slots {
   display: flex;
   align-items: center;

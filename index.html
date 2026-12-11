@@ -520,9 +520,12 @@
               <span></span>
             </div>
             <aside class="lab-tools" id="lab-tools" aria-label="실험실 설정" hidden>
-              <div>
+              <div class="lab-tabs" role="group" aria-label="실험실 설정 항목">
+                <button class="soft" id="lab-placement-tab" type="button" aria-controls="lab-placement" aria-pressed="true">배치 도구</button>
+                <button class="soft" id="lab-perks-tab" type="button" aria-controls="lab-perks" aria-pressed="false">특성</button>
+              </div>
+              <div id="lab-placement" role="region" aria-labelledby="lab-placement-tab">
                 <div class="lab-tool-heading">
-                  <h2>배치 도구</h2>
                   <button class="soft" id="reset" type="button">전장 초기화</button>
                 </div>
                 <div class="placement-grid" role="group" aria-label="배치 모드">
@@ -535,12 +538,11 @@
                   <button class="soft" data-tool="portal" aria-pressed="false" type="button">포털 한 쌍</button>
                   <button class="soft" data-tool="erase" aria-pressed="false" type="button">지우기</button>
                 </div>
+                <button class="soft" id="restore-targets" type="button">더미 체력 초기화</button>
               </div>
-              <div>
-                <h2>특성</h2>
+              <div id="lab-perks" role="region" aria-labelledby="lab-perks-tab" hidden>
                 <div class="perk-options"></div>
               </div>
-              <button class="soft" id="restore-targets" type="button">더미 체력 초기화</button>
             </aside>
           </div>
         </div>
@@ -583,8 +585,8 @@
   <script src="game/combat-content.js"></script>
   <script src="game/terrain.js"></script>
   <script src="game/projectile-effects.js"></script>
-  <script src="game/weapon-visuals.js"></script>
   <script src="game/shellshock-reference-data.js"></script>
+  <script src="game/weapon-visuals.js"></script>
   <script src="game/shellshock-reference-video.js"></script>
   <script src="game/shellshock-reference-effects.js"></script>
   <script src="game/vfx-reference.js"></script>
@@ -631,6 +633,8 @@
     const shopStatus = document.querySelector("#shop-status");
     const equippedWeaponName = document.querySelector("#equipped-weapon-name");
     const toolButtons = [...lab.querySelectorAll("[data-tool]")];
+    const labTabs = [...lab.querySelectorAll(".lab-tabs button")];
+    const labPerks = lab.querySelector("#lab-perks");
     const perkOptions = lab.querySelector(".perk-options");
     const placementHint = document.querySelector("#placement-hint");
     const restoreTargets = document.querySelector("#restore-targets");
@@ -699,7 +703,7 @@
     const enemyTankStatuses = new Map();
     const itemIcons = { heal: "health", nextShotDamageMultiplier: "perk-fuse", relocate: "jetpack",
       guard: "health", trace: "shell-needle", teleport: "jetpack", supply: "treasure", jam: "perk" };
-    const weaponIcons = {
+    const standardWeaponIcons = {
       shell: "shell", scatter: "shell-salvo", heavy: "shell-heavy", needle: "shell-needle",
       mortar: "shell-mortar", broadsides: "shell-broadsides", "fan-barrage": "shell-fan-barrage",
       skipshot: "shell-skipshot", ricochet: "shell-ricochet", creeper: "shell-creeper", roller: "shell-roller",
@@ -707,6 +711,7 @@
       bulwark: "shell-bulwark", levee: "shell-levee", sticky: "shell-sticky", quake: "shell-quake",
       thunderhead: "shell-thunderhead"
     };
+    let ordnanceIcons;
     const shopInventory = [
       { kind: "weapons", label: "무기", icon: "shell", offers: [["scatter", 32], ["heavy", 56]] },
       { kind: "perks", label: "특성", icon: "perk", offers: [["PlatedHull", 27], ["fuse", 38]] },
@@ -835,20 +840,7 @@
           testWeapons = Object.keys(weapons);
           testItems = Object.keys(items);
           testWeaponId = testWeapons[0];
-          for (const [id, perk] of Object.entries(perks)) {
-            if (!perk.lab || perk.enabled === false) continue;
-            const label = document.createElement("label");
-            const input = document.createElement("input");
-            input.type = "checkbox";
-            input.value = id;
-            const name = document.createElement("span");
-            name.textContent = perk.name;
-            const description = document.createElement("span");
-            description.className = "perk-effect";
-            description.textContent = perk.description;
-            label.append(input, name, description);
-            perkOptions.append(label);
-          }
+          ordnanceIcons = createOrdnanceIcons(weapons, standardWeaponIcons, SVG_NAMESPACE);
           catalog = { characters, weapons, perks, items };
         }).catch(error => {
           catalogRequest = undefined;
@@ -1011,7 +1003,9 @@
           field.tank.hp = Math.min(field.tank.hp, stats.health);
           field.tank.shield = Math.min(field.tank.shield, stats.maxShield);
           field.tank.movementRemaining = Math.min(field.tank.movementRemaining, stats.movement);
-          adjustAim(field.tank, stats);
+          const equipped = loadout.weapons.find(weapon => weapon?.id === state.weaponId);
+          const readyId = equipped?.readyTurn <= state.turn ? state.weaponId : readyWeapon(loadout, state.turn);
+          adjustAim(field.tank, stats, 0, undefined, readyId);
           Object.assign(field, { dummies: dummies.map(place), terrain: restoredTerrain, boosted });
           Object.assign(field.battle, state, { width, reward: reward && { ...reward },
             showVictoryIntro: reward?.choices.length > 0 && !reward.selected });
@@ -1119,6 +1113,10 @@
       use.setAttribute("href", sheet + "#" + type);
       icon.append(use);
       return icon;
+    }
+
+    function weaponIcon(id, icons = ordnanceIcons) {
+      return icons?.[id]?.cloneNode(true) ?? runIcon(standardWeaponIcons[id] ?? "shell");
     }
 
     function mapPosition(node) {
@@ -1567,7 +1565,8 @@
     }
 
     function makeShell(spec, spread, power, shooter = tank) {
-      const angle = radians(clamp(shooter.angle + spread, 3, 177));
+      const minimum = spec.action?.type === "reach" ? 0 : 3;
+      const angle = radians(clamp(shooter.angle + spread, minimum, 180 - minimum));
       const speed = (120 + 560 * power / 100) * (spec.speedMultiplier ?? 1);
       const pivotY = shooter.y - TANK_GROUND_GAP - BARREL_HEIGHT;
       const x = shooter.x + Math.cos(angle) * BARREL_LENGTH;
@@ -1582,6 +1581,7 @@
         vx: Math.cos(angle) * speed,
         vy: -Math.sin(angle) * speed,
         launchX: x,
+        launchY: y,
         age: 0,
         portalUntil: 0,
         trail: []
@@ -1708,7 +1708,10 @@
         if (split) return split;
       }
       for (const obstacle of obstacles) {
-        if (hitObstacle(shell, obstacle)) return { type: obstacle.type };
+        if (hitObstacle(shell, obstacle)) {
+          shell.beamOrigin = { x: shell.x, y: shell.y };
+          return { type: obstacle.type };
+        }
       }
 
       if (contact) {
@@ -1732,9 +1735,15 @@
       const { spec, x, y } = shell;
       const radius = spec.radius * (direct ? spec.directRadiusMultiplier ?? 1 : 1);
       const effect = { x, y, radius, age: 0, color: spec.color };
+      const pattern = weaponPattern(spec.weaponId);
+      effect.impactStyle = ordnancePatterns.get(pattern)?.[1];
+      effect.linkFrom = shell.linkFrom;
+      effect.motion = spec.action?.type;
+      if (pattern === "laser") effect.beamFrom = shell.beamOrigin ?? { x: shell.launchX, y: shell.launchY };
       if (spec.weaponId === "quake" || spec.action?.type === "surfaceWave") {
         effect.type = "quake";
-        effect.surface = sampleWeaponSurface(terrain, x, y, radius);
+        effect.waveSpan = Math.max(radius, ...children.map(child => Math.abs(child.x - x)));
+        effect.surface = sampleWeaponSurface(terrain, x, y, effect.waveSpan);
       }
       volley.impacts++;
       const hostile = shell.shooter !== tank;
@@ -1755,6 +1764,7 @@
         obstacles = obstacles.filter(obstacle => !obstacle.combatBumper).concat(bar);
         if (battle) battle.combatBumper = bar;
       }
+      if (spec.burn) effect.impactStyle = "fire";
       if (battle && spec.burn && shell.shooter === tank) {
         battle.burnZones.push({ x, radius: Math.min(62, radius), damage: spec.burn.damage,
           turns: spec.burn.turns + (spec.extraBurnTurns ?? 0) });
@@ -1810,9 +1820,14 @@
       })) volley.built = true;
       if (spec.projectile?.type === "skyStrike") {
         effect.type = "strikeMark";
+        effect.marks = children.filter(child => child.childOf === "skyStrike" && child.x >= 0 && child.x <= terrain.width)
+          .map(child => [child.x, terrain.surface(child.x, child.y)]);
+        effect.lifetime = .62;
       } else if (shell.childOf === "skyStrike") {
-        effect.type = "lightning";
-        effect.lifetime = .34;
+        if (pattern === "electric" || pattern === "column") {
+          effect.type = pattern === "electric" ? "lightning" : "column";
+          effect.lifetime = .34;
+        }
       } else if (spec.projectile?.type === "splitOnImpact" && children.length) {
         effect.type = "split";
         effect.lifetime = .39;
@@ -2047,8 +2062,10 @@
       syncControls();
     }
 
-    function adjustAim(unit, stats, delta = 0, left = unit.angle === 90 ? unit.facingLeft : unit.angle > 90) {
-      const elevation = clamp(Math.min(unit.angle, 180 - unit.angle) + delta, stats.minAimAngle, stats.maxAimAngle);
+    function adjustAim(unit, stats, delta = 0, left = unit.angle === 90 ? unit.facingLeft : unit.angle > 90,
+      weaponId = unit === tank ? currentWeaponId() : undefined) {
+      const minimum = catalog?.weapons[weaponId]?.action?.type === "reach" ? 0 : stats.minAimAngle;
+      const elevation = clamp(Math.min(unit.angle, 180 - unit.angle) + delta, minimum, stats.maxAimAngle);
       unit.angle = left ? 180 - elevation : elevation;
       unit.facingLeft = Boolean(left);
     }
@@ -2334,7 +2351,7 @@
       if (weapon) slot.setAttribute("aria-pressed", "false");
       const label = document.createElement("span");
       label.textContent = name;
-      slot.append(runIcon(icon), label);
+      slot.append(weapon ? weaponIcon(id) : runIcon(icon), label);
       if (waiting || count) {
         const status = document.createElement("small");
         status.className = "loadout-status";
@@ -2388,8 +2405,7 @@
         const weapon = catalog.weapons[id];
         const state = battle?.loadout.weapons[index];
         const waiting = state ? Math.max(0, state.readyTurn - battle.turn) : 0;
-        const icon = weaponIcons[id] ?? "shell";
-        return loadoutSlot(id, index, weapon, icon, { weapon: true, count: state?.shots, waiting });
+        return loadoutSlot(id, index, weapon, null, { weapon: true, count: state?.shots, waiting });
       }));
       const items = battle ? battle.loadout.items : testItems;
       const itemCount = Math.max(ITEM_SLOTS, items.findLastIndex(Boolean) + 1);
@@ -2500,15 +2516,17 @@
         button.className = "reward-card";
         button.dataset.kind = choice.type;
         if (definition.rarity) button.dataset.rarity = definition.rarity;
-        if (choice.type === "weapon") button.style.setProperty("--reward-ink", definition.color);
+        const emblemWeaponId = choice.type === "weapon" ? choice.id : definition.requiredWeaponId;
+        const emblemWeapon = catalog.weapons[emblemWeaponId];
+        if (emblemWeapon) button.style.setProperty("--reward-ink", emblemWeapon.color);
         button.style.setProperty("--reveal-delay", index * 65 + "ms");
         const kind = document.createElement("span");
         kind.className = "reward-kind";
         kind.textContent = [rarities[definition.rarity], kinds[choice.type]].filter(Boolean).join(" ");
         const emblem = document.createElement("span");
         emblem.className = "reward-emblem";
-        const icon = { perk: definition.icon || "perk", weapon: weaponIcons[choice.id] ?? "shell", item: "treasure" }[choice.type];
-        emblem.append(runIcon(icon));
+        emblem.append(emblemWeapon ? weaponIcon(emblemWeaponId)
+          : runIcon(choice.type === "perk" ? definition.icon || "perk" : "treasure"));
         const name = document.createElement("strong");
         name.textContent = definition.name;
         const detail = document.createElement("span");
@@ -2735,6 +2753,7 @@
         battle.phase = "player";
         battle.turn++;
         refreshTurnStats(tank, battle.stats);
+        adjustAim(tank, battle.stats);
         recoverHealth(perkAmount(playerEffects(), "turnHeal"));
         syncLoadout();
         if (mode === "battle") saveRun(captureField());
@@ -2753,6 +2772,7 @@
           const previousX = shell.x;
           const previousBounces = shell.bounceCount;
           const event = advanceShell(shell, SHELL_STEP);
+          if (!shell.age) return true;
           if (event?.type === "impact") {
             const children = weaponImpactChildren(shell, terrain, event.direct, [...dummies, tank]);
             resolveImpact(shell, event.direct, children);
@@ -3066,9 +3086,10 @@
       const radius = clamp(2.1 * view.cssScale, 1, 2.2) / view.cssScale;
       const color = charge || boosted ? "#ffdf86" : "#9bffec";
       ctx.save();
-      for (let dot = 0; dot < (tank.trace ? 140 : 3); dot++) {
+      const dots = tank.trace ? 140 : preview.spec.action?.type === "reach" ? 22 : 3;
+      for (let dot = 0; dot < dots; dot++) {
         if (advanceShell(preview, step) || preview.terrainHit) break;
-        ctx.globalAlpha = tank.trace ? .6 : .88 - dot * .18;
+        ctx.globalAlpha = tank.trace ? .6 : Math.max(.28, .88 - dot * .18);
         circle(preview.x, preview.y, radius, color);
       }
       ctx.restore();
@@ -3094,6 +3115,7 @@
     }
 
     function drawImpact(effect) {
+      drawWeaponImpactAccent(ctx, effect, reducedCombatMotion.matches);
       if (effect.type) {
         drawWeaponEffect(ctx, effect, reducedCombatMotion.matches, -view.offsetY / view.scale);
         return;
@@ -3405,6 +3427,38 @@
     function setLabToolsOpen(open) {
       lab.hidden = !open;
       labToggle.setAttribute("aria-expanded", String(open));
+      if (open && catalog && !labPerks.hidden) syncLabPerks();
+    }
+
+    function syncLabPerks() {
+      const weapon = catalog.weapons[testWeaponId];
+      const rarities = { Starter: "시작", Common: "일반", Rare: "희귀", Epic: "영웅", Legendary: "전설" };
+      const groups = new Map();
+      const perks = Object.entries(catalog.perks).sort((left, right) => Number(Boolean(right[1].lab)) - Number(Boolean(left[1].lab)));
+      for (const [id, perk] of perks) {
+        if (perk.enabled === false || (perk.requiredWeaponId && perk.requiredWeaponId !== testWeaponId)) continue;
+        const group = perk.requiredWeaponId ? weapon.name : rarities[perk.rarity];
+        if (!groups.has(group)) groups.set(group, []);
+        const card = document.createElement("button");
+        card.type = "button";
+        card.value = id;
+        card.setAttribute("aria-pressed", String(activePerks.has(id)));
+        const name = document.createElement("strong");
+        name.textContent = perk.name;
+        const effect = document.createElement("span");
+        effect.className = "perk-effect";
+        effect.textContent = perk.description;
+        card.append(name, effect);
+        groups.get(group).push(card);
+      }
+      perkOptions.replaceChildren(...[weapon.name, ...Object.values(rarities)].filter(group => groups.has(group)).map(group => {
+        const details = document.createElement("details");
+        details.open = group === weapon.name;
+        const summary = document.createElement("summary");
+        summary.textContent = group;
+        details.append(summary, ...groups.get(group));
+        return details;
+      }));
     }
 
     function syncPlacementTool() {
@@ -3633,7 +3687,16 @@
     labToggle.addEventListener("click", () => {
       const open = lab.hidden;
       setLabToolsOpen(open);
-      if (open) toolButtons.find(button => button.dataset.tool === tool).focus({ preventScroll: true });
+      if (open) labTabs.find(button => button.getAttribute("aria-pressed") === "true").focus({ preventScroll: true });
+    });
+
+    for (const tab of labTabs) tab.addEventListener("click", () => {
+      for (const button of labTabs) {
+        button.setAttribute("aria-pressed", String(button === tab));
+        document.getElementById(button.getAttribute("aria-controls")).hidden = button !== tab;
+      }
+      if (!labPerks.hidden) syncLabPerks();
+      lab.scrollTop = 0;
     });
 
     document.querySelector("#reset").addEventListener("click", () => {
@@ -3662,9 +3725,11 @@
         canvas.focus({ preventScroll: true });
       });
     }
-    perkOptions.addEventListener("change", ({ target: input }) => {
-      if (input.checked) activePerks.add(input.value);
-      else activePerks.delete(input.value);
+    perkOptions.addEventListener("click", ({ target }) => {
+      const card = target.closest("button");
+      if (!card) return;
+      if (!activePerks.delete(card.value)) activePerks.add(card.value);
+      card.setAttribute("aria-pressed", String(activePerks.has(card.value)));
       syncPracticeStats();
       syncCombatPerks();
       syncControls();
@@ -3762,8 +3827,10 @@
         setShotStatus(`${catalog.weapons[id].name} · 발사 준비`);
       } else {
         testWeaponId = id;
+        if (!lab.hidden && !labPerks.hidden) syncLabPerks();
         setShotStatus("발사 준비");
       }
+      adjustAim(tank, battle?.stats ?? testStats);
       if (mode === "battle") saveRun(captureField());
       syncControls();
       render();

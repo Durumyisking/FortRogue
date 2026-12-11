@@ -45,8 +45,9 @@ const openDataEditor = (() => {
     damage: "피해", radius: "폭발 반경", carve: "지형 파괴 범위", spread: "발사 각도 오프셋",
     usage: "사용 방식", shots: "잔탄", turns: "대기 턴", projectile: "투사체", color: "색상", family: "계열",
     effect: "효과", effects: "효과", type: "타입", amount: "수치", condition: "발동 조건",
+    minProjectiles: "최소 발사 수", projectileType: "투사체 타입", interval: "낙하 간격 (초)",
     depth: "깊이", speed: "속도", range: "범위", requiredWeaponId: "필요 무기",
-    rarity: "등급", icon: "아이콘", rewardWeight: "개별 보상 가중치", lab: "전투 실험실 표시",
+    rarity: "등급", icon: "아이콘", rewardWeight: "개별 보상 가중치", lab: "실험실 특성 우선 표시",
     perkRarityWeights: "퍽 희귀도 가중치", ...rewardRarities,
     scrap: "고철", min: "최소", max: "최대", pickCount: "선택지 수", pool: "보상 후보", weaponDrop: "무기 보상",
     ...roomNames, rewards: "보상 파일", stats: "기본 스탯", stat: "대상 스탯", statBonus: "스탯 증감"
@@ -55,6 +56,7 @@ const openDataEditor = (() => {
   let group;
   let entries = [];
   let weaponChoices = [];
+  let editorWeaponIcons;
   let terrainChoices = [];
   let iconChoices = [];
   let selected;
@@ -135,9 +137,9 @@ const openDataEditor = (() => {
   }
 
   function recordIcon(entry) {
-    if (group === "perks") return entry.value.icon || "perk";
-    if (group === "weapons") return weaponIcons[entry.key] ?? "shell";
-    if (group === "items") return itemIcons[entry.value.effect.type] ?? "treasure";
+    if (group === "perks") return runIcon(entry.value.icon || "perk");
+    if (group === "weapons") return weaponIcon(entry.key, editorWeaponIcons);
+    if (group === "items") return runIcon(itemIcons[entry.value.effect.type] ?? "treasure");
   }
 
   function renderRecords(restoreFocus = false) {
@@ -148,9 +150,8 @@ const openDataEditor = (() => {
       const active = entry === selected;
       const control = button("", "editor-record");
       control.setAttribute("aria-current", String(active));
-      const iconId = recordIcon(entry);
-      if (iconId) {
-        const icon = runIcon(iconId);
+      const icon = recordIcon(entry);
+      if (icon) {
         icon.classList.add("editor-record-icon");
         control.classList.add("editor-record-with-icon");
         control.append(icon);
@@ -556,6 +557,10 @@ const openDataEditor = (() => {
           ? catalogEntries("data/terrains.json").then(rows => rows.map(({ key }) => [key, key])) : [],
         group === "perks" ? getIconChoices() : []
       ]);
+      if (group === "weapons") {
+        const weapons = Object.fromEntries(entries.map(entry => [entry.key, entry.value]));
+        editorWeaponIcons = createOrdnanceIcons(weapons, standardWeaponIcons, SVG_NAMESPACE);
+      }
       if (entries.length) openRecord(entries[0]);
       renderRecords();
     } catch (error) {

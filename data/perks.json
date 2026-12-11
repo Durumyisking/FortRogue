@@ -1666,6 +1666,59 @@
     "name": "정점 포착", "description": "유도탄이 비행 정점에서 가장 가까운 적을 강하게 추적, 발당 피해 −90%", "rarity": "Legendary",
     "effects": [{"type": "apexGuide"}], "requiredWeaponId": "ordnance-103"
   },
+  "linked-breech": {
+    "name": "연동 약실", "description": "한 번에 3발 이상 발사하는 무기의 포탄 피해 +3, 발사각 분산 −12%",
+    "rarity": "Common",
+    "effects": [
+      {"type": "shotDamageBonus", "amount": 3, "condition": {"minProjectiles": 3}},
+      {"type": "spreadMultiplier", "amount": 0.88, "condition": {"minProjectiles": 3}}
+    ]
+  },
+  "wide-bandolier": {
+    "name": "광각 탄띠", "description": "한 번에 3발 이상 발사하는 무기의 발사각 분산 +35%, 포탄 피해 −12%",
+    "rarity": "Rare",
+    "effects": [
+      {"type": "spreadMultiplier", "amount": 1.35, "condition": {"minProjectiles": 3}},
+      {"type": "shotDamageMultiplier", "amount": 0.88, "condition": {"minProjectiles": 3}}
+    ]
+  },
+  "fast-fuse": {
+    "name": "속발 신관", "description": "지연 폭발까지 걸리는 시간 −35%, 폭발 반경 +12%",
+    "rarity": "Common",
+    "effects": [
+      {"type": "delayMultiplier", "amount": 0.65, "condition": {"projectileType": "delay"}},
+      {"type": "shotRadiusMultiplier", "amount": 1.12, "condition": {"projectileType": "delay"}}
+    ]
+  },
+  "downhill-ratchet": {
+    "name": "경사 가속기", "description": "지형을 따라 구르는 탄의 초기 속도 +24, 경사 가속도 +55",
+    "rarity": "Rare",
+    "effects": [
+      {"type": "projectileBonus", "field": "speed", "amount": 24, "condition": {"projectileType": "roll"}},
+      {"type": "projectileBonus", "field": "acceleration", "amount": 55, "condition": {"projectileType": "roll"}}
+    ]
+  },
+  "shrapnel-liner": {
+    "name": "파편 격벽", "description": "착탄 분열탄의 자탄 +2발, 폭발 반경 −14%",
+    "rarity": "Epic",
+    "effects": [
+      {"type": "extraChildren", "amount": 2, "condition": {"projectileType": "splitOnImpact"}},
+      {"type": "shotRadiusMultiplier", "amount": 0.86, "condition": {"projectileType": "splitOnImpact"}}
+    ]
+  },
+  "shield-capacitor": {
+    "name": "보호막 축전기", "description": "최대 보호막 +8, 매 턴 보호막 회복량 +2",
+    "rarity": "Common",
+    "effects": [
+      {"type": "statBonus", "stat": "maxShield", "amount": 8},
+      {"type": "statBonus", "stat": "shieldRegen", "amount": 2}
+    ]
+  },
+  "long-range-shock": {
+    "name": "원거리 충격탄두", "description": "가장 가까운 적이 440 이상 떨어져 있으면 폭발 피해 +24%",
+    "rarity": "Common",
+    "effects": [{"type": "splashDamageMultiplier", "amount": 1.24, "condition": {"minDistance": 440}}]
+  },
   "ricochet-bounce-pair": {
     "name": "반향 반사판", "description": "반향탄의 지형 반사 +2회", "rarity": "Rare",
     "effects": [{"type": "bounceContactsBonus", "amount": 2}], "requiredWeaponId": "ricochet"
