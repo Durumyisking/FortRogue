@@ -6,6 +6,11 @@
     "unlockedByDefault": true,
     "health": 100,
     "movement": 160,
+    "stats": {
+      "maxShield": 0, "shieldRegen": 0,
+      "minAimAngle": 25, "maxAimAngle": 60, "maxClimbAngle": 45,
+      "damageBonus": 0, "critChance": 0, "critDamage": 200, "scrapGainBonus": 0, "rarityBonus": 0
+    },
     "startingWeaponIds": ["shell"],
     "startingPerkIds": ["HardBody"],
     "assets": {
@@ -20,6 +25,11 @@
     "unlockedByDefault": false,
     "health": 100,
     "movement": 120,
+    "stats": {
+      "maxShield": 0, "shieldRegen": 0,
+      "minAimAngle": 25, "maxAimAngle": 60, "maxClimbAngle": 45,
+      "damageBonus": 0, "critChance": 0, "critDamage": 200, "scrapGainBonus": 0, "rarityBonus": 0
+    },
     "startingWeaponIds": ["shell"],
     "startingPerkIds": ["DrillBabyDrill"]
   }

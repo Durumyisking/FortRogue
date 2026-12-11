@@ -410,6 +410,7 @@
                       <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#scrap"/></svg>
                       <span class="visually-hidden">보유 고철 </span><span id="combat-scrap-value">0</span>
                     </span>
+                    <span id="combat-shield" hidden></span>
                   </div>
                   <div class="combat-perks" id="combat-perks" hidden>
                     <div class="combat-perk-line" id="combat-perk-line" role="group" aria-label="보유 특성">
@@ -646,6 +647,7 @@
     const battleScrapLabel = document.querySelector("#battle-scrap-label");
     const battleScrapValue = document.querySelector("#battle-scrap-value");
     const combatScrapValue = document.querySelector("#combat-scrap-value");
+    const combatShield = document.querySelector("#combat-shield");
     const battleRewardChoices = document.querySelector("#battle-reward-choices");
     const returnMap = document.querySelector("#return-map");
     const continueRun = document.querySelector("#continue-run");
@@ -763,6 +765,7 @@
     let suppressMapClick = false;
     let battle;
     let testWeaponId;
+    let testStats;
     let testWeapons;
     let testItems;
     let rewardReplacement;
@@ -980,7 +983,12 @@
             restoredTerrain.restore(savedTerrain);
           }
           const place = unit => ({ ...unit, y: unit.y ?? restoredTerrain.surface(unit.x) });
-          field.tank = { movementRemaining: character.movement, ...place(tank) };
+          const { stats } = field.battle;
+          Object.assign(field.tank, place(tank), { maxHp: stats.health });
+          field.tank.hp = Math.min(field.tank.hp, stats.health);
+          field.tank.shield = Math.min(field.tank.shield, stats.maxShield);
+          field.tank.movementRemaining = Math.min(field.tank.movementRemaining, stats.movement);
+          adjustAim(field.tank, stats);
           Object.assign(field, { dummies: dummies.map(place), terrain: restoredTerrain, boosted });
           Object.assign(field.battle, state, { width, reward: reward && { ...reward },
             showVictoryIntro: reward?.choices.length > 0 && !reward.selected });
@@ -1284,15 +1292,17 @@
         const definition = stage.enemies[enemyId];
         return { ...definition, x, y: ground.surface(x, y), hp: definition.health, angle: x < encounter.playerX ? 39 : 141 };
       });
-      const maxHp = runMaxHealth(character, loadout);
+      const stats = characterStats(character, perkEffects(loadout.perks, catalog.perks));
+      const maxHp = stats.health;
       const weaponId = readyWeapon(loadout, 1);
       const firstWeapon = catalog.weapons[weaponId];
       return {
         terrain: ground, tank: { ...START_TANK, x: encounter.playerX, y: ground.surface(encounter.playerX, encounter.playerY),
-          hp: hp ?? maxHp, maxHp, power: 0, movementRemaining: character.movement },
+          angle: clamp(START_TANK.angle, stats.minAimAngle, stats.maxAimAngle), hp: hp ?? maxHp, maxHp, power: 0,
+          movementRemaining: stats.movement, shield: stats.maxShield },
         dummies: enemies, obstacles: [], pendingPortal: null, tool: "aim", cursor: null, jetpack: false,
         boosted: false, volley: null, shotQueue: [], impacts: [], floatingDamage: [],
-        battle: { node, character, art, encounter, loadout, weaponId, width, phase: "player", turn: 1, enemyIndex: 0,
+        battle: { node, character, stats, art, encounter, loadout, weaponId, width, phase: "player", turn: 1, enemyIndex: 0,
           enemyDelay: 0, result: null, status: firstWeapon ? `${firstWeapon.name} · 발사 준비` : "발사 준비" }
       };
     }
@@ -1371,7 +1381,7 @@
           }
           if (view === "reward" || view === "win") {
             const { loadout } = field.battle;
-            field.battle.reward = rollCombatReward(stage.rewards.Normal, loadout, catalog.perks);
+            field.battle.reward = rollCombatReward(stage.rewards.Normal, loadout, catalog, field.battle.stats);
             if (view === "win") field.battle.reward.choices = [];
             loadout.scrap += field.battle.reward.scrap;
           }
@@ -1525,6 +1535,7 @@
         ? enemy : nearest, null);
       return applyShotEffects({ ...catalog.weapons[weaponId], weaponId }, playerEffects(weaponId), tank.angle, boosted, {
         turn: battle?.turn ?? 1, power: currentPower(), hp: tank.hp, maxHp: tank.maxHp ?? START_TANK.hp,
+        damageBonus: (battle?.stats ?? testStats).damageBonus,
         targetDistance: target ? Math.abs(tank.x - target.x) : Infinity,
         elevation: target ? target.y - tank.y : 0, enemyCount: enemies.length
       });
@@ -1679,6 +1690,7 @@
       }
       volley.impacts++;
       const reduction = shell.shooter === tank ? 0 : perkAmount(playerEffects(), "incomingDamageReduction");
+      const stats = battle?.stats ?? testStats;
       // Sample the tank positions before modifying the surface under them.
       for (const target of [...dummies, tank]) {
         if (target.hp === 0) continue;
@@ -1688,11 +1700,12 @@
         const isDirect = target === direct;
         const damage = isDirect ? spec.damage * (spec.directDamageMultiplier ?? 1)
           : spec.damage * (1 - distance / radius) * (spec.splashDamageMultiplier ?? 1);
-        const adjusted = target === tank ? damage * (spec.selfDamageMultiplier ?? 1) - reduction : damage;
         if (damage <= 0) continue;
-        const applied = Math.min(target.hp, Math.max(1, Math.round(adjusted)));
+        const critical = shell.shooter === tank && target !== tank && stats.critChance > 0 && Math.random() * 100 < stats.critChance;
+        const adjusted = target === tank ? damage * (spec.selfDamageMultiplier ?? 1) - reduction
+          : critical ? damage * stats.critDamage / 100 : damage;
+        const applied = applyTankDamage(target, Math.max(1, Math.round(adjusted)));
         const strength = isDirect ? Math.min(1, applied / MAX_IMPACT_DAMAGE) ** .7 : 0;
-        target.hp -= applied;
         const labelY = isDirect ? Math.min(centerY - 22, y - 17 - strength * 18) : centerY - 22;
         floatingDamage.push({ x: target.x, y: labelY, amount: applied, age: 0,
           strength, offset: volley.hits % 3 * 13 });
@@ -1744,13 +1757,22 @@
       if (tank.hp > 0 && amount > 0) tank.hp = Math.min(tank.maxHp ?? START_TANK.hp, tank.hp + amount);
     }
 
-    function syncPracticeHealth() {
+    function syncPracticeStats() {
       if (!catalog || (mode !== "test" && mode !== "preview")) return;
-      const character = battle?.character ?? { health: START_TANK.hp };
-      const maximum = maximumHealth(character, playerEffects());
-      const difference = maximum - (tank.maxHp ?? START_TANK.hp);
-      if (tank.hp > 0) tank.hp = clamp(tank.hp + difference, 1, maximum);
-      tank.maxHp = maximum;
+      const character = battle?.character ?? catalog.characters.find(entry => entry.enabled && entry.unlockedByDefault)
+        ?? catalog.characters[0];
+      const previous = battle?.stats ?? testStats;
+      const stats = characterStats(character, playerEffects());
+      const difference = stats.health - (tank.maxHp ?? START_TANK.hp);
+      if (tank.hp > 0) tank.hp = clamp(tank.hp + difference, 1, stats.health);
+      tank.maxHp = stats.health;
+      tank.movementRemaining = tank.movementRemaining === undefined ? stats.movement
+        : clamp(tank.movementRemaining + stats.movement - (previous?.movement ?? 0), 0, stats.movement);
+      tank.shield = tank.shield === undefined ? stats.maxShield
+        : clamp(tank.shield + stats.maxShield - (previous?.maxShield ?? 0), 0, stats.maxShield);
+      if (battle) battle.stats = stats;
+      else testStats = stats;
+      adjustAim(tank, stats);
     }
 
     function currentPower() {
@@ -1829,7 +1851,7 @@
       if (battle) battleFloor.textContent = floor;
       placementHint.hidden = !testing;
       battleDock.hidden = next === "main";
-      movementReadout.hidden = !playingBattle;
+      movementReadout.hidden = !playingBattle && !testing;
       runLoadout.hidden = battleUtility.hidden = !battle && !testing;
       battleHome.hidden = !playingBattle && !testing;
       labToggle.hidden = !testing;
@@ -1837,7 +1859,7 @@
       if (testing) syncPlacementTool();
       canvas.tabIndex = next === "main" ? -1 : 0;
       canvas.setAttribute("aria-label", battle ? `FortRogue ${floor}층 전장` : "FortRogue 전투 실험실 전장");
-      syncPracticeHealth();
+      syncPracticeStats();
       syncLoadout();
       syncCombatPerks();
       syncControls();
@@ -1920,7 +1942,9 @@
 
     function beginInput(token, action) {
       if (!canAim() || held.has(token)) return;
-      faceTankWhenStopped(action);
+      if (tank.hp && !volley && (action === "left" || action === "right")) {
+        adjustAim(tank, battle?.stats ?? testStats, 0, action === "left");
+      }
       if (action === "fire") {
         if (volley || charge || jetpack || tank.hp === 0 || !currentWeaponId()) return;
         charge = { token, power: 12, elapsed: 0 };
@@ -1930,14 +1954,17 @@
       syncControls();
     }
 
-    function faceTankWhenStopped(action) {
-      if (!tank.hp || tank.movementRemaining !== 0) return;
-      if (action === "left") tank.angle = Math.max(tank.angle, 180 - tank.angle);
-      if (action === "right") tank.angle = Math.min(tank.angle, 180 - tank.angle);
+    function adjustAim(unit, stats, delta = 0, left = unit.angle === 90 ? unit.facingLeft : unit.angle > 90) {
+      const elevation = clamp(Math.min(unit.angle, 180 - unit.angle) + delta, stats.minAimAngle, stats.maxAimAngle);
+      unit.angle = left ? 180 - elevation : elevation;
+      unit.facingLeft = Boolean(left);
     }
 
     function moveTank(distance) {
-      if (!tank.hp || volley || tank.movementRemaining === 0) return;
+      if (!tank.hp || volley) return;
+      const stats = battle?.stats ?? testStats;
+      adjustAim(tank, stats, 0, distance < 0);
+      if (tank.movementRemaining === 0) return;
       const speed = Math.max(60, 214 + perkAmount(playerEffects(), "moveSpeedBonus"));
       const start = tank.x;
       const remaining = tank.movementRemaining ?? Infinity;
@@ -1946,28 +1973,30 @@
       if (destination === start) return;
       const steps = Math.ceil(Math.abs(destination - start) / TERRAIN_STEP);
       const dx = (destination - start) / steps;
+      const slopeSample = 3 * TERRAIN_STEP;
+      const maxRise = slopeSample * Math.tan(radians(stats.maxClimbAngle));
       for (let step = 0; step < steps; step++) {
         const x = step === steps - 1 ? destination : start + (step + 1) * dx;
         const y = terrain.support(x, tank.y);
-        if (y < tank.y - 9 || terrain.solid(x, Math.min(y, tank.y) - 13)) break;
+        // Compare across several columns so a single height step doesn't determine the slope.
+        if (y < tank.y && (stats.maxClimbAngle === 0 ||
+            terrain.support(x - Math.sign(dx) * slopeSample, tank.y) - y > maxRise + 1e-6)) break;
+        if (terrain.solid(x, Math.min(y, tank.y) - 13)) break;
         if (battle && dummies.some(enemy => enemy.hp && Math.abs(y - enemy.y) < 30 &&
             Math.abs(x - enemy.x) < Math.min(54, Math.abs(tank.x - enemy.x)))) break;
         tank.x = x;
         tank.y = y;
       }
-      if (battle) {
-        const unused = remaining - Math.abs(tank.x - start);
-        tank.movementRemaining = unused > 1e-6 ? unused : 0;
-      }
+      const unused = remaining - Math.abs(tank.x - start);
+      tank.movementRemaining = unused > 1e-6 ? unused : 0;
     }
 
     function nudge(action) {
       if (!canAim()) return;
       if (action === "left" || action === "right") {
-        faceTankWhenStopped(action);
         moveTank(action === "right" ? 12 : -12);
       } else {
-        tank.angle = clamp(tank.angle + (action === "up" ? 3 : -3), 5, 175);
+        adjustAim(tank, battle?.stats ?? testStats, action === "up" ? 3 : -3);
       }
       syncControls();
       render();
@@ -2148,6 +2177,10 @@
       const maximum = tank.maxHp ?? START_TANK.hp;
       playerHealth(tank, name, maximum);
       playerTankHealth(tank, name, maximum);
+      const maxShield = (battle?.stats ?? testStats)?.maxShield ?? 0;
+      combatShield.hidden = maxShield === 0;
+      const shield = `실드 ${tank.shield ?? 0} / ${maxShield}`;
+      if (!combatShield.hidden && combatShield.textContent !== shield) combatShield.textContent = shield;
       const scrap = String(battle?.loadout.scrap ?? 0);
       if (combatScrapValue.textContent !== scrap) combatScrapValue.textContent = scrap;
       const enemy = hoveredEnemy ?? selectedEnemy;
@@ -2298,8 +2331,10 @@
       }
       if (rewardReplacement) setRewardReplacement(null);
       reward.selected = definition.name;
-      tank.maxHp = runMaxHealth(battle.character, loadout);
+      battle.stats = characterStats(battle.character, perkEffects(loadout.perks, catalog.perks));
+      tank.maxHp = battle.stats.health;
       tank.hp = Math.min(tank.hp, tank.maxHp);
+      tank.shield = Math.min(tank.shield, battle.stats.maxShield);
       if (mode === "battle") saveRun(captureField());
       button.setAttribute("data-chosen", "");
       closeRewardSelection();
@@ -2429,11 +2464,12 @@
     }
 
     function syncControls() {
-      const angle = Math.round(tank.angle);
+      const angle = Math.round(Math.min(tank.angle, 180 - tank.angle));
       const power = Math.round(currentPower());
       const movementEmpty = tank.movementRemaining === 0;
-      if (!movementReadout.hidden) {
-        const amount = `${Math.ceil(tank.movementRemaining)}/${battle.character.movement}`;
+      const stats = battle?.stats ?? testStats;
+      if (!movementReadout.hidden && stats) {
+        const amount = `${Math.ceil(tank.movementRemaining)}/${stats.movement}`;
         if (movementAmount.textContent !== amount) movementAmount.textContent = amount;
         movementReadout.toggleAttribute("data-empty", movementEmpty);
       }
@@ -2526,7 +2562,10 @@
         : hitGround ? "착탄 · 피해 없음" : "사격장 밖으로 벗어남";
       setShotStatus(result + (carved ? " · 지형 파괴" : "") + (built ? " · 방벽 생성" : ""));
       volley = null;
-      if (!battle) return;
+      if (!battle) {
+        if (tank.hp) refreshTurnStats(tank, testStats);
+        return;
+      }
 
       if (!tank.hp || dummies.every(enemy => !enemy.hp)) {
         held.clear();
@@ -2537,7 +2576,7 @@
           if (tank.hp) {
             const rule = stage.rewards[COMBAT_ROOMS[battle.node.type]];
             if (rule) {
-              battle.reward = rollCombatReward(rule, battle.loadout, catalog.perks);
+              battle.reward = rollCombatReward(rule, battle.loadout, catalog, battle.stats);
               battle.loadout.scrap += battle.reward.scrap;
               battle.showVictoryIntro = battle.reward.choices.length > 0;
             }
@@ -2562,7 +2601,7 @@
       if (nextEnemy === -1) {
         battle.phase = "player";
         battle.turn++;
-        tank.movementRemaining = battle.character.movement;
+        refreshTurnStats(tank, battle.stats);
         recoverHealth(perkAmount(playerEffects(), "turnHeal"));
         syncLoadout();
         if (mode === "battle") saveRun(captureField());
@@ -2616,7 +2655,8 @@
     function update(dt) {
       const horizontal = actionAxis("right", "left");
       if (horizontal) moveTank(horizontal * 214 * dt);
-      tank.angle = clamp(tank.angle + actionAxis("up", "down") * 81 * dt, 5, 175);
+      const vertical = actionAxis("up", "down");
+      if (vertical && canAim()) adjustAim(tank, battle?.stats ?? testStats, vertical * 81 * dt);
       if (charge) {
         charge.elapsed += dt;
         charge.power = Math.min(100, 12 + charge.elapsed * 74);
@@ -3157,6 +3197,7 @@
             testShotStatus = "전투 콘텐츠를 불러올 수 없습니다";
           }
           if (mode === "test") {
+            syncPracticeStats();
             syncLoadout();
             syncControls();
             render();
@@ -3445,7 +3486,7 @@
       boosted = false;
       portalNumber = 1;
       setShotStatus("발사 준비");
-      syncPracticeHealth();
+      syncPracticeStats();
       chooseTool("aim");
       setLabToolsOpen(false);
       canvas.focus({ preventScroll: true });
@@ -3461,7 +3502,7 @@
     perkOptions.addEventListener("change", ({ target: input }) => {
       if (input.checked) activePerks.add(input.value);
       else activePerks.delete(input.value);
-      syncPracticeHealth();
+      syncPracticeStats();
       syncCombatPerks();
       syncControls();
       render();

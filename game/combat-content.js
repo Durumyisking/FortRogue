@@ -75,7 +75,56 @@ function perkAmount(effects, type) {
 }
 
 function maximumHealth(character, effects) {
-  return Math.max(1, character.health + perkAmount(effects, "maxHealthBonus"));
+  return Math.max(1, character.health + perkAmount(effects, "maxHealthBonus") + statBonus(effects, "health"));
+}
+
+const CHARACTER_STAT_DEFAULTS = {
+  maxShield: 0, shieldRegen: 0, minAimAngle: 25, maxAimAngle: 60, maxClimbAngle: 45,
+  damageBonus: 0, critChance: 0, critDamage: 200, scrapGainBonus: 0, rarityBonus: 0
+};
+
+function statBonus(effects, stat) {
+  return effects.reduce((total, effect) => effect.type === "statBonus" && effect.stat === stat
+    ? total + effect.amount : total, 0);
+}
+
+function characterStats(character, effects) {
+  const stats = Object.fromEntries(Object.entries(CHARACTER_STAT_DEFAULTS).map(([stat, fallback]) =>
+    [stat, (character.stats?.[stat] ?? fallback) + statBonus(effects, stat)]));
+  stats.health = maximumHealth(character, effects);
+  stats.movement = Math.max(0, character.movement + statBonus(effects, "movement"));
+  stats.maxShield = Math.max(0, Math.round(stats.maxShield));
+  stats.shieldRegen = Math.max(0, Math.round(stats.shieldRegen));
+  stats.minAimAngle = Math.max(3, Math.min(90, stats.minAimAngle));
+  stats.maxAimAngle = Math.max(stats.minAimAngle, Math.min(90, stats.maxAimAngle));
+  stats.maxClimbAngle = Math.max(0, Math.min(90, stats.maxClimbAngle));
+  stats.critChance = Math.max(0, Math.min(100, stats.critChance));
+  stats.critDamage = Math.max(0, stats.critDamage);
+  return stats;
+}
+
+function applyTankDamage(tank, damage) {
+  const shield = Math.min(tank.shield ?? 0, damage);
+  if (shield > 0) {
+    tank.shield -= shield;
+    if (tank.shield === 0) tank.shieldBroken = true;
+  }
+  const health = Math.min(tank.hp, damage - shield);
+  tank.hp -= health;
+  if (tank.shieldBroken && shield + health > 0) tank.damagedWhileShieldBroken = true;
+  return shield + health;
+}
+
+function refreshTurnStats(tank, stats) {
+  tank.movementRemaining = stats.movement;
+  if (tank.shieldBroken) {
+    if (tank.damagedWhileShieldBroken) {
+      tank.damagedWhileShieldBroken = false;
+      return;
+    }
+    tank.shieldBroken = false;
+  }
+  tank.shield = Math.min(stats.maxShield, tank.shield + stats.shieldRegen);
 }
 
 function restSiteRecovery(hp, maxHp) {
@@ -108,7 +157,7 @@ function matchesShotCondition(condition, weapon, shot) {
 function applyShotEffects(weapon, effects, angle, nextShotMultiplier, context = {}) {
   const spec = { ...weapon, directRadiusMultiplier: weapon.directRadiusMultiplier ?? 1 };
   const shot = { ...context, angle: Math.min(angle, 180 - angle), healthRatio: context.hp / context.maxHp };
-  let damageMultiplier = nextShotMultiplier || 1;
+  let damageMultiplier = (nextShotMultiplier || 1) * Math.max(0, 1 + (context.damageBonus ?? 0) / 100);
   let spreadMultiplier = 1;
   let extraSpread = [];
   let drillDepthBonus = 0;
@@ -158,12 +207,14 @@ function applyShotEffects(weapon, effects, angle, nextShotMultiplier, context = 
   return spec;
 }
 
-function rollCombatReward(rule, loadout, perks, random = Math.random) {
+function rollCombatReward(rule, loadout, { perks, weapons }, stats, random = Math.random) {
   const { min, max } = rule.scrap;
-  const scrap = min + Math.floor(random() * (max - min + 1)) + perkAmount(perkEffects(loadout.perks, perks), "scrapBonus");
+  const baseScrap = min + Math.floor(random() * (max - min + 1)) + perkAmount(perkEffects(loadout.perks, perks), "scrapBonus");
+  const scrap = Math.max(0, Math.round(baseScrap * (1 + stats.scrapGainBonus / 100)));
   const options = new Map();
   const ownedWeapons = new Set(loadout.weapons.filter(Boolean).map(weapon => weapon.id));
   const rarityWeights = rule.perkRarityWeights;
+  const raritiesByRank = ["Common", "Rare", "Epic", "Legendary"];
   for (const entry of rule.pool) {
     const { type } = entry;
     const rarities = entry.rarities ?? (type === "perk" && entry.id === undefined && rarityWeights
@@ -182,6 +233,9 @@ function rollCombatReward(rule, loadout, perks, random = Math.random) {
           weight *= perk.rewardWeight ?? 0;
         }
       }
+      const rarity = (type === "perk" ? perks[id] : type === "weapon" ? weapons[id] : null)?.rarity;
+      const rank = raritiesByRank.indexOf(rarity);
+      if (rank > 0) weight *= Math.max(0, 1 + rank * stats.rarityBonus / 100);
       if (weight > 0) options.set(`${type}:${id}`, { type, id, weight });
     }
   }

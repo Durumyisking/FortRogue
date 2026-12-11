@@ -17,6 +17,12 @@ const openDataEditor = (() => {
   const roomNames = { Normal: "일반", Elite: "정예", Boss: "보스" };
   const rewardRarities = { Common: "일반", Rare: "희귀", Epic: "영웅", Legendary: "전설" };
   const rarities = { Starter: "시작", ...rewardRarities };
+  const characterStatLabels = {
+    health: "최대 체력", movement: "턴당 연료량", maxShield: "최대 실드", shieldRegen: "턴당 실드 재생",
+    minAimAngle: "최소 조준각 (°)", maxAimAngle: "최대 조준각 (°)", maxClimbAngle: "최대 등판 각도 (°)",
+    damageBonus: "피해 보너스 (%)", critChance: "치명타 확률 (%)", critDamage: "치명타 피해 배율 (%)",
+    scrapGainBonus: "고철 획득 보너스 (%)", rarityBonus: "희귀도 보너스 (%)"
+  };
   const usageTypes = { unlimited: "무제한", ammo: "탄약", cooldown: "재사용 대기" };
   const iconNames = {
     perk: "특성", "perk-barrel": "강화 포신", "perk-fuse": "광역 신관", "perk-arc": "고각 연습",
@@ -30,6 +36,7 @@ const openDataEditor = (() => {
     weapons: "무기", items: "아이템", perks: "특성(퍽)", rewards: "보상"
   };
   const labels = {
+    ...characterStatLabels,
     name: "이름", description: "설명", enabled: "활성화", unlockedByDefault: "기본 해금",
     health: "체력", movement: "이동 거리", startingWeaponIds: "시작 무기 ID", startingPerkIds: "시작 특성 ID",
     assets: "에셋", hull: "차체", barrel: "포신", points: "지형 좌표", polygons: "공중 지형 좌표",
@@ -42,7 +49,7 @@ const openDataEditor = (() => {
     rarity: "등급", icon: "아이콘", rewardWeight: "개별 보상 가중치", lab: "전투 실험실 표시",
     perkRarityWeights: "퍽 희귀도 가중치", ...rewardRarities,
     scrap: "고철", min: "최소", max: "최대", pickCount: "선택지 수", pool: "보상 후보",
-    ...roomNames, rewards: "보상 파일"
+    ...roomNames, rewards: "보상 파일", stats: "기본 스탯", stat: "대상 스탯", statBonus: "스탯 증감"
   };
   const revisions = new Map();
   let group;
@@ -300,7 +307,8 @@ const openDataEditor = (() => {
       return { node: box, read: () => Object.fromEntries(children.map(([key, child]) => [key, child.read()])) };
     }
     if (typeof value === "string") {
-      if (name === "rarity") return selectField(name, value, Object.entries(rarities));
+      if (name === "rarity") return selectField(name, value, Object.entries(group === "weapons" ? rewardRarities : rarities));
+      if (name === "stat") return selectField(name, value, Object.entries(characterStatLabels));
       if (name === "icon") return iconField(value);
       if (name === "usage") return selectField(name, value, Object.entries(usageTypes));
       if (name === "family") {
@@ -385,9 +393,10 @@ const openDataEditor = (() => {
     const effectList = element("div", "", "editor-effect-list");
     const picker = element("select");
     picker.setAttribute("aria-label", "추가할 특성 효과");
-    const templates = new Map();
+    const templates = new Map([["statBonus", { effect: { type: "statBonus", stat: "health", amount: 0 }, name: labels.statBonus }]]);
     for (const entry of entries) {
       for (const effect of entry.value.effects) {
+        if (effect.type === "statBonus") continue;
         const condition = Object.keys(effect.condition ?? {}).join(",");
         const signature = [effect.type, effect.projectile?.type, condition, effect.minAngle !== undefined].join("/");
         if (!templates.has(signature)) {

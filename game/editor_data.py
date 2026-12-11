@@ -1,5 +1,6 @@
 from hashlib import sha256
 import json
+from math import isfinite
 from pathlib import Path
 import re
 from tempfile import NamedTemporaryFile
@@ -14,6 +15,10 @@ ROOMS = ("Normal", "Elite", "Boss")
 MAX_REQUEST = 384 * 1024
 WRITE_LOCK = Lock()
 REWARD_RARITIES = {"Common", "Rare", "Epic", "Legendary"}
+CHARACTER_STATS = {
+    "maxShield", "shieldRegen", "minAimAngle", "maxAimAngle", "maxClimbAngle",
+    "damageBonus", "critChance", "critDamage", "scrapGainBonus", "rarityBonus",
+}
 
 
 def data_path(root, path):
@@ -78,6 +83,16 @@ def validate_record(root, path, key, value, previous, catalog):
     if path == "data/characters.json":
         if value["health"] <= 0 or value["movement"] < 0 or not value["startingWeaponIds"]:
             raise ValueError("health / movement / startingWeaponIds")
+        stats = value.get("stats", {})
+        if not isinstance(stats, dict) or any(
+            name not in CHARACTER_STATS or type(amount) not in (int, float) or not isfinite(amount) or amount < 0
+            for name, amount in stats.items()
+        ):
+            raise ValueError("stats")
+        if not 3 <= stats.get("minAimAngle", 25) <= stats.get("maxAimAngle", 60) <= 90:
+            raise ValueError("stats.minAimAngle / stats.maxAimAngle")
+        if stats.get("maxClimbAngle", 45) > 90 or stats.get("critChance", 0) > 100:
+            raise ValueError("stats.maxClimbAngle / stats.critChance")
         references("weapons", value["startingWeaponIds"], "startingWeaponIds")
         references("perks", value["startingPerkIds"], "startingPerkIds")
         if value["enabled"] or "assets" in value:
@@ -98,6 +113,12 @@ def validate_record(root, path, key, value, previous, catalog):
         for effect in value["effects"]:
             if not isinstance(effect, dict) or not isinstance(effect.get("type"), str):
                 raise ValueError("effects.type")
+            if effect["type"] == "statBonus":
+                stat, amount = effect.get("stat"), effect.get("amount")
+                if (not isinstance(stat, str) or stat not in CHARACTER_STATS | {"health", "movement"}
+                        or type(amount) not in (int, float) or not isfinite(amount)):
+                    raise ValueError("effects.statBonus")
+                continue
             variants = templates.get(effect["type"], [])
             if not any(effect_matches(effect, sample) for sample in variants):
                 raise ValueError(f"effects.{effect['type']}")
@@ -111,6 +132,8 @@ def validate_record(root, path, key, value, previous, catalog):
     elif path == "data/weapons.json":
         if not value["spread"] or any(type(angle) not in (int, float) for angle in value["spread"]):
             raise ValueError("spread")
+        if value.get("rarity", "Common") not in REWARD_RARITIES:
+            raise ValueError("rarity")
         for field in ("usage", "projectile"):
             if field in previous and value[field]["type"] != previous[field]["type"]:
                 raise ValueError(f"{field}.type")

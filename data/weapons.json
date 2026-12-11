@@ -1,96 +1,96 @@
 {
   "shell": {
-    "name": "기본탄", "description": "포탄 한 발 발사", "family": "cannon", "usage": { "type": "unlimited" },
+    "name": "기본탄", "description": "포탄 한 발 발사", "family": "cannon", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 34, "radius": 44, "carve": 36, "spread": [0], "color": "#ffcc83"
   },
   "scatter": {
-    "name": "산개탄", "description": "세 방향으로 포탄 발사", "family": "salvo", "usage": { "type": "ammo", "shots": 3 },
+    "name": "산개탄", "description": "세 방향으로 포탄 발사", "family": "salvo", "rarity": "Common", "usage": { "type": "ammo", "shots": 3 },
     "damage": 21, "radius": 30, "carve": 25, "spread": [-8, 0, 8], "color": "#a7ecff"
   },
   "heavy": {
-    "name": "중포탄", "description": "넓은 폭발", "family": "cannon", "usage": { "type": "cooldown", "turns": 2 },
+    "name": "중포탄", "description": "넓은 폭발", "family": "cannon", "rarity": "Common", "usage": { "type": "cooldown", "turns": 2 },
     "damage": 50, "radius": 69, "carve": 60, "spread": [0], "color": "#ff9d8e"
   },
   "needle": {
-    "name": "백침탄", "description": "탄속이 빠르고 직격 피해가 65% 높습니다.", "family": "precision", "usage": { "type": "unlimited" },
+    "name": "백침탄", "description": "탄속이 빠르고 직격 피해가 65% 높습니다.", "family": "precision", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 26, "radius": 22, "carve": 11, "spread": [0], "color": "#d3ffff",
     "speedMultiplier": 1.25, "gravityMultiplier": 0.8, "directDamageMultiplier": 1.65
   },
   "mortar": {
-    "name": "구름박격포", "description": "느리고 중력 영향을 덜 받는 탄으로 높은 엄폐물을 넘깁니다.", "family": "cannon", "usage": { "type": "unlimited" },
+    "name": "구름박격포", "description": "느리고 중력 영향을 덜 받는 탄으로 높은 엄폐물을 넘깁니다.", "family": "cannon", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 32, "radius": 53, "carve": 31, "spread": [0], "color": "#c9b4ff",
     "speedMultiplier": 0.86, "gravityMultiplier": 0.66
   },
   "broadsides": {
-    "name": "집중 사열", "description": "네 발이 좁은 각도로 퍼져 가까운 표적에 화력을 집중합니다.", "family": "salvo", "usage": { "type": "cooldown", "turns": 2 },
+    "name": "집중 사열", "description": "네 발이 좁은 각도로 퍼져 가까운 표적에 화력을 집중합니다.", "family": "salvo", "rarity": "Common", "usage": { "type": "cooldown", "turns": 2 },
     "damage": 17, "radius": 24, "carve": 19, "spread": [-6, -2, 2, 6], "color": "#f5bf8a"
   },
   "fan-barrage": {
-    "name": "부채비", "description": "다섯 발을 넓게 펼쳐 떨어져 있는 적을 노립니다.", "family": "salvo", "usage": { "type": "ammo", "shots": 2 },
+    "name": "부채비", "description": "다섯 발을 넓게 펼쳐 떨어져 있는 적을 노립니다.", "family": "salvo", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 14, "radius": 33, "carve": 17, "spread": [-18, -9, 0, 9, 18], "color": "#92ebff"
   },
   "skipshot": {
-    "name": "물수제비", "description": "지형에서 한 번 튕긴 뒤 폭발합니다.", "family": "bounce", "usage": { "type": "unlimited" },
+    "name": "물수제비", "description": "지형에서 한 번 튕긴 뒤 폭발합니다.", "family": "bounce", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 27, "radius": 37, "carve": 23, "spread": [0], "color": "#85fed8",
     "projectile": { "type": "bounce", "contacts": 1, "restitution": 0.61 }
   },
   "ricochet": {
-    "name": "반향탄", "description": "지형에서 최대 세 번 튕기며 탱크에 닿으면 즉시 폭발합니다.", "family": "bounce", "usage": { "type": "cooldown", "turns": 2 },
+    "name": "반향탄", "description": "지형에서 최대 세 번 튕기며 탱크에 닿으면 즉시 폭발합니다.", "family": "bounce", "rarity": "Rare", "usage": { "type": "cooldown", "turns": 2 },
     "damage": 46, "radius": 34, "carve": 24, "spread": [0], "color": "#5cf2ae",
     "speedMultiplier": 0.92, "projectile": { "type": "bounce", "contacts": 3, "restitution": 0.73 }
   },
   "creeper": {
-    "name": "경사탄", "description": "착탄한 자리부터 지형을 따라 짧게 굴러갑니다.", "family": "roller", "usage": { "type": "unlimited" },
+    "name": "경사탄", "description": "착탄한 자리부터 지형을 따라 짧게 굴러갑니다.", "family": "roller", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 26, "radius": 35, "carve": 22, "spread": [0], "color": "#b4f27b",
     "projectile": { "type": "roll", "speed": 81, "seconds": 1.05, "acceleration": 170 }
   },
   "roller": {
-    "name": "급류탄", "description": "내리막에서 가속하며 지면을 멀리 타고 내려갑니다.", "family": "roller", "usage": { "type": "ammo", "shots": 2 },
+    "name": "급류탄", "description": "내리막에서 가속하며 지면을 멀리 타고 내려갑니다.", "family": "roller", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 39, "radius": 49, "carve": 30, "spread": [0], "color": "#d7fa79",
     "projectile": { "type": "roll", "speed": 138, "seconds": 1.45, "acceleration": 240 }
   },
   "airburst": {
-    "name": "천정 파열탄", "description": "포물선 정점에서 세 갈래로 분리됩니다.", "family": "cluster", "usage": { "type": "cooldown", "turns": 1 },
+    "name": "천정 파열탄", "description": "포물선 정점에서 세 갈래로 분리됩니다.", "family": "cluster", "rarity": "Common", "usage": { "type": "cooldown", "turns": 1 },
     "damage": 36, "radius": 45, "carve": 30, "spread": [0], "color": "#f6bcff",
     "projectile": { "type": "splitAtApex", "offsets": [-92, 0, 92], "verticalSpeed": 24, "damageMultiplier": 0.5, "radiusMultiplier": 0.64 }
   },
   "cluster": {
-    "name": "화톳불탄", "description": "첫 폭발 뒤 작은 포탄 네 발이 다시 퍼집니다.", "family": "cluster", "usage": { "type": "ammo", "shots": 2 },
+    "name": "화톳불탄", "description": "첫 폭발 뒤 작은 포탄 네 발이 다시 퍼집니다.", "family": "cluster", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 25, "radius": 37, "carve": 27, "spread": [0], "color": "#fda6d6",
     "projectile": { "type": "splitOnImpact", "offsets": [-120, -60, 60, 120], "verticalSpeed": 154, "damageMultiplier": 0.52, "radiusMultiplier": 0.64 }
   },
   "drill": {
-    "name": "나선굴착탄", "description": "지면 아래로 파고들어 엄폐물의 밑을 폭파합니다.", "family": "drill", "usage": { "type": "cooldown", "turns": 1 },
+    "name": "나선굴착탄", "description": "지면 아래로 파고들어 엄폐물의 밑을 폭파합니다.", "family": "drill", "rarity": "Common", "usage": { "type": "cooldown", "turns": 1 },
     "damage": 38, "radius": 75, "carve": 30, "spread": [0], "color": "#f9d083",
     "drill": { "depth": 44, "speed": 160 }
   },
   "deep-drill": {
-    "name": "핵심굴착탄", "description": "더 깊이 파고든 뒤 크게 폭발해 높은 지형을 무너뜨립니다.", "family": "drill", "usage": { "type": "ammo", "shots": 2 },
+    "name": "핵심굴착탄", "description": "더 깊이 파고든 뒤 크게 폭발해 높은 지형을 무너뜨립니다.", "family": "drill", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 48, "radius": 111, "carve": 57, "spread": [0], "color": "#f4a26e",
     "drill": { "depth": 78, "speed": 170 }
   },
   "bulwark": {
-    "name": "토벽탄", "description": "착탄 지점에 폭이 좁고 높은 방벽을 세웁니다.", "family": "terrain", "usage": { "type": "cooldown", "turns": 1 },
+    "name": "토벽탄", "description": "착탄 지점에 폭이 좁고 높은 방벽을 세웁니다.", "family": "terrain", "rarity": "Common", "usage": { "type": "cooldown", "turns": 1 },
     "damage": 12, "radius": 32, "carve": 0, "spread": [0], "color": "#7dd4fb",
     "projectile": { "type": "build", "radius": 58, "height": 68 }
   },
   "levee": {
-    "name": "둔덕탄", "description": "낮고 넓게 흙을 쌓아 구덩이를 메우거나 발사대를 만듭니다.", "family": "terrain", "usage": { "type": "cooldown", "turns": 2 },
+    "name": "둔덕탄", "description": "낮고 넓게 흙을 쌓아 구덩이를 메우거나 발사대를 만듭니다.", "family": "terrain", "rarity": "Rare", "usage": { "type": "cooldown", "turns": 2 },
     "damage": 8, "radius": 31, "carve": 0, "spread": [0], "color": "#91bee5",
     "projectile": { "type": "build", "radius": 111, "height": 39 }
   },
   "sticky": {
-    "name": "쌍점착탄", "description": "두 탄이 지형이나 탱크에 달라붙었다가 차례로 폭발합니다.", "family": "fuse", "usage": { "type": "cooldown", "turns": 1 },
+    "name": "쌍점착탄", "description": "두 탄이 지형이나 탱크에 달라붙었다가 차례로 폭발합니다.", "family": "fuse", "rarity": "Common", "usage": { "type": "cooldown", "turns": 1 },
     "damage": 22, "radius": 45, "carve": 28, "spread": [-5, 5], "color": "#f9b49a",
     "projectile": { "type": "delay", "seconds": 0.68 }
   },
   "quake": {
-    "name": "전단파탄", "description": "낮고 넓은 충격파로 여러 표적과 표면 지형을 함께 노립니다.", "family": "terrain", "usage": { "type": "ammo", "shots": 1 },
+    "name": "전단파탄", "description": "낮고 넓은 충격파로 여러 표적과 표면 지형을 함께 노립니다.", "family": "terrain", "rarity": "Rare", "usage": { "type": "ammo", "shots": 1 },
     "damage": 33, "radius": 106, "carve": 39, "spread": [0], "color": "#f2ce80",
     "speedMultiplier": 0.94
   },
   "thunderhead": {
-    "name": "낙뢰 표지탄", "description": "착탄 지점을 표시하면 위에서 세 발이 수직으로 떨어집니다.", "family": "strike", "usage": { "type": "ammo", "shots": 2 },
+    "name": "낙뢰 표지탄", "description": "착탄 지점을 표시하면 위에서 세 발이 수직으로 떨어집니다.", "family": "strike", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 19, "radius": 53, "carve": 30, "spread": [0], "color": "#fff28b",
     "projectile": { "type": "skyStrike", "offsets": [-58, 0, 58], "height": 194, "verticalSpeed": 238, "damageMultiplier": 1.04, "radiusMultiplier": 0.77 }
   }

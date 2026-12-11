@@ -71,6 +71,12 @@
   font-variant-numeric: tabular-nums;
   filter: drop-shadow(0 1px 3px #060a14);
 }
+#combat-shield {
+  grid-column: 1 / -1;
+  color: var(--hud-mint);
+  font: 700 12px / 1 var(--hud-numerals);
+  font-variant-numeric: tabular-nums;
+}
 #combat-enemy { grid-area: auto; }
 #combat-enemy .health-line { flex-direction: row-reverse; }
 #combat-enemy .health-track > span { transform-origin: right; }
