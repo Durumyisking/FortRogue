@@ -5,16 +5,22 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import socket
+import sys
 from urllib.parse import parse_qs, urlsplit
 import webbrowser
 
-from editor_data import MAX_REQUEST, save_record, snapshot
 
-
-ROOT = Path(__file__).resolve().parents[1]
+GAME_DIR = Path(__file__).resolve().parent
+ROOT = GAME_DIR.parent
 HOST = "127.0.0.1"
 PORTS = (*range(8000, 8010), *range(8765, 8775))
 EDITOR_ENDPOINT = "/__editor/file"
+
+if (GAME_DIR / "editor_data.py").is_file():
+    sys.path.insert(0, str(GAME_DIR))
+    import editor_data
+else:
+    editor_data = None
 
 
 class GameServer(ThreadingHTTPServer):
@@ -43,23 +49,27 @@ class GameHandler(SimpleHTTPRequestHandler):
             self.editor_reply(403, {"error": "forbidden"})
             return
         path = parse_qs(urlsplit(self.path).query).get("path", [None])[0]
+        if not write and path is None:
+            self.editor_reply(200, {"editor": editor_data is not None})
+            return
+        if editor_data is None:
+            self.editor_reply(503, {"error": "missing game/editor_data.py"})
+            return
         try:
             if write:
                 if self.headers.get_content_type() != "application/json":
                     self.editor_reply(415, {"error": "content-type"})
                     return
                 length = int(self.headers.get("Content-Length", 0))
-                if not 0 < length <= MAX_REQUEST:
+                if not 0 < length <= editor_data.MAX_REQUEST:
                     self.editor_reply(413, {"error": "size"})
                     return
                 payload = json.loads(self.rfile.read(length))
                 if not isinstance(payload, dict):
                     raise ValueError("request")
-                result = save_record(ROOT, path, payload)
-            elif path is None:
-                result = {"editor": True}
+                result = editor_data.save_record(ROOT, path, payload)
             else:
-                result = snapshot(ROOT, path)
+                result = editor_data.snapshot(ROOT, path)
             self.editor_reply(200, result)
         except FileNotFoundError:
             self.editor_reply(404, {"error": "file"})
@@ -93,7 +103,7 @@ def serves_game(port):
             return False
         connection.request("GET", EDITOR_ENDPOINT)
         response = connection.getresponse()
-        return response.status == 200 and json.loads(response.read(128)) == {"editor": True}
+        return response.status == 200 and json.loads(response.read(128)) == {"editor": editor_data is not None}
     except (OSError, HTTPException, ValueError):
         return False
     finally:
@@ -101,6 +111,8 @@ def serves_game(port):
 
 
 def main():
+    if editor_data is None:
+        print("Data editor unavailable. Restore game/editor_data.py to enable it.", flush=True)
     handler = partial(GameHandler, directory=str(ROOT))
     for port in PORTS:
         url = f"http://localhost:{port}/"
