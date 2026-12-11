@@ -1,14 +1,17 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="256" viewBox="-32 -29 64 32">
-  <path d="M -29 -5 L -26 -12 H 26 L 29 -5 L 24 0 H -24 Z" fill="#132d3b" stroke="#6debd8" stroke-width="1.25" stroke-linejoin="round"/>
-  <g fill="#6debd8">
-    <circle cx="-18" cy="-6" r="2.1"/>
-    <circle cx="-9" cy="-6" r="2.1"/>
-    <circle cx="0" cy="-6" r="2.1"/>
-    <circle cx="9" cy="-6" r="2.1"/>
-    <circle cx="18" cy="-6" r="2.1"/>
+  <defs>
+    <linearGradient id="armor" x2=".3" y2="1"><stop stop-color="#c9ffde"/><stop offset=".42" stop-color="#58d5b6"/><stop offset="1" stop-color="#207074"/></linearGradient>
+    <circle id="wheel" r="2.7" fill="#294754" stroke="#76b6b1" stroke-width=".75"/>
+  </defs>
+  <path d="M-30-7l4-6h50l6 6-6 7h-47z" fill="#091c28" stroke="#62b5ad" stroke-width="1.1"/>
+  <g transform="translate(0 -5.7)">
+    <use href="#wheel" x="-21"/><use href="#wheel" x="-11"/><use href="#wheel" x="-1"/><use href="#wheel" x="9"/><use href="#wheel" x="19"/>
   </g>
-  <g fill="#307b7d" stroke="#abffed" stroke-width="1.25" stroke-linejoin="round">
-    <path d="M -23 -12 L -17 -20 H 14 L 24 -12 Z"/>
-    <path d="M -11 -20 L -6 -26 H 8 L 13 -20 Z"/>
+  <g stroke-linejoin="round">
+    <path d="M-31-12l8-7 8-1 5-5h17l5 5 13 2 6 6-9 3h-47z" fill="url(#armor)" stroke="#abffe0" stroke-width=".85"/>
+    <path d="M-29-12l8-5h11l-5 6zm18 0 4-5h18l11 5z" fill="#174955"/>
+    <path d="M-11-20l5-7H6l7 7-3 3H-8z" fill="#184954" stroke="#8de2ce" stroke-width=".85"/>
+    <path d="M-5-25H5l3 3H-7z" fill="#d4ffcd"/>
+    <path d="M19-16h5l2 2h-6z" fill="#ffdb86"/>
   </g>
 </svg>

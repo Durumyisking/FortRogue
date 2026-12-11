@@ -192,6 +192,7 @@ function terrainOutline(terrain) {
     if (!terrain.cell(column - 1, row)) edges[vertex + stride] |= 8;
   }
   const path = new Path2D();
+  const rim = new Path2D();
   const deltas = [1, stride, -1, -stride];
   const x = vertex => vertex % stride * step;
   const y = vertex => Math.floor(vertex / stride) * step;
@@ -209,12 +210,12 @@ function terrainOutline(terrain) {
       const turns = [(direction + 1) % 4, direction, (direction + 3) % 4, (direction + 2) % 4];
       direction = turns.find(candidate => edges[vertex] & (1 << candidate));
     } while (vertex !== start);
-    appendRoundedOutline(path, points);
+    appendRoundedOutline(path, rim, points, columns * step, rows * step);
   }
-  return path;
+  return { path, rim };
 }
 
-function appendRoundedOutline(path, points) {
+function appendRoundedOutline(path, rim, points, width, height) {
   const length = points.length;
   // Round grid steps for display while keeping collision on the original cells.
   const smoothed = length < 12 ? points : points.map(([x, y], i) => {
@@ -223,11 +224,19 @@ function appendRoundedOutline(path, points) {
     return [(before[0] + 2 * x + after[0]) / 4, (before[1] + 2 * y + after[1]) / 4];
   });
   path.moveTo(...smoothed[0]);
-  for (let i = 1; i < length; i++) {
-    const [x, y] = smoothed[i];
+  rim.moveTo(...smoothed[0]);
+  let [lastX, lastY] = smoothed[0];
+  for (let i = 1; i <= length; i++) {
+    const [x, y] = smoothed[i % length];
     const [ax, ay] = smoothed[i - 1];
     const [bx, by] = smoothed[(i + 1) % length];
-    if ((x - ax) * (by - y) !== (y - ay) * (bx - x)) path.lineTo(x, y);
+    if (i < length && (x - ax) * (by - y) === (y - ay) * (bx - x)) continue;
+    path.lineTo(x, y);
+    // The fill closes at the map bounds. Only exposed soil should glow.
+    if ((x === lastX && (x === 0 || x === width)) || (y === lastY && (y === 0 || y === height))) rim.moveTo(x, y);
+    else rim.lineTo(x, y);
+    lastX = x;
+    lastY = y;
   }
   path.closePath();
 }

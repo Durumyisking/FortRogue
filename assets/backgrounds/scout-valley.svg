@@ -1,14 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="520" viewBox="0 0 1200 520">
   <defs>
     <linearGradient id="sky" x2="0" y2="1">
-      <stop stop-color="#0a1020"/>
-      <stop offset=".48" stop-color="#15213b"/>
-      <stop offset=".77" stop-color="#1c3751"/>
+      <stop stop-color="#080e21"/>
+      <stop offset=".48" stop-color="#182541"/>
+      <stop offset=".85" stop-color="#32576a"/>
     </linearGradient>
     <radialGradient id="haze">
       <stop stop-color="#699ec9" stop-opacity=".17"/>
       <stop offset="1" stop-color="#699ec9" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="aurora" x1="0" x2="1" y1="1" y2="0"><stop stop-color="#56bdbe" stop-opacity="0"/><stop offset=".46" stop-color="#68dbcf" stop-opacity=".14"/><stop offset="1" stop-color="#9092e3" stop-opacity=".02"/></linearGradient>
+    <linearGradient id="moon" x2=".7" y2="1"><stop stop-color="#a5d6d5"/><stop offset=".37" stop-color="#537889"/><stop offset="1" stop-color="#23364e"/></linearGradient>
     <pattern id="stars" width="223" height="159" patternUnits="userSpaceOnUse" fill="#8ca5bf">
       <path d="M18 21h1v1h-1z M94 11h1v1h-1z M188 39h1v1h-1z M118 56h1v1h-1z M45 67h1.5v1.5h-1.5z M209 81h1v1h-1z M8 127h1v1h-1z M149 102h1v1h-1z M76 146h1v1h-1z M180 130h1.5v1.5h-1.5z"/>
     </pattern>
@@ -16,7 +18,13 @@
   <path fill="url(#sky)" d="M0 0h1200v520H0z"/>
   <path fill="url(#stars)" opacity=".55" d="M0 0h1200v400H0z"/>
   <circle cx="898" cy="157" r="174" fill="url(#haze)"/>
-  <circle cx="898" cy="157" r="77" fill="#9fbfd3" fill-opacity=".10" stroke="#9bbad3" stroke-opacity=".37"/>
-  <path fill="#101c33" d="M0 320l104 8 78-33 132 46 153-28 72 18 121-61 119 64 135-42 68 18 132-49 86 49v210H0z"/>
-  <path fill="#14283d" d="M0 360l133-16 105 34 146-35 140 37 124-32 112 22 138-45 122 42 180-24v177H0z"/>
+  <path d="M0 210Q276 195 461 85T884 0h168Q722 13 501 118T0 242z" fill="url(#aurora)"/>
+  <g transform="translate(898 157) rotate(-19)">
+    <ellipse rx="115" ry="17" fill="none" stroke="#86bfc6" stroke-opacity=".26" stroke-width="2"/>
+    <circle r="49" fill="url(#moon)" opacity=".57"/>
+    <path d="M-115 0a115 17 0 0 0 230 0" fill="none" stroke="#b9d9d8" stroke-opacity=".6" stroke-width="2"/>
+  </g>
+  <path fill="#23394e" d="M0 314l72-19 54 13 115-71 28 3 52 48 64-24 101 41 70-25 65 15 83-65 34 10 56 51 95-24 56 21 130-74 32 8 93 61v227H0z"/>
+  <path fill="#182d41" d="M0 320l104 8 78-33 132 46 153-28 72 18 121-61 119 64 135-42 68 18 132-49 86 49v210H0z"/>
+  <path fill="#102539" d="M0 360l133-16 105 34 146-35 140 37 124-32 112 22 138-45 122 42 180-24v177H0z"/>
 </svg>

@@ -586,6 +586,7 @@
   <script src="game/terrain.js"></script>
   <script src="game/projectile-effects.js"></script>
   <script src="game/shellshock-reference-data.js"></script>
+  <script src="game/weapon-signatures.js"></script>
   <script src="game/weapon-visuals.js"></script>
   <script src="game/shellshock-reference-video.js"></script>
   <script src="game/shellshock-reference-effects.js"></script>
@@ -595,8 +596,11 @@
     const arena = document.querySelector("#arena");
     const canvas = document.querySelector("#battlefield");
     const ctx = canvas.getContext("2d");
-    const background = document.createElement("canvas");
-    const backgroundContext = background.getContext("2d");
+    const valleyBackdrop = new Image();
+    valleyBackdrop.onload = () => render();
+    valleyBackdrop.src = "assets/backgrounds/scout-valley.svg";
+    const muzzleFlashes = new WeakMap();
+    let practiceArt;
     const tabs = [...document.querySelectorAll('[role="tab"]')];
     const battleDock = document.querySelector("#battle-dock");
     const actionButtons = [...battleDock.querySelectorAll("[data-action]")];
@@ -842,6 +846,11 @@
           testWeaponId = testWeapons[0];
           ordnanceIcons = createOrdnanceIcons(weapons, standardWeaponIcons, SVG_NAMESPACE);
           catalog = { characters, weapons, perks, items };
+          const practiceCharacter = characters.find(character => character.enabled && character.unlockedByDefault) ?? characters[0];
+          if (practiceCharacter?.assets) loadCharacterArt(practiceCharacter).then(art => {
+            practiceArt = art;
+            if (mode === "test") render();
+          }).catch(() => { /* The practice field can still draw its built-in tank. */ });
         }).catch(error => {
           catalogRequest = undefined;
           throw error;
@@ -1734,7 +1743,8 @@
     function resolveImpact(shell, direct, children) {
       const { spec, x, y } = shell;
       const radius = spec.radius * (direct ? spec.directRadiusMultiplier ?? 1 : 1);
-      const effect = { x, y, radius, age: 0, color: spec.color };
+      const effect = { x, y, radius, age: 0, color: spec.color, visual: spec.visual,
+        incoming: Math.atan2(shell.vy, shell.vx) };
       const pattern = weaponPattern(spec.weaponId);
       effect.impactStyle = ordnancePatterns.get(pattern)?.[1];
       effect.linkFrom = shell.linkFrom;
@@ -1788,10 +1798,8 @@
         if (target !== tank && shell.shooter === tank && spec.lifeSteal) recoverHealth(Math.round(applied * spec.lifeSteal));
         const strength = isDirect ? Math.min(1, applied / MAX_IMPACT_DAMAGE) ** .7 : 0;
         const labelY = isDirect ? Math.min(centerY - 22, y - 17 - strength * 18) : centerY - 22;
-        floatingDamage.push({ x: target.x, y: labelY, amount: applied, age: 0,
-          strength, offset: volley.hits % 3 * 13 });
+        showDamage(target, labelY, applied, strength, volley);
         volley.damage += applied;
-        volley.hits++;
         if (isDirect) {
           volley.directs++;
           effect.hit = { target, strength, direction: Math.atan2(shell.vy, shell.vx) };
@@ -1806,7 +1814,10 @@
         }
       }
       if (carveRadius > 0) destroyed = editTerrain(x, y, carveRadius, false) || destroyed;
-      if (destroyed) volley.carved = true;
+      if (destroyed) {
+        volley.carved = true;
+        effect.craterRadius = carveRadius;
+      }
       if (buildWeaponTerrain(shell, direct, (cx, cy, size, raise) => {
         const before = sampleWeaponSurface(terrain, cx, cy - size, size);
         if (!editTerrain(cx, cy, size, raise)) return false;
@@ -1991,7 +2002,7 @@
 
     function launchVolley(shells) {
       shotQueue = shells;
-      volley = { elapsed: 0, damage: 0, directs: 0, hits: 0, carved: false, impacts: 0 };
+      volley = { elapsed: 0, damage: 0, directs: 0, carved: false, impacts: 0 };
     }
 
     function enemyAttack(enemy) {
@@ -2491,7 +2502,8 @@
       battleResult.dataset.view = intro ? "intro" : canChoose ? "reward" : "outcome";
       battleResult.toggleAttribute("data-reward-pending", canChoose);
       battleResult.dataset.outcome = won ? "win" : "loss";
-      battleOutcome.textContent = !canChoose ? battle.result : reward.pendingTrait ? "무기 보상 선택"
+      const outcome = won && battle.node?.type === "boss" ? "1막 클리어" : battle.result;
+      battleOutcome.textContent = !canChoose ? outcome : reward.pendingTrait ? "무기 보상 선택"
         : reward.traitReward ? "특성 보상 선택" : "보상 1개 선택";
       battleOutcomeStage.hidden = won;
       if (!battleOutcomeStage.hidden) battleOutcomeStage.textContent = `${battle.node?.floor ?? 1}층 ${battle.encounter.name}`;
@@ -2526,7 +2538,7 @@
         const emblem = document.createElement("span");
         emblem.className = "reward-emblem";
         emblem.append(emblemWeapon ? weaponIcon(emblemWeaponId)
-          : runIcon(choice.type === "perk" ? definition.icon || "perk" : "treasure"));
+          : runIcon(choice.type === "perk" ? definition.icon || "perk" : itemIcons[definition.effect?.type] || "treasure"));
         const name = document.createElement("strong");
         name.textContent = definition.name;
         const detail = document.createElement("span");
@@ -2739,7 +2751,7 @@
         if (enemy.burn && --enemy.burn.turns === 0) delete enemy.burn;
         if (!damage) continue;
         const amount = applyTankDamage(enemy, damage);
-        floatingDamage.push({ x: enemy.x, y: targetCenter(enemy) - 22, amount, age: 0, strength: 0, offset: 0 });
+        showDamage(enemy, targetCenter(enemy) - 22, amount, 0);
       }
       battle.burnZones = battle.burnZones.filter(zone => --zone.turns > 0);
     }
@@ -2771,6 +2783,9 @@
         shotQueue = shotQueue.filter(shell => {
           const previousX = shell.x;
           const previousBounces = shell.bounceCount;
+          const leavingBarrel = shell.age === 0 && shell.launchX !== undefined && !(shell.startDelay > 0);
+          if (leavingBarrel) muzzleFlashes.set(shell.shooter, { time: performance.now(), color: shell.spec.color,
+            scale: clamp(shell.spec.radius / 50, .75, 1.45) });
           const event = advanceShell(shell, SHELL_STEP);
           if (!shell.age) return true;
           if (event?.type === "impact") {
@@ -2781,6 +2796,7 @@
           }
           if (event?.type === "split") {
             impacts.push({ type: "split", x: shell.x, y: shell.y, age: 0, lifetime: .3, color: shell.spec.color,
+              visual: shell.spec.visual, radius: 18, incoming: Math.atan2(shell.vy, shell.vx),
               directions: event.shells.map(child => Math.atan2(child.vy, child.vx)) });
             for (const child of event.shells) child.childOf = "splitAtApex";
             spawned.push(...event.shells);
@@ -2789,6 +2805,7 @@
           if (event?.type === "miss") return false;
           if (shell.bounceCount !== previousBounces) {
             impacts.push({ type: "bounce", x: shell.x, y: shell.y, age: 0, lifetime: .21,
+              visual: shell.spec.visual, radius: 16, incoming: Math.atan2(shell.vy, shell.vx),
               color: shell.spec.color, angle: Math.atan2(shell.vy, shell.vx) });
             const children = weaponBounceChildren(shell);
             spawned.push(...children.slice(0, Math.max(0, 192 - shotQueue.length - spawned.length)));
@@ -2797,7 +2814,7 @@
           if (shell.roll) shell.rollAngle = (shell.rollAngle ?? 0) + (shell.x - previousX) / 5.4;
           if (Math.round(shell.age / SHELL_STEP) % 3 === 0) {
             shell.trail.push({ x: shell.x, y: shell.y });
-            const length = shell.roll && shell.spec.weaponId === "roller" ? 16 : shell.spec.weaponId === "needle" ? 12 : 9;
+            const length = shell.spec.visual ? (shell.childOf ? 16 : 25) : 14;
             if (shell.trail.length > length) shell.trail.splice(0, shell.trail.length - length);
           }
           return true;
@@ -2848,37 +2865,6 @@
       ctx.fill();
     }
 
-    function paintLandscape(top, bottom) {
-      const sky = ctx.createLinearGradient(0, top, 0, GROUND);
-      sky.addColorStop(0, "#0a1020");
-      sky.addColorStop(.62, "#15213b");
-      sky.addColorStop(1, "#1c3751");
-      ctx.fillStyle = sky;
-      ctx.fillRect(0, top - 2, DEFAULT_WORLD_WIDTH, bottom - top + 4);
-
-      for (let i = 1; i <= 106; i++) {
-        const x = (i * 163 + i * i * 7) % DEFAULT_WORLD_WIDTH;
-        const y = top + (i * 53 % 311) / 311 * (GROUND - top - 20);
-        circle(x, y, i % 13 === 0 ? 1.15 : .56, i % 13 === 0 ? "#9bb4ce" : "#637f9c80");
-      }
-
-      const haze = ctx.createRadialGradient(898, 157, 14, 898, 157, 174);
-      haze.addColorStop(0, "#699ec92b");
-      haze.addColorStop(1, "#699ec900");
-      ctx.fillStyle = haze;
-      ctx.fillRect(717, -17, 362, 348);
-      circle(898, 157, 77, "#9fbfd31a");
-      ctx.strokeStyle = "#9bbad35f";
-      ctx.lineWidth = 1.05;
-      ctx.stroke();
-
-      fillShape([[0, 398], [0, 320], [104, 328], [182, 295], [314, 341], [467, 313], [539, 331],
-        [660, 270], [779, 334], [914, 292], [982, 310], [1114, 261], [1200, 310], [1200, 401]], "#101c33");
-      fillShape([[0, 399], [0, 360], [133, 344], [238, 378], [384, 343], [524, 380], [648, 348],
-        [760, 370], [898, 325], [1020, 367], [1200, 343], [1200, 402]], "#14283d");
-
-    }
-
     function resize() {
       const box = canvas.getBoundingClientRect();
       if (!box.width || !box.height) return;
@@ -2887,27 +2873,23 @@
       canvas.width = Math.round(box.width * ratio);
       canvas.height = Math.round(box.height * ratio);
       view = { ...view, width: canvas.width, height: canvas.height, pixelRatio: canvas.width / box.width };
-      const scale = view.width / DEFAULT_WORLD_WIDTH;
-      const offsetY = (view.height - WORLD_HEIGHT * scale) * .53;
-      ctx.setTransform(scale, 0, 0, scale, 0, offsetY);
-      paintLandscape(-offsetY / scale, (view.height - offsetY) / scale);
-      background.width = view.width;
-      background.height = view.height;
-      backgroundContext.drawImage(canvas, 0, 0);
       render();
     }
 
     function updateCamera(dt) {
       const width = worldWidth();
-      const visibleWidth = Math.min(width, MAX_CAMERA_WIDTH);
+      const viewportWidth = view.width / view.pixelRatio;
+      const zoomLimit = Math.min(MAX_CAMERA_WIDTH, Math.max(780, viewportWidth * 2));
+      const fullMap = mode === "main" || (mode === "test" && tool !== "aim");
+      const visibleWidth = fullMap ? width : Math.min(width, zoomLimit);
       const maxLeft = width - visibleWidth;
+      const shell = shotQueue[Math.floor(shotQueue.length / 2)];
       let left = 0;
       cameraMoving = false;
       if (maxLeft > 0) {
-        const shell = shotQueue[Math.floor(shotQueue.length / 2)];
         const impact = impacts.at(-1);
-        const actor = battle.phase === "enemy" ? dummies[battle.enemyIndex] : tank;
-        const showImpact = battle.phase !== "player" && impact?.age < .32;
+        const actor = battle?.phase === "enemy" ? dummies[battle.enemyIndex] : tank;
+        const showImpact = battle?.phase !== "player" && impact?.age < .32;
         const focusX = clamp((shell ?? (showImpact ? impact : actor)).x, 0, width);
         const goal = clamp(focusX - visibleWidth / 2, 0, maxLeft);
         left = goal;
@@ -2922,10 +2904,17 @@
         }
       }
       const scale = view.width / visibleWidth;
-      const offsetY = (view.height - WORLD_HEIGHT * scale) * .53 - dockInset * view.pixelRatio / 3;
+      const inset = mode === "main" ? 0 : dockInset * view.pixelRatio;
+      const centered = (view.height - WORLD_HEIGHT * scale - inset) * .53;
+      // Keep even the bottom of a crater clear of the controls when aiming again.
+      let offsetY = mode === "main" ? centered : Math.min(centered, view.height - inset - 12 * view.pixelRatio - FLOOR * scale);
+      if (mode !== "main" && shell) {
+        const topMargin = Math.min(view.height * .25, 82 * view.pixelRatio);
+        offsetY = Math.max(offsetY, topMargin - shell.y * scale);
+      }
       const changed = left !== view.left || scale !== view.scale || offsetY !== view.offsetY;
       Object.assign(view, { left, visibleWidth, scale, offsetY, cssScale: scale / view.pixelRatio, battle });
-      if (changed && battle && cursor) {
+      if (changed && cursor) {
         cursor = pointFromCanvas(cursor.u, cursor.v);
       }
     }
@@ -2946,13 +2935,13 @@
       const right = view.left + view.visibleWidth;
       let cached = terrainPaths.get(ground);
       if (cached?.revision !== ground.revision) {
-        cached = { revision: ground.revision, path: terrainOutline(ground) };
+        cached = { revision: ground.revision, ...terrainOutline(ground) };
         terrainPaths.set(ground, cached);
       }
       const bottom = (view.height - view.offsetY) / view.scale + 2;
       const shading = ctx.createLinearGradient(0, 300, 0, Math.max(540, bottom));
-      shading.addColorStop(0, "#1a4650");
-      shading.addColorStop(.47, "#12303a");
+      shading.addColorStop(0, "#25515b");
+      shading.addColorStop(.47, "#123440");
       shading.addColorStop(1, "#0b1424");
       ctx.fillStyle = shading;
       ctx.fill(cached.path);
@@ -2963,8 +2952,8 @@
       ctx.strokeStyle = "#6ff1de";
       ctx.shadowColor = "#59e4df";
       ctx.shadowBlur = 9;
-      ctx.lineWidth = 1.9;
-      ctx.stroke(cached.path);
+      ctx.lineWidth = Math.max(1.7, 1.2 / view.cssScale);
+      ctx.stroke(cached.rim);
       ctx.restore();
       // The solid layer below the playable floor should not show the outline of the grid.
       const baseY = FLOOR + TERRAIN_STEP;
@@ -2983,18 +2972,20 @@
       }
     }
 
-    function drawCharacterArt(context, art, angle) {
+    function drawCharacterArt(context, art, angle, recoil = 0) {
       context.save();
       context.translate(0, -BARREL_HEIGHT);
       context.rotate(-radians(angle));
-      context.drawImage(art.barrel, -1, -5, 36, 10);
+      context.drawImage(art.barrel, -1 - recoil, -5, 36, 10);
       context.restore();
       context.drawImage(art.hull, -32, -29, 64, 32);
     }
 
-    function drawTank(x, angle, { y, large = false, dummy = false, boss = false, hp = 100, art, impact }) {
+    function drawTank(x, angle, { y, large = false, dummy = false, boss = false, hp = 100, art, impact, flash }) {
       const accent = boss ? "#ffbb78" : dummy ? "#ff9d9a" : "#6debd8";
       const scale = large ? 1.8 : 1;
+      const kick = flash ? clamp(1 - (performance.now() - flash.time) / 200, 0, 1) : 0;
+      const recoil = reducedCombatMotion.matches ? 0 : 8 * kick ** 2;
       ctx.save();
       ctx.translate(x, y - TANK_GROUND_GAP);
       ctx.scale(scale, scale);
@@ -3016,7 +3007,7 @@
       if (art) {
         ctx.shadowColor = accent;
         ctx.shadowBlur = 5;
-        drawCharacterArt(ctx, art, angle);
+        drawCharacterArt(ctx, art, angle, recoil);
         ctx.shadowBlur = 0;
       } else {
         const light = boss ? "#ffdcad" : dummy ? "#ffccc0" : "#abffed";
@@ -3032,6 +3023,7 @@
         ctx.save();
         ctx.translate(0, -BARREL_HEIGHT);
         ctx.rotate(-radians(angle));
+        ctx.translate(-recoil, 0);
         fillShape([[0, -3.2], [31, -3.2], [33, -1.5], [33, 1.5], [31, 3.2], [0, 3.2]], metal, light);
         ctx.restore();
 
@@ -3039,6 +3031,18 @@
         const turret = boss ? [[-17, -20], [-13, -29], [-6, -26], [7, -26], [13, -29], [17, -20]]
           : [[-11, -20], [-6, -26], [8, -26], [13, -20]];
         fillShape(turret, metal, light);
+      }
+      if (kick > .4) {
+        ctx.translate(0, -BARREL_HEIGHT);
+        ctx.rotate(-radians(angle));
+        ctx.translate(BARREL_LENGTH - recoil, 0);
+        ctx.globalAlpha *= (kick - .4) / .6;
+        ctx.shadowColor = flash.color;
+        ctx.shadowBlur = 9;
+        const length = (reducedCombatMotion.matches ? 12 : 14 + 17 * kick) * flash.scale;
+        fillShape([[0, -2], [length * .34, -6], [length * .28, -2], [length, 0],
+          [length * .32, 2], [length * .4, 6], [0, 2]], flash.color);
+        fillShape([[0, -2], [length * .66, 0], [0, 2]], "#fffbe6");
       }
       ctx.restore();
       ctx.restore();
@@ -3115,7 +3119,21 @@
     }
 
     function drawImpact(effect) {
-      drawWeaponImpactAccent(ctx, effect, reducedCombatMotion.matches);
+      if (effect.craterRadius && effect.age < .56) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(effect.x, effect.y, effect.craterRadius + TERRAIN_STEP, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.strokeStyle = effect.color;
+        ctx.globalAlpha = (1 - effect.age / .56) * .95;
+        ctx.lineWidth = Math.max(2.8, 1.5 / view.cssScale);
+        ctx.stroke(terrainPaths.get(terrain).rim);
+        ctx.restore();
+      }
+      drawSignatureBurst(ctx, effect, reducedCombatMotion.matches, view.cssScale);
+      if (!effect.visual || effect.beamFrom || effect.linkFrom || effect.motion === "pull") {
+        drawWeaponImpactAccent(ctx, effect, reducedCombatMotion.matches);
+      }
       if (effect.type) {
         drawWeaponEffect(ctx, effect, reducedCombatMotion.matches, -view.offsetY / view.scale);
         return;
@@ -3128,24 +3146,27 @@
       const radius = effect.radius * (.35 + effect.age * 1.5);
       ctx.save();
       ctx.translate(effect.x, effect.y);
-      if (effect.age < .24) {
+      if (!effect.visual && effect.age < .24) {
         const flare = ctx.createRadialGradient(0, 0, 0, 0, 0, radius * 1.65);
         flare.addColorStop(0, "#fffbea");
         flare.addColorStop(.22, effect.color);
         flare.addColorStop(1, "#ffac5900");
-        ctx.globalAlpha = .96 * (1 - effect.age / .24);
+        ctx.globalAlpha = (reducedCombatMotion.matches ? .42 : .82) * (1 - effect.age / .24) ** 2;
         circle(0, 0, radius * 1.65, flare);
       }
-      ctx.globalAlpha = fade * .72;
-      ctx.strokeStyle = effect.color;
-      ctx.lineWidth = 1.65;
       ctx.shadowColor = effect.color;
-      ctx.shadowBlur = 8;
-      ctx.beginPath();
-      ctx.arc(0, 0, radius, 0, Math.PI * 2);
-      ctx.stroke();
-
-      for (const { vx, vy, alpha, size, trail, bright } of effect.particles) {
+      ctx.shadowBlur = effect.visual ? 3 : 8;
+      if (!effect.visual) {
+        ctx.globalAlpha = fade * .72;
+        ctx.strokeStyle = effect.color;
+        ctx.lineWidth = 1.65;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      const count = reducedCombatMotion.matches ? 0 : effect.particles.length;
+      for (let i = 0; i < count; i += effect.visual ? 4 : 1) {
+        const { vx, vy, alpha, size, trail, bright } = effect.particles[i];
         const x = vx * effect.age;
         const y = vy * effect.age + 95 * effect.age ** 2;
         if (terrain.solid(effect.x + x, effect.y + y)) continue;
@@ -3215,10 +3236,22 @@
       ctx.restore();
     }
 
+    function showDamage(target, y, amount, strength, sourceVolley) {
+      const previous = floatingDamage.find(label => label.target === target);
+      if (previous && sourceVolley && previous.sourceVolley === sourceVolley) {
+        amount += previous.amount;
+        strength = Math.max(strength, previous.strength);
+        y = Math.min(y, previous.y);
+      }
+      const label = { target, sourceVolley, x: target.x, y, amount, age: 0, strength };
+      if (previous) Object.assign(previous, label);
+      else floatingDamage.push(label);
+    }
+
     function drawDamage(damage) {
       const { strength, age } = damage;
       const still = strength > 0 && reducedCombatMotion.matches;
-      const y = Math.max(-24, damage.y - (still ? 0 : age * 38) - damage.offset);
+      const y = Math.max(-24, damage.y - (still ? 0 : age * 38));
       const direction = damage.x < view.left + view.visibleWidth / 2 ? 1 : -1;
       const x = damage.x + direction * Math.max(36, 24 / view.cssScale);
       ctx.save();
@@ -3262,14 +3295,15 @@
       if (!view) return;
       updateCamera(dt);
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      if (battle) {
-        const image = battle.encounter.backdrop;
+      const image = battle?.encounter.backdrop ?? valleyBackdrop;
+      if (image.naturalWidth) {
         const scale = Math.max(view.width / image.naturalWidth, view.height / image.naturalHeight);
         const width = image.naturalWidth * scale;
         const height = image.naturalHeight * scale;
         ctx.drawImage(image, (view.width - width) / 2, (view.height - height) / 2, width, height);
       } else {
-        ctx.drawImage(background, 0, 0);
+        ctx.fillStyle = "#111b30";
+        ctx.fillRect(0, 0, view.width, view.height);
       }
       ctx.setTransform(view.scale, 0, 0, view.scale, -view.left * view.scale, view.offsetY);
       drawTerrain(mode === "main");
@@ -3307,13 +3341,13 @@
         const weaponId = currentWeaponId();
         if (weaponId) drawAim(weaponId);
       }
-      drawTank(tank.x, tank.angle, { y: tank.y, hp: tank.hp, art: battle?.art,
+      for (const impact of impacts) drawImpact(impact);
+      drawTank(tank.x, tank.angle, { y: tank.y, hp: tank.hp, art: battle?.art ?? practiceArt, flash: muzzleFlashes.get(tank),
         impact: impacts.findLast(effect => effect.hit?.target === tank) });
       for (const dummy of dummies) drawTank(dummy.x, dummy.angle ?? 141,
-        { y: dummy.y, dummy: true, boss: dummy.boss, hp: dummy.hp,
+        { y: dummy.y, dummy: true, boss: dummy.boss, hp: dummy.hp, flash: muzzleFlashes.get(dummy),
           impact: impacts.findLast(effect => effect.hit?.target === dummy) });
-      for (const shell of shotQueue) if (!(shell.startDelay > 0)) drawWeaponProjectile(ctx, shell, reducedCombatMotion.matches);
-      for (const impact of impacts) drawImpact(impact);
+      for (const shell of shotQueue) if (!(shell.startDelay > 0)) drawWeaponProjectile(ctx, shell, reducedCombatMotion.matches, view.cssScale);
       for (const damage of floatingDamage) drawDamage(damage);
       drawPlacementPreview();
       tankStatuses.style.setProperty("--tank-status-width", clamp(56 * view.cssScale, 26, 84) + "px");
@@ -4115,8 +4149,7 @@
     new ResizeObserver(layoutEquippedWeaponName).observe(runWeapons);
     new ResizeObserver(resize).observe(canvas);
     new ResizeObserver(() => {
-      const stacked = getComputedStyle(battleDock).getPropertyValue("--dock-stacked").trim() === "1";
-      const inset = stacked ? battleDock.offsetHeight : 0;
+      const inset = battleDock.offsetHeight;
       if (inset === dockInset) return;
       dockInset = inset;
       render();

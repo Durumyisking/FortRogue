@@ -65,6 +65,9 @@
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(6px, 1.2cqw, 14px);
+  padding: 5px 9px 7px;
+  border-left: 2px solid var(--hud-mint);
+  background: linear-gradient(90deg, #0a1727ed, #0a17274d);
 }
 .combat-player-vitals .scrap-amount {
   font: 700 clamp(13px, 1.5cqw, 18px)/1 var(--hud-numerals);
@@ -321,7 +324,7 @@
   align-items: end;
   gap: 8px clamp(10px, 2cqw, 25px);
   padding: 14px clamp(8px, 1.7cqw, 23px) clamp(9px, 1.65cqw, 23px);
-  background: linear-gradient(0deg, #07131ee6 12%, #0a19237a 72%, transparent);
+  background: linear-gradient(0deg, #06121df5 9%, #0a192394 65%, transparent);
   pointer-events: none;
 }
 
@@ -373,7 +376,7 @@
   padding: 0;
   border: 1px solid #68888e;
   border-radius: 6px;
-  background: linear-gradient(#1c3340, #10242f);
+  background: linear-gradient(155deg, #264654, #10242f 70%);
   box-shadow: inset 0 1px #c1ede614, 0 2px 3px #07151ca6;
   color: #e0f4f2;
   font-size: 18px;
@@ -737,6 +740,7 @@
   padding: clamp(14px, 3cqw, 39px) 12px;
   border-block: 1px solid color-mix(in srgb, var(--outcome-ink) 30%, transparent);
   background:
+    radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--outcome-ink) 14%, transparent), transparent 64%),
     linear-gradient(90deg, transparent 7%, var(--outcome-ink) 50%, transparent 93%) top / 100% 2px no-repeat,
     linear-gradient(90deg, #0a121b33, #0b1724f2 30% 70%, #0a121b33);
 }
@@ -871,10 +875,12 @@
   width: clamp(52px, 9cqw, 148px);
   aspect-ratio: 1;
   color: var(--reward-ink);
-  background: color-mix(in srgb, var(--reward-ink) 12%, #111f31);
+  background:
+    radial-gradient(circle, transparent 53%, color-mix(in srgb, var(--reward-ink) 42%, transparent) 54% 55%, transparent 56%),
+    linear-gradient(145deg, color-mix(in srgb, var(--reward-ink) 28%, #142c3a), #0d1b29 77%);
   clip-path: polygon(25% 7%, 75% 7%, 100% 50%, 75% 93%, 25% 93%, 0 50%);
 }
-.reward-emblem .run-icon { width: 65%; height: 65%; filter: drop-shadow(0 0 5px currentColor); }
+.reward-emblem .run-icon { width: 55%; height: 55%; filter: drop-shadow(0 0 4px currentColor); }
 .reward-card strong { font-size: clamp(17px, 2.35cqw, 38px); line-height: 1.2; }
 .reward-detail { color: #c5d6e6; font-size: clamp(14px, 1.65cqw, 22px); line-height: 1.45; word-break: keep-all; }
 .battle-result[data-reward-pending] #return-map {
@@ -997,7 +1003,6 @@
     margin-top: 0;
   }
   .battle-dock {
-    --dock-stacked: 1;
     grid-template-columns: minmax(0, 1fr) minmax(0, 188px);
     grid-template-areas: "controls controls" "loadout items";
     gap: 3px 5px;
@@ -1007,6 +1012,7 @@
 }
 
 @container (max-width: 480px) {
+  #arena:is([data-mode="battle"], [data-mode="test"]) { height: max(56.25cqw, min(72dvh, 600px)); }
   .combat-hud .health-line { flex-direction: column; }
   #combat-enemy .health-line { flex-direction: column; align-items: flex-end; }
   .controls {

@@ -1,748 +1,931 @@
 {
   "shell": {
+    "visual": {"wake": "tracer", "burst": "flash", "rays": 5},
     "name": "기본탄", "description": "포탄 한 발 발사", "family": "cannon", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 34, "radius": 44, "carve": 36, "spread": [0], "color": "#ffcc83"
   },
   "scatter": {
+    "visual": {"wake": "beads", "burst": "shard", "rays": 3},
     "name": "산개탄", "description": "세 방향으로 포탄 발사", "family": "salvo", "rarity": "Common", "usage": { "type": "ammo", "shots": 3 },
     "damage": 21, "radius": 30, "carve": 25, "spread": [-8, 0, 8], "color": "#a7ecff"
   },
   "heavy": {
+    "visual": {"wake": "smoke", "burst": "blast", "rays": 2},
     "name": "중포탄", "description": "넓은 폭발", "family": "cannon", "rarity": "Common", "usage": { "type": "cooldown", "turns": 2 },
     "damage": 50, "radius": 69, "carve": 60, "spread": [0], "color": "#ff9d8e"
   },
   "needle": {
+    "visual": {"wake": "rails", "burst": "pierce", "rays": 1},
     "name": "백침탄", "description": "탄속이 빠르고 직격 피해가 65% 높습니다.", "family": "precision", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 26, "radius": 22, "carve": 11, "spread": [0], "color": "#d3ffff",
     "speedMultiplier": 1.25, "gravityMultiplier": 0.8, "directDamageMultiplier": 1.65
   },
   "mortar": {
+    "visual": {"wake": "vapor", "burst": "plume", "rays": 3},
     "name": "구름박격포", "description": "느리고 중력 영향을 덜 받는 탄으로 높은 엄폐물을 넘깁니다.", "family": "cannon", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 32, "radius": 53, "carve": 31, "spread": [0], "color": "#c9b4ff",
     "speedMultiplier": 0.86, "gravityMultiplier": 0.66
   },
   "broadsides": {
+    "visual": {"wake": "tracer", "burst": "pierce", "rays": 4},
     "name": "집중 사열", "description": "네 발이 좁은 각도로 퍼져 가까운 표적에 화력을 집중합니다.", "family": "salvo", "rarity": "Common", "usage": { "type": "cooldown", "turns": 2 },
     "damage": 17, "radius": 24, "carve": 19, "spread": [-6, -2, 2, 6], "color": "#f5bf8a"
   },
   "fan-barrage": {
+    "visual": {"wake": "fins", "burst": "fan", "rays": 5},
     "name": "부채비", "description": "다섯 발을 넓게 펼쳐 떨어져 있는 적을 노립니다.", "family": "salvo", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 14, "radius": 33, "carve": 17, "spread": [-18, -9, 0, 9, 18], "color": "#92ebff"
   },
   "skipshot": {
+    "visual": {"wake": "drops", "burst": "ripple", "rays": 2},
     "name": "물수제비", "description": "지형에서 한 번 튕긴 뒤 폭발합니다.", "family": "bounce", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 27, "radius": 37, "carve": 23, "spread": [0], "color": "#85fed8",
     "projectile": { "type": "bounce", "contacts": 1, "restitution": 0.61 }
   },
   "ricochet": {
+    "visual": {"wake": "pulse", "burst": "echo", "rays": 3},
     "name": "반향탄", "description": "지형에서 최대 세 번 튕기며 탱크에 닿으면 즉시 폭발합니다.", "family": "bounce", "rarity": "Rare", "usage": { "type": "cooldown", "turns": 2 },
     "damage": 46, "radius": 34, "carve": 24, "spread": [0], "color": "#5cf2ae",
     "speedMultiplier": 0.92, "projectile": { "type": "bounce", "contacts": 3, "restitution": 0.73 }
   },
   "creeper": {
+    "visual": {"wake": "tread", "burst": "scree", "rays": 4},
     "name": "경사탄", "description": "착탄한 자리부터 지형을 따라 짧게 굴러갑니다.", "family": "roller", "rarity": "Common", "usage": { "type": "unlimited" },
     "damage": 26, "radius": 35, "carve": 22, "spread": [0], "color": "#b4f27b",
     "projectile": { "type": "roll", "speed": 81, "seconds": 1.05, "acceleration": 170 }
   },
   "roller": {
+    "visual": {"wake": "braid", "burst": "surf", "rays": 3},
     "name": "급류탄", "description": "내리막에서 가속하며 지면을 멀리 타고 내려갑니다.", "family": "roller", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 39, "radius": 49, "carve": 30, "spread": [0], "color": "#d7fa79",
     "projectile": { "type": "roll", "speed": 138, "seconds": 1.45, "acceleration": 240 }
   },
   "airburst": {
+    "visual": {"wake": "prongs", "burst": "shard", "rays": 3},
     "name": "천정 파열탄", "description": "포물선 정점에서 세 갈래로 분리됩니다.", "family": "cluster", "rarity": "Common", "usage": { "type": "cooldown", "turns": 1 },
     "damage": 36, "radius": 45, "carve": 30, "spread": [0], "color": "#f6bcff",
     "projectile": { "type": "splitAtApex", "offsets": [-92, 0, 92], "verticalSpeed": 24, "damageMultiplier": 0.5, "radiusMultiplier": 0.64 }
   },
   "cluster": {
+    "visual": {"wake": "embers", "burst": "flare", "rays": 4},
     "name": "화톳불탄", "description": "첫 폭발 뒤 작은 포탄 네 발이 다시 퍼집니다.", "family": "cluster", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 25, "radius": 37, "carve": 27, "spread": [0], "color": "#fda6d6",
     "projectile": { "type": "splitOnImpact", "offsets": [-120, -60, 60, 120], "verticalSpeed": 154, "damageMultiplier": 0.52, "radiusMultiplier": 0.64 }
   },
   "drill": {
+    "visual": {"wake": "coil", "burst": "bore", "rays": 3},
     "name": "나선굴착탄", "description": "지면 아래로 파고들어 엄폐물의 밑을 폭파합니다.", "family": "drill", "rarity": "Common", "usage": { "type": "cooldown", "turns": 1 },
     "damage": 38, "radius": 75, "carve": 30, "spread": [0], "color": "#f9d083",
     "drill": { "depth": 44, "speed": 160 }
   },
   "deep-drill": {
+    "visual": {"wake": "rails", "burst": "bore", "rays": 5},
     "name": "핵심굴착탄", "description": "더 깊이 파고든 뒤 크게 폭발해 높은 지형을 무너뜨립니다.", "family": "drill", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 48, "radius": 111, "carve": 57, "spread": [0], "color": "#f4a26e",
     "drill": { "depth": 78, "speed": 170 }
   },
   "bulwark": {
+    "visual": {"wake": "blocks", "burst": "pillars", "rays": 3},
     "name": "토벽탄", "description": "착탄 지점에 폭이 좁고 높은 방벽을 세웁니다.", "family": "terrain", "rarity": "Common", "usage": { "type": "cooldown", "turns": 1 },
     "damage": 12, "radius": 32, "carve": 0, "spread": [0], "color": "#7dd4fb",
     "projectile": { "type": "build", "radius": 58, "height": 68 }
   },
   "levee": {
+    "visual": {"wake": "tread", "burst": "ripple", "rays": 3},
     "name": "둔덕탄", "description": "낮고 넓게 흙을 쌓아 구덩이를 메우거나 발사대를 만듭니다.", "family": "terrain", "rarity": "Rare", "usage": { "type": "cooldown", "turns": 2 },
     "damage": 8, "radius": 31, "carve": 0, "spread": [0], "color": "#91bee5",
     "projectile": { "type": "build", "radius": 111, "height": 39 }
   },
   "sticky": {
+    "visual": {"wake": "beads", "burst": "clasp", "rays": 2},
     "name": "쌍점착탄", "description": "두 탄이 지형이나 탱크에 달라붙었다가 차례로 폭발합니다.", "family": "fuse", "rarity": "Common", "usage": { "type": "cooldown", "turns": 1 },
     "damage": 22, "radius": 45, "carve": 28, "spread": [-5, 5], "color": "#f9b49a",
     "projectile": { "type": "delay", "seconds": 0.68 }
   },
   "quake": {
+    "visual": {"wake": "teeth", "burst": "quake", "rays": 3},
     "name": "전단파탄", "description": "낮고 넓은 충격파로 여러 표적과 표면 지형을 함께 노립니다.", "family": "terrain", "rarity": "Rare", "usage": { "type": "ammo", "shots": 1 },
     "damage": 33, "radius": 106, "carve": 39, "spread": [0], "color": "#f2ce80",
     "speedMultiplier": 0.94
   },
   "thunderhead": {
+    "visual": {"wake": "arcs", "burst": "storm", "rays": 3},
     "name": "낙뢰 표지탄", "description": "착탄 지점을 표시하면 위에서 세 발이 수직으로 떨어집니다.", "family": "strike", "rarity": "Rare", "usage": { "type": "ammo", "shots": 2 },
     "damage": 19, "radius": 53, "carve": 30, "spread": [0], "color": "#fff28b",
     "projectile": { "type": "skyStrike", "offsets": [-58, 0, 58], "height": 194, "verticalSpeed": 238, "damageMultiplier": 1.04, "radiusMultiplier": 0.77 }
   },
   "ordnance-005": {
+    "visual": {"wake": "pulse", "burst": "clasp", "rays": 4},
     "name": "박자 수류탄", "description": "착탄한 자리에 붙어 지연 폭발", "family": "fuse", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#ffc27a", "projectile": {"type": "delay", "seconds": 0.51}
   },
   "ordnance-006": {
+    "visual": {"wake": "drops", "burst": "surf", "rays": 4},
     "name": "물줄기 포", "description": "좁은 각도로 소탄을 빠르게 연사", "family": "salvo", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 15,
     "radius": 38, "carve": 22, "spread": [-5.075,-3.625,-2.175,-0.725,0.725,2.175,3.625,5.075], "color": "#87bdff", "burstInterval": 0.057
   },
   "ordnance-007": {
+    "visual": {"wake": "smoke", "burst": "jet", "rays": 6},
     "name": "불씨 분사포", "description": "착탄 지역에 잔불을 남김", "family": "terrain", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 16,
     "radius": 41, "carve": 25, "spread": [-8.575000000000001,-6.125,-3.6750000000000003,-1.225,1.225,3.6750000000000003,6.125,8.575000000000001], "color": "#ff936b", "burstInterval": 0.05, "burn": {"turns": 2, "damage": 5}
   },
   "ordnance-009": {
+    "visual": {"wake": "fins", "burst": "echo", "rays": 2},
     "name": "역류 바퀴탄", "description": "착탄 뒤 발사 방향과 반대로 굴러감", "family": "roller", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#b9e980", "projectile": {"type": "roll", "speed": 242, "acceleration": 258, "seconds": 2.12}, "reverseRoll": true
   },
   "ordnance-012": {
+    "visual": {"wake": "stars", "burst": "flash", "rays": 6},
     "name": "섬광 조각탄", "description": "착탄 주위에 작은 폭발이 번짐", "family": "cluster", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#80f4d0", "action": {"type": "scatterBlast", "count": 5, "spacing": 32, "damageMultiplier": 0.39}
   },
   "ordnance-014": {
+    "visual": {"wake": "teeth", "burst": "shard", "rays": 7},
     "name": "가시 주머니", "description": "비행 정점에서 자탄이 퍼짐", "family": "cluster", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 60,
     "radius": 47, "carve": 31, "spread": [0], "color": "#b9e980", "projectile": {"type": "splitAtApex", "offsets": [-117,-78,-39,0,39,78,117], "verticalSpeed": 26, "damageMultiplier": 0.6992342750670704, "radiusMultiplier": 0.68}
   },
   "ordnance-015": {
+    "visual": {"wake": "blocks", "burst": "scree", "rays": 4},
     "name": "성토 폭탄", "description": "착탄 지점에 흙을 쌓아 올림", "family": "terrain", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 8,
     "radius": 30, "carve": 0, "spread": [0], "color": "#80f4d0", "projectile": {"type": "build", "radius": 44, "height": 32}
   },
   "ordnance-016": {
+    "visual": {"wake": "smoke", "burst": "well", "rays": 4},
     "name": "함몰 폭약", "description": "지면 아래로 파고들어 폭발", "family": "drill", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#9dacf4", "drill": {"depth": 64, "speed": 166}, "action": {"type": "surfaceWave", "count": 7, "spacing": 33, "damageMultiplier": 0.39}
   },
   "ordnance-017": {
+    "visual": {"wake": "tracer", "burst": "shard", "rays": 3},
     "name": "속사 원통포", "description": "간격을 두고 여러 발 연사", "family": "salvo", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 23,
     "radius": 41, "carve": 25, "spread": [-1.9500000000000002,-0.65,0.65,1.9500000000000002], "color": "#ffc779", "burstInterval": 0.083
   },
   "ordnance-018": {
+    "visual": {"wake": "tread", "burst": "bore", "rays": 3},
     "name": "지하 돌파탄", "description": "지표 아래를 파열시키는 굴착탄", "family": "drill", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#ff936b", "drill": {"depth": 65, "speed": 194}
   },
   "ordnance-018-4": {
+    "visual": {"wake": "coil", "burst": "scree", "rays": 6},
     "name": "심층 돌파탄", "description": "지표 아래를 파열시키는 굴착탄", "family": "drill", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 18,
     "radius": 44, "carve": 28, "spread": [-15.899999999999999,-10.6,-5.3,0,5.3,10.6,15.899999999999999], "color": "#ff936b", "drill": {"depth": 65, "speed": 194}
   },
   "ordnance-019": {
+    "visual": {"wake": "rails", "burst": "ripple", "rays": 2},
     "name": "지평 파쇄기", "description": "지표를 따라 순차 폭발", "family": "terrain", "rarity": "Common", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#87bdff", "action": {"type": "surfaceWave", "count": 7, "spacing": 55, "damageMultiplier": 0.39}
   },
   "ordnance-021": {
+    "visual": {"wake": "petals", "burst": "bloom", "rays": 6},
     "name": "꽃잎 충격탄", "description": "착탄 주위를 원형으로 순차 폭발", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#f4a6cf", "action": {"type": "ringBlast", "count": 8, "spacing": 45, "damageMultiplier": 0.39}
   },
   "ordnance-022": {
+    "visual": {"wake": "drops", "burst": "fan", "rays": 5},
     "name": "물비늘 주머니", "description": "착탄 뒤 좁은 범위를 자탄으로 덮음", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#7ceaff", "projectile": {"type": "splitOnImpact", "offsets": [-40.5,-13.5,13.5,40.5], "verticalSpeed": 113, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-024": {
+    "visual": {"wake": "braid", "burst": "fork", "rays": 2},
     "name": "이중 궤적탄", "description": "비행 정점에서 자탄이 퍼짐", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 60,
     "radius": 47, "carve": 31, "spread": [0], "color": "#ffc779", "projectile": {"type": "splitAtApex", "offsets": [-19.5,19.5], "verticalSpeed": 26, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-025": {
+    "visual": {"wake": "coil", "burst": "surge", "rays": 5},
     "name": "연쇄 지렁이탄", "description": "지표를 따라 순차 폭발", "family": "terrain", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#b9e980", "action": {"type": "surfaceWave", "count": 5, "spacing": 27, "damageMultiplier": 0.39}
   },
   "ordnance-026": {
+    "visual": {"wake": "teeth", "burst": "bore", "rays": 4},
     "name": "지층 지퍼탄", "description": "지표 아래를 파열시키는 굴착탄", "family": "drill", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#ff8f9e", "drill": {"depth": 47, "speed": 166}
   },
   "ordnance-026-3": {
+    "visual": {"wake": "strobe", "burst": "pierce", "rays": 3},
     "name": "위상 절개탄", "description": "발사 직후 잠시 지형을 통과", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 21,
     "radius": 38, "carve": 22, "spread": [-9,-3,3,9], "color": "#ff8f9e", "action": {"type": "phase", "seconds": 0.96}
   },
   "ordnance-027": {
+    "visual": {"wake": "blocks", "burst": "shard", "rays": 5},
     "name": "도약 파쇄탄", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#ff936b", "projectile": {"type": "bounce", "contacts": 7, "restitution": 0.696}, "bounceBlast": 0.4
   },
   "ordnance-028": {
+    "visual": {"wake": "rails", "burst": "flash", "rays": 3},
     "name": "삼연 직사포", "description": "낙차 없이 직선으로 발사", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 28, "radius": 24, "carve": 12,
     "spread": [-1.5,0,1.5], "color": "#ffc779", "gravityMultiplier": 0, "speedMultiplier": 2.6, "directDamageMultiplier": 1.24, "action": {"type": "reach", "range": 930}, "burstInterval": 0.058
   },
   "ordnance-029": {
+    "visual": {"wake": "fins", "burst": "pillars", "rays": 1},
     "name": "급강하 추", "description": "적의 위를 지날 때 빠르게 급강하", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#9dacf4", "action": {"type": "dive", "radius": 77, "speed": 544}
   },
   "ordnance-029-2": {
+    "visual": {"wake": "pulse", "burst": "bore", "rays": 4},
     "name": "지층 솟구침탄", "description": "지표 아래를 파열시키는 굴착탄", "family": "drill", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 36,
     "radius": 47, "carve": 31, "spread": [-2.65,2.65], "color": "#9dacf4", "drill": {"depth": 74, "speed": 208}
   },
   "ordnance-030": {
+    "visual": {"wake": "blocks", "burst": "orbit", "rays": 4},
     "name": "각면탄", "description": "포물선을 그리는 단발 포탄", "family": "cannon", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1},
     "damage": 32, "radius": 35, "carve": 19, "spread": [0], "color": "#80f4d0"
   },
   "ordnance-032": {
+    "visual": {"wake": "arcs", "burst": "fork", "rays": 3},
     "name": "정전기 연결탄", "description": "가까운 탱크에게 전격이 연쇄", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#c8a9ff", "action": {"type": "chainHit", "count": 2, "range": 240, "damageMultiplier": 0.75}
   },
   "ordnance-033": {
+    "visual": {"wake": "teeth", "burst": "scree", "rays": 6},
     "name": "두더지 포탄", "description": "지표 아래를 파열시키는 굴착탄", "family": "drill", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#efae88", "drill": {"depth": 65, "speed": 194}
   },
   "ordnance-034": {
+    "visual": {"wake": "blocks", "burst": "fan", "rays": 4},
     "name": "계단 연사포", "description": "간격을 두고 여러 발 연사", "family": "salvo", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 21,
     "radius": 47, "carve": 31, "spread": [-3.25,-1.9500000000000002,-0.65,0.65,1.9500000000000002,3.25], "color": "#efae88", "burstInterval": 0.099
   },
   "ordnance-035": {
+    "visual": {"wake": "vapor", "burst": "echo", "rays": 3},
     "name": "부유 공진구", "description": "낮은 중력으로 천천히 날아가 지연 폭발", "family": "fuse", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32, "radius": 35,
     "carve": 19, "spread": [0], "color": "#7ceaff", "projectile": {"type": "delay", "seconds": 1.18}, "gravityMultiplier": 0.49, "speedMultiplier": 0.83
   },
   "ordnance-036": {
+    "visual": {"wake": "coil", "burst": "echo", "rays": 3},
     "name": "공명 고리탄", "description": "착탄 지점 주위에 공명 폭발", "family": "terrain", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#c8a9ff", "action": {"type": "ringBlast", "count": 3, "spacing": 45, "damageMultiplier": 0.39}
   },
   "ordnance-037": {
+    "visual": {"wake": "strobe", "burst": "fan", "rays": 5},
     "name": "위상 빗살", "description": "발사 직후 잠시 지형을 통과", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 17,
     "radius": 41, "carve": 25, "spread": [-18,-12,-6,0,6,12,18], "color": "#f4a6cf", "action": {"type": "phase", "seconds": 1.1}
   },
   "ordnance-038": {
+    "visual": {"wake": "coil", "burst": "orbit", "rays": 3},
     "name": "회전 위성탄", "description": "상하로 흔들리는 탄 발사", "family": "salvo", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 28,
     "radius": 44, "carve": 28, "spread": [-4.5,0,4.5], "color": "#9dacf4", "action": {"type": "orbit", "force": 1240}, "burstInterval": 0.037
   },
   "ordnance-039": {
+    "visual": {"wake": "beads", "burst": "jet", "rays": 5},
     "name": "메아리 분수탄", "description": "착탄 지점에서 자탄이 솟구침", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#ffc779", "projectile": {"type": "splitOnImpact", "offsets": [-41,0,41], "verticalSpeed": 303, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-040": {
+    "visual": {"wake": "fins", "burst": "pierce", "rays": 2},
     "name": "근접 쐐기", "description": "짧은 사거리의 고속 근접 타격", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32, "radius": 24,
     "carve": 12, "spread": [0], "color": "#efae88", "gravityMultiplier": 0, "speedMultiplier": 2, "directDamageMultiplier": 1.45, "action": {"type": "reach", "range": 110}
   },
   "ordnance-041": {
+    "visual": {"wake": "arcs", "burst": "flash", "rays": 5},
     "name": "낙뢰 신호탄", "description": "가까운 탱크에게 전격이 연쇄", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#7ceaff", "action": {"type": "chainHit", "count": 1, "range": 208, "damageMultiplier": 0.75}
   },
   "ordnance-041-3": {
+    "visual": {"wake": "stars", "burst": "storm", "rays": 2},
     "name": "낙뢰 운석탄", "description": "탄착점 상공에서 후속탄 낙하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#7ceaff", "projectile": {"type": "skyStrike", "offsets": [-36,-12,12,36], "verticalSpeed": 260, "damageMultiplier": 0.85, "radiusMultiplier": 0.68, "height": 213}
   },
   "ordnance-042": {
+    "visual": {"wake": "strobe", "burst": "facet", "rays": 2},
     "name": "엇갈림 포대", "description": "포구에서 여러 방향으로 산개", "family": "salvo", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1},
     "damage": 23, "radius": 41, "carve": 25, "spread": [-9,-3,3,9], "color": "#c8a9ff"
   },
   "ordnance-043": {
+    "visual": {"wake": "teeth", "burst": "jet", "rays": 7},
     "name": "가시 분출탄", "description": "착탄 지점에서 자탄이 솟구침", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#80f4d0", "projectile": {"type": "splitOnImpact", "offsets": [-102.5,-61.5,-20.5,20.5,61.5,102.5], "verticalSpeed": 279, "damageMultiplier": 0.7552593373581467, "radiusMultiplier": 0.68}
   },
   "ordnance-044": {
+    "visual": {"wake": "stars", "burst": "orbit", "rays": 4},
     "name": "회전 섬광구", "description": "상하로 흔들리는 탄 발사", "family": "salvo", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 21,
     "radius": 47, "carve": 31, "spread": [-11.25,-6.75,-2.25,2.25,6.75,11.25], "color": "#f4a6cf", "action": {"type": "orbit", "force": 1430}, "burstInterval": 0.037
   },
   "ordnance-045": {
+    "visual": {"wake": "fins", "burst": "orbit", "rays": 2},
     "name": "되돌이 날탄", "description": "비행 중 궤도가 휘어짐", "family": "cannon", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#80f4d0", "action": {"type": "curve", "force": 680, "frequency": 4}
   },
   "ordnance-046": {
+    "visual": {"wake": "drops", "burst": "jet", "rays": 4},
     "name": "뜀물 무리탄", "description": "착탄 뒤 좁은 범위를 자탄으로 덮음", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#b9e980", "projectile": {"type": "splitOnImpact", "offsets": [-40.5,-13.5,13.5,40.5], "verticalSpeed": 102, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-047": {
+    "visual": {"wake": "braid", "burst": "jet", "rays": 2},
     "name": "쌍분수탄", "description": "착탄 지점에서 자탄이 솟구침", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#f4a6cf", "projectile": {"type": "splitOnImpact", "offsets": [-20.5,20.5], "verticalSpeed": 255, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-048": {
+    "visual": {"wake": "braid", "burst": "bore", "rays": 2},
     "name": "쌍궤 지하탄", "description": "지표 아래를 파열시키는 굴착탄", "family": "drill", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 34,
     "radius": 44, "carve": 28, "spread": [-2.65,2.65], "color": "#9dacf4", "drill": {"depth": 65, "speed": 194}
   },
   "ordnance-048-2": {
+    "visual": {"wake": "braid", "burst": "orbit", "rays": 2},
     "name": "쌍궤 회전탄", "description": "상하로 흔들리는 탄 발사", "family": "salvo", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 24,
     "radius": 44, "carve": 28, "spread": [-6.75,-2.25,2.25,6.75], "color": "#9dacf4", "action": {"type": "orbit", "force": 1240}, "burstInterval": 0.037
   },
   "ordnance-049": {
+    "visual": {"wake": "strobe", "burst": "flare", "rays": 5},
     "name": "야광 파열탄", "description": "착탄 지점에서 자탄이 솟구침", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#f4a6cf", "projectile": {"type": "splitOnImpact", "offsets": [-41,0,41], "verticalSpeed": 303, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-050": {
+    "visual": {"wake": "drops", "burst": "echo", "rays": 4},
     "name": "파도 방울", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#87bdff", "projectile": {"type": "bounce", "contacts": 3, "restitution": 0.62}, "bounceBlast": 0.4
   },
   "ordnance-051": {
+    "visual": {"wake": "pulse", "burst": "well", "rays": 2},
     "name": "끌림 자석탄", "description": "폭발 범위의 탱크가 중심으로 끌려옴", "family": "terrain", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 82, "carve": 22, "spread": [0], "color": "#ff8f9e", "action": {"type": "pull", "force": 75}
   },
   "ordnance-052": {
+    "visual": {"wake": "fins", "burst": "shard", "rays": 1},
     "name": "고속 관통살", "description": "낙차 없이 직선으로 발사", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38, "radius": 24,
     "carve": 12, "spread": [0], "color": "#ffc779", "gravityMultiplier": 0, "speedMultiplier": 2.6, "directDamageMultiplier": 1.24, "action": {"type": "reach", "range": 875}
   },
   "ordnance-053": {
+    "visual": {"wake": "rails", "burst": "pillars", "rays": 2},
     "name": "수직 천공기", "description": "지면 아래로 파고들어 폭발", "family": "drill", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#ffc779", "drill": {"depth": 82, "speed": 194}
   },
   "ordnance-054": {
+    "visual": {"wake": "vapor", "burst": "well", "rays": 5},
     "name": "모래 함정탄", "description": "지면 아래로 파고들어 폭발", "family": "drill", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#efae88", "drill": {"depth": 91, "speed": 208}, "action": {"type": "surfaceWave", "count": 10, "spacing": 33, "damageMultiplier": 0.39}
   },
   "ordnance-055": {
+    "visual": {"wake": "pulse", "burst": "jet", "rays": 3},
     "name": "치솟는 도약탄", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#80f4d0", "projectile": {"type": "bounce", "contacts": 1, "restitution": 0.62}, "bounceBlast": 0.4
   },
   "ordnance-056": {
+    "visual": {"wake": "coil", "burst": "ripple", "rays": 2},
     "name": "요동탄", "description": "비행 중 궤도가 휘어짐", "family": "cannon", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#ff8f9e", "action": {"type": "curve", "force": 810, "frequency": 5}
   },
   "ordnance-057": {
+    "visual": {"wake": "blocks", "burst": "jet", "rays": 3},
     "name": "낙하 주머니", "description": "탄착점 상공에서 후속탄 낙하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#f4a6cf", "projectile": {"type": "skyStrike", "offsets": [-72,-48,-24,0,24,48,72], "verticalSpeed": 275, "damageMultiplier": 0.6992342750670704, "radiusMultiplier": 0.68, "height": 231}
   },
   "ordnance-058": {
+    "visual": {"wake": "fins", "burst": "surge", "rays": 3},
     "name": "가로 충격탄", "description": "착탄 후 지표를 타는 충격파", "family": "terrain", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#87bdff", "action": {"type": "surfaceWave", "count": 2, "spacing": 48, "damageMultiplier": 0.39}
   },
   "ordnance-059": {
+    "visual": {"wake": "fins", "burst": "clasp", "rays": 3},
     "name": "추적 도약탄", "description": "지형에 닿을 때 튕긴 뒤 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#7ceaff", "projectile": {"type": "bounce", "contacts": 1, "restitution": 0.772}, "action": {"type": "homing", "force": 0.82, "delay": 0.47}
   },
   "ordnance-060": {
+    "visual": {"wake": "drops", "burst": "pierce", "rays": 1},
     "name": "세류 직사포", "description": "낙차 없이 직선으로 발사", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 12, "radius": 24, "carve": 12,
     "spread": [-6.75,-5.25,-3.75,-2.25,-0.75,0.75,2.25,3.75,5.25,6.75], "color": "#7ceaff", "gravityMultiplier": 0, "speedMultiplier": 2.6, "directDamageMultiplier": 1.24, "action": {"type": "reach", "range": 765}, "burstInterval": 0.058
   },
   "ordnance-061-3": {
+    "visual": {"wake": "beads", "burst": "scree", "rays": 3},
     "name": "도약 지뢰살포탄", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#f4a6cf", "projectile": {"type": "bounce", "contacts": 5, "restitution": 0.658}, "bounceBlast": 0.4
   },
   "ordnance-061-4": {
+    "visual": {"wake": "drops", "burst": "clasp", "rays": 3},
     "name": "점착 낙우탄", "description": "탄착점 상공에서 후속탄 낙하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#f4a6cf", "projectile": {"type": "skyStrike", "offsets": [-84,-60,-36,-12,12,36,60,84], "verticalSpeed": 260, "damageMultiplier": 0.6540737725975565, "radiusMultiplier": 0.68, "height": 213}
   },
   "ordnance-062": {
+    "visual": {"wake": "fins", "burst": "facet", "rays": 3},
     "name": "편대 진형탄", "description": "포구에서 여러 방향으로 산개", "family": "salvo", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1},
     "damage": 20, "radius": 41, "carve": 25, "spread": [-6,-3,0,3,6], "color": "#87bdff"
   },
   "ordnance-063": {
+    "visual": {"wake": "drops", "burst": "pillars", "rays": 5},
     "name": "상공 빗방울탄", "description": "넓은 구역에 후속탄이 차례로 쏟아짐", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#87bdff", "projectile": {"type": "skyStrike", "offsets": [-214.5,-175.5,-136.5,-97.5,-58.5,-19.5,19.5,58.5,97.5,136.5,175.5,214.5], "verticalSpeed": 290, "damageMultiplier": 0.5340489990004039, "radiusMultiplier": 0.68, "height": 249, "interval": 0.047}
   },
   "ordnance-064": {
+    "visual": {"wake": "beads", "burst": "echo", "rays": 5},
     "name": "고무 다발탄", "description": "지형에 닿을 때 튕긴 뒤 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#f4a6cf", "projectile": {"type": "bounce", "contacts": 7, "restitution": 0.772}
   },
   "ordnance-065": {
+    "visual": {"wake": "smoke", "burst": "flare", "rays": 5},
     "name": "잔불 장막탄", "description": "착탄 지역에 잔불을 남김", "family": "terrain", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#ff936b", "burn": {"turns": 3, "damage": 8}
   },
   "ordnance-066": {
+    "visual": {"wake": "teeth", "burst": "orbit", "rays": 6},
     "name": "굴림 톱날", "description": "경사를 타고 전진", "family": "roller", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#7ceaff", "projectile": {"type": "roll", "speed": 158, "acceleration": 177, "seconds": 1.4}
   },
   "ordnance-067": {
+    "visual": {"wake": "stars", "burst": "well", "rays": 6},
     "name": "일광 수렴탄", "description": "폭발 범위의 탱크가 중심으로 끌려옴", "family": "terrain", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 82, "carve": 25, "spread": [0], "color": "#ffc779", "action": {"type": "pull", "force": 88}
   },
   "ordnance-068": {
+    "visual": {"wake": "pulse", "burst": "fork", "rays": 4},
     "name": "동조산탄", "description": "비행 정점에서 서로 맞물리게 분열", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 57,
     "radius": 44, "carve": 28, "spread": [0], "color": "#7ceaff", "projectile": {"type": "splitAtApex", "offsets": [-78,-39,0,39,78], "verticalSpeed": 26, "damageMultiplier": 0.8273451516749222, "radiusMultiplier": 0.68}, "gravityMultiplier": 0.79
   },
   "ordnance-069": {
+    "visual": {"wake": "prongs", "burst": "jet", "rays": 3},
     "name": "정점 투하탄", "description": "비행 정점에서 아래로 자탄 투하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 46,
     "radius": 47, "carve": 31, "spread": [0], "color": "#ff837b", "action": {"type": "apexDrop", "count": 1, "spacing": 44, "speed": 253, "damageMultiplier": 1.11, "radiusMultiplier": 1}
   },
   "ordnance-069-2": {
+    "visual": {"wake": "strobe", "burst": "pillars", "rays": 4},
     "name": "연속 투하탄", "description": "비행하면서 아래로 후속탄 투하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#ff837b", "gravityMultiplier": 0.668, "action": {"type": "flightDrops", "count": 4, "interval": 0.302, "speed": 135, "damageMultiplier": 0.52, "radiusMultiplier": 0.67}
   },
   "ordnance-070": {
+    "visual": {"wake": "strobe", "burst": "bore", "rays": 4},
     "name": "그림자 터널탄", "description": "지표 아래를 파열시키는 굴착탄", "family": "drill", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#9dacf4", "drill": {"depth": 38, "speed": 152}
   },
   "ordnance-071": {
+    "visual": {"wake": "rails", "burst": "facet", "rays": 4},
     "name": "교차 파편탄", "description": "탄착점 좌우에서 연쇄 폭발", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#c8a9ff", "action": {"type": "scatterBlast", "count": 8, "spacing": 44, "damageMultiplier": 0.39}
   },
   "ordnance-072": {
+    "visual": {"wake": "strobe", "burst": "surge", "rays": 5},
     "name": "종렬 융단탄", "description": "탄착점 주변을 한쪽에서부터 차례로 폭격", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#efae88", "projectile": {"type": "skyStrike", "offsets": [-72,-48,-24,0,24,48,72], "verticalSpeed": 275, "damageMultiplier": 0.6992342750670704, "radiusMultiplier": 0.68, "height": 231, "interval": 0.09}
   },
   "ordnance-073": {
+    "visual": {"wake": "fins", "burst": "surf", "rays": 2},
     "name": "해풍 투하정", "description": "비행하면서 아래로 후속탄 투하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#87bdff", "gravityMultiplier": 0.631, "action": {"type": "flightDrops", "count": 3, "interval": 0.274, "speed": 135, "damageMultiplier": 0.52, "radiusMultiplier": 0.67}
   },
   "ordnance-074": {
+    "visual": {"wake": "teeth", "burst": "fan", "rays": 7},
     "name": "파쇄 방사탄", "description": "착탄 뒤 다시 튀어오르는 파편탄", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#ff936b", "projectile": {"type": "splitOnImpact", "offsets": [-184.5,-143.5,-102.5,-61.5,-20.5,20.5,61.5,102.5,143.5,184.5], "verticalSpeed": 122, "damageMultiplier": 0.5850213671311502, "radiusMultiplier": 0.68}
   },
   "ordnance-075": {
+    "visual": {"wake": "rails", "burst": "scree", "rays": 2},
     "name": "저층 천공탄", "description": "지표 아래를 파열시키는 굴착탄", "family": "drill", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 23,
     "radius": 35, "carve": 19, "spread": [-5.3,0,5.3], "color": "#c8a9ff", "drill": {"depth": 38, "speed": 152}
   },
   "ordnance-076": {
+    "visual": {"wake": "pulse", "burst": "flash", "rays": 4},
     "name": "박자 탄막포", "description": "간격을 두고 여러 발 연사", "family": "salvo", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 19,
     "radius": 38, "carve": 22, "spread": [-2.6,-1.3,0,1.3,2.6], "color": "#f4a6cf", "burstInterval": 0.07500000000000001
   },
   "ordnance-077": {
+    "visual": {"wake": "blocks", "burst": "blast", "rays": 6},
     "name": "압축 암석탄", "description": "포물선을 그리는 단발 포탄", "family": "cannon", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1},
     "damage": 38, "radius": 41, "carve": 25, "spread": [0], "color": "#9dacf4"
   },
   "ordnance-078": {
+    "visual": {"wake": "blocks", "burst": "halo", "rays": 3},
     "name": "탄성 지뢰공", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#f4a6cf", "projectile": {"type": "bounce", "contacts": 6, "restitution": 0.734}, "bounceBlast": 0.4
   },
   "ordnance-079": {
+    "visual": {"wake": "fins", "burst": "well", "rays": 3},
     "name": "수렴 보조탄", "description": "좁은 폭으로 모이는 정점 분열탄", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 60,
     "radius": 47, "carve": 31, "spread": [0], "color": "#ff8f9e", "projectile": {"type": "splitAtApex", "offsets": [-28.5,-9.5,9.5,28.5], "verticalSpeed": 26, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-080": {
+    "visual": {"wake": "rails", "burst": "blast", "rays": 2},
     "name": "낙하 충돌추", "description": "적의 위를 지날 때 빠르게 급강하", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#efae88", "action": {"type": "dive", "radius": 45, "speed": 440}
   },
   "ordnance-081": {
+    "visual": {"wake": "embers", "burst": "fan", "rays": 5},
     "name": "운석 부채탄", "description": "포구에서 여러 방향으로 산개", "family": "salvo", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1},
     "damage": 21, "radius": 38, "carve": 22, "spread": [-9,-3,3,9], "color": "#efae88"
   },
   "ordnance-082": {
+    "visual": {"wake": "braid", "burst": "lattice", "rays": 6},
     "name": "거미줄 표식탄", "description": "착탄 주위에 여러 갈래로 파편 발사", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#7ceaff", "projectile": {"type": "splitOnImpact", "offsets": [-61.5,-20.5,20.5,61.5], "verticalSpeed": 122, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-083": {
+    "visual": {"wake": "drops", "burst": "bore", "rays": 4},
     "name": "물결 지하포", "description": "지표 아래를 파열시키는 굴착탄", "family": "drill", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 24,
     "radius": 44, "carve": 28, "spread": [-7.949999999999999,-2.65,2.65,7.949999999999999], "color": "#ff936b", "drill": {"depth": 65, "speed": 194}
   },
   "ordnance-084": {
+    "visual": {"wake": "prongs", "burst": "pierce", "rays": 3},
     "name": "삼각 연사포", "description": "낙차 없이 직선으로 발사", "family": "precision", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 23, "radius": 24, "carve": 12,
     "spread": [-3,-1.5,0,1.5,3], "color": "#80f4d0", "gravityMultiplier": 0, "speedMultiplier": 2.6, "directDamageMultiplier": 1.24, "action": {"type": "reach", "range": 985}, "burstInterval": 0.058
   },
   "ordnance-085": {
+    "visual": {"wake": "petals", "burst": "halo", "rays": 4},
     "name": "행운 꽃잎탄", "description": "착탄 주위를 원형으로 순차 폭발", "family": "cluster", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#b9e980", "action": {"type": "ringBlast", "count": 3, "spacing": 36, "damageMultiplier": 0.39}
   },
   "ordnance-086": {
+    "visual": {"wake": "blocks", "burst": "clasp", "rays": 4},
     "name": "지연 입체탄", "description": "낮은 중력으로 천천히 날아가 지연 폭발", "family": "fuse", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 35, "radius": 38,
     "carve": 22, "spread": [0], "color": "#9dacf4", "projectile": {"type": "delay", "seconds": 1.18}, "gravityMultiplier": 0.49, "speedMultiplier": 0.83
   },
   "ordnance-087": {
+    "visual": {"wake": "stars", "burst": "scree", "rays": 5},
     "name": "눈가루 도약탄", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#e7f1ff", "projectile": {"type": "bounce", "contacts": 4, "restitution": 0.696}, "bounceBlast": 0.4
   },
   "ordnance-088": {
+    "visual": {"wake": "pulse", "burst": "orbit", "rays": 3},
     "name": "선회 표지탄", "description": "상하로 흔들리는 탄 발사", "family": "salvo", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 28,
     "radius": 44, "carve": 28, "spread": [-4.5,0,4.5], "color": "#ffc779", "action": {"type": "orbit", "force": 1240}, "burstInterval": 0.037
   },
   "ordnance-089": {
+    "visual": {"wake": "strobe", "burst": "jet", "rays": 3},
     "name": "상공 지원기", "description": "비행하면서 아래로 후속탄 투하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 1}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#9dacf4", "gravityMultiplier": 0.668, "action": {"type": "flightDrops", "count": 4, "interval": 0.302, "speed": 135, "damageMultiplier": 0.52, "radiusMultiplier": 0.67}
   },
   "ordnance-090": {
+    "visual": {"wake": "pulse", "burst": "storm", "rays": 2},
     "name": "반사 포격신호", "description": "탄착점 상공에서 후속탄 낙하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#7ceaff", "projectile": {"type": "skyStrike", "offsets": [-36,-12,12,36], "verticalSpeed": 245, "damageMultiplier": 0.85, "radiusMultiplier": 0.68, "height": 195}
   },
   "ordnance-091": {
+    "visual": {"wake": "stars", "burst": "pierce", "rays": 4},
     "name": "항성 연사포", "description": "간격을 두고 여러 발 연사", "family": "salvo", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 19,
     "radius": 38, "carve": 22, "spread": [-2.6,-1.3,0,1.3,2.6], "color": "#ffc779", "burstInterval": 0.07500000000000001
   },
   "ordnance-092": {
+    "visual": {"wake": "teeth", "burst": "bloom", "rays": 6},
     "name": "벌무리 포탄", "description": "착탄 뒤 좁은 범위를 자탄으로 덮음", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#ffc779", "projectile": {"type": "splitOnImpact", "offsets": [-94.5,-67.5,-40.5,-13.5,13.5,40.5,67.5,94.5], "verticalSpeed": 113, "damageMultiplier": 0.6540737725975565, "radiusMultiplier": 0.68}
   },
   "ordnance-093": {
+    "visual": {"wake": "tread", "burst": "orbit", "rays": 2},
     "name": "쌍륜 압박탄", "description": "좁은 폭으로 모이는 정점 분열탄", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 57,
     "radius": 44, "carve": 28, "spread": [0], "color": "#80f4d0", "projectile": {"type": "splitAtApex", "offsets": [-9.5,9.5], "verticalSpeed": 26, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-094": {
+    "visual": {"wake": "prongs", "burst": "pillars", "rays": 3},
     "name": "세로 절단탄", "description": "좁고 긴 구역에서 수직 포격", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#c8a9ff", "projectile": {"type": "skyStrike", "offsets": [0], "verticalSpeed": 305, "damageMultiplier": 0.85, "radiusMultiplier": 0.68, "height": 267}
   },
   "ordnance-095": {
+    "visual": {"wake": "pulse", "burst": "blast", "rays": 3},
     "name": "압축 에너지포", "description": "무겁고 넓은 직격 폭발", "family": "cannon", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 51,
     "radius": 62, "carve": 19, "spread": [0], "color": "#b9e980", "speedMultiplier": 0.72, "directDamageMultiplier": 1.75
   },
   "ordnance-096": {
+    "visual": {"wake": "tread", "burst": "surge", "rays": 4},
     "name": "궤도 열차탄", "description": "경사를 타고 전진", "family": "roller", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 24,
     "radius": 38, "carve": 22, "spread": [-4.5,0,4.5], "color": "#efae88", "projectile": {"type": "roll", "speed": 158, "acceleration": 177, "seconds": 1.4}, "burstInterval": 0.05
   },
   "ordnance-097": {
+    "visual": {"wake": "blocks", "burst": "flash", "rays": 4},
     "name": "소형 포대탄", "description": "착탄 지점 근처에서 차례로 보조 타격", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#ffc779", "action": {"type": "scatterBlast", "count": 3, "spacing": 32, "damageMultiplier": 0.39}
   },
   "ordnance-098": {
+    "visual": {"wake": "embers", "burst": "jet", "rays": 3},
     "name": "근접 낙하정", "description": "비행하면서 아래로 후속탄 투하", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#ff936b", "gravityMultiplier": 0.631, "action": {"type": "flightDrops", "count": 4, "interval": 0.274, "speed": 135, "damageMultiplier": 0.52, "radiusMultiplier": 0.67}
   },
   "ordnance-099": {
+    "visual": {"wake": "smoke", "burst": "fallout", "rays": 4},
     "name": "중핵 폭탄", "description": "넓은 범위의 지형을 깊게 파괴", "family": "cannon", "rarity": "Epic", "usage": {"type": "ammo", "shots": 1}, "damage": 67,
     "radius": 113, "carve": 93, "spread": [0], "color": "#ff936b", "speedMultiplier": 0.76
   },
   "ordnance-100": {
+    "visual": {"wake": "coil", "burst": "well", "rays": 4},
     "name": "중력 우물탄", "description": "넓은 범위의 탱크가 폭발 중심으로 끌려옴", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
     "radius": 100, "carve": 19, "spread": [0], "color": "#c8a9ff", "action": {"type": "pull", "force": 96}
   },
   "ordnance-101": {
+    "visual": {"wake": "rails", "burst": "clasp", "rays": 2},
     "name": "반사판 포탄", "description": "탄착점 위에 포탄을 튕기는 반사판을 놓음", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#7ceaff", "action": {"type": "bumper", "range": 58}
   },
   "ordnance-102": {
+    "visual": {"wake": "prongs", "burst": "fork", "rays": 4},
     "name": "연쇄 파쇄탄", "description": "착탄 뒤 다시 튀어오르는 파편탄", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#ff8f9e", "projectile": {"type": "splitOnImpact", "offsets": [-143.5,-102.5,-61.5,-20.5,20.5,61.5,102.5,143.5], "verticalSpeed": 122, "damageMultiplier": 0.6540737725975565, "radiusMultiplier": 0.68}
   },
   "ordnance-103": {
+    "visual": {"wake": "vapor", "burst": "flash", "rays": 2},
     "name": "유도탄", "description": "근처의 적을 향해 궤도를 보정", "family": "precision", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#ff837b", "action": {"type": "homing", "force": 2.55, "delay": 0.25}
   },
   "ordnance-104": {
+    "visual": {"wake": "stars", "burst": "lattice", "rays": 4},
     "name": "교란 섬광탄", "description": "착탄 주변 적의 포신을 자기 위치로 돌림", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#f4a6cf", "action": {"type": "confuse", "turns": 1}
   },
   "ordnance-105": {
+    "visual": {"wake": "embers", "burst": "pierce", "rays": 3},
     "name": "유도 연발탄", "description": "근처의 적을 향해 궤도를 보정", "family": "precision", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 23,
     "radius": 35, "carve": 19, "spread": [-5,0,5], "color": "#ff936b", "action": {"type": "homing", "force": 1.8, "delay": 0.25}, "burstInterval": 0.084
   },
   "ordnance-106": {
+    "visual": {"wake": "prongs", "burst": "facet", "rays": 5},
     "name": "오각 파편탄", "description": "탄착점 좌우에서 연쇄 폭발", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#c8a9ff", "action": {"type": "scatterBlast", "count": 5, "spacing": 44, "damageMultiplier": 0.39}
   },
   "ordnance-107": {
+    "visual": {"wake": "pulse", "burst": "halo", "rays": 4},
     "name": "탐지 파동탄", "description": "착탄 지점 주위에 공명 폭발", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#80f4d0", "action": {"type": "ringBlast", "count": 3, "spacing": 54, "damageMultiplier": 0.39}
   },
   "ordnance-108": {
+    "visual": {"wake": "pulse", "burst": "pierce", "rays": 2},
     "name": "직선 광선포", "description": "직선 고속 광선으로 타격", "family": "precision", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41, "radius": 24,
     "carve": 12, "spread": [0], "color": "#ff8f9e", "gravityMultiplier": 0, "speedMultiplier": 3.8, "directDamageMultiplier": 1.24, "action": {"type": "reach", "range": 1420}
   },
   "ordnance-109": {
+    "visual": {"wake": "braid", "burst": "fan", "rays": 4},
     "name": "부채 파동탄", "description": "착탄 후 지표를 타는 충격파", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#f4a6cf", "action": {"type": "surfaceWave", "count": 2, "spacing": 55, "damageMultiplier": 0.39}
   },
   "ordnance-110": {
+    "visual": {"wake": "smoke", "burst": "surf", "rays": 4},
     "name": "부식성 낙우탄", "description": "넓은 구역 상공에서 후속탄 낙하", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#b9e980", "projectile": {"type": "skyStrike", "offsets": [-214.5,-175.5,-136.5,-97.5,-58.5,-19.5,19.5,58.5,97.5,136.5,175.5,214.5], "verticalSpeed": 245, "damageMultiplier": 0.5340489990004039, "radiusMultiplier": 0.68, "height": 195, "interval": 0.052}, "burn": {"turns": 2, "damage": 8}
   },
   "ordnance-111": {
+    "visual": {"wake": "stars", "burst": "bloom", "rays": 8},
     "name": "방사 꽃잎탄", "description": "착탄 주위를 원형으로 순차 폭발", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#ffc779", "action": {"type": "ringBlast", "count": 4, "spacing": 45, "damageMultiplier": 0.39}
   },
   "ordnance-112": {
+    "visual": {"wake": "arcs", "burst": "lattice", "rays": 4},
     "name": "전격 결속탄", "description": "가까운 탱크에게 전격이 연쇄", "family": "precision", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#7ceaff", "action": {"type": "chainHit", "count": 2, "range": 240, "damageMultiplier": 0.75}
   },
   "ordnance-113": {
+    "visual": {"wake": "coil", "burst": "fan", "rays": 4},
     "name": "곡선 분사포", "description": "좁은 각도로 소탄을 빠르게 연사", "family": "salvo", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 24,
     "radius": 44, "carve": 28, "spread": [-2.175,-0.725,0.725,2.175], "color": "#efae88", "burstInterval": 0.057
   },
   "ordnance-114": {
+    "visual": {"wake": "beads", "burst": "blast", "rays": 3},
     "name": "변동 화약탄", "description": "포물선을 그리는 단발 포탄", "family": "cannon", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 25, "carve": 31, "spread": [0], "color": "#ffc779", "directDamageMultiplier": 1.8
   },
   "ordnance-115": {
+    "visual": {"wake": "fins", "burst": "jet", "rays": 2},
     "name": "급강하 선회탄", "description": "비행 중 궤도가 휘어짐", "family": "cannon", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#80f4d0", "action": {"type": "curve", "force": 680, "frequency": 4}
   },
   "ordnance-116": {
+    "visual": {"wake": "blocks", "burst": "fork", "rays": 3},
     "name": "보조 포대탄", "description": "착탄 지점 근처에서 차례로 보조 타격", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#c8a9ff", "action": {"type": "scatterBlast", "count": 2, "spacing": 27, "damageMultiplier": 0.39}
   },
   "ordnance-117": {
+    "visual": {"wake": "embers", "burst": "surge", "rays": 5},
     "name": "돌출 분출탄", "description": "착탄 지점에서 자탄이 솟구침", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#ff837b", "projectile": {"type": "splitOnImpact", "offsets": [-102.5,-61.5,-20.5,20.5,61.5,102.5], "verticalSpeed": 255, "damageMultiplier": 0.7552593373581467, "radiusMultiplier": 0.68}
   },
   "ordnance-118": {
+    "visual": {"wake": "strobe", "burst": "orbit", "rays": 4},
     "name": "전위 폭탄", "description": "착탄 주변 적의 위치나 조준을 바꿈", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 75, "carve": 28, "spread": [0], "color": "#f4a6cf", "action": {"type": "shift", "force": 148}
   },
   "ordnance-119": {
+    "visual": {"wake": "rails", "burst": "well", "rays": 3},
     "name": "내파 압축탄", "description": "폭발 범위의 탱크가 중심으로 끌려옴", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 82, "carve": 31, "spread": [0], "color": "#ff8f9e", "action": {"type": "pull", "force": 114}
   },
   "ordnance-120": {
+    "visual": {"wake": "blocks", "burst": "echo", "rays": 2},
     "name": "바위 도약탄", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#efae88", "projectile": {"type": "bounce", "contacts": 4, "restitution": 0.62}, "bounceBlast": 0.4
   },
   "ordnance-121": {
+    "visual": {"wake": "strobe", "burst": "bloom", "rays": 4},
     "name": "야행 무리탄", "description": "착탄 뒤 좁은 범위를 자탄으로 덮음", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#f4a6cf", "projectile": {"type": "splitOnImpact", "offsets": [0], "verticalSpeed": 102, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-122": {
+    "visual": {"wake": "vapor", "burst": "clasp", "rays": 3},
     "name": "유령 붕괴탄", "description": "넓은 범위의 탱크가 폭발 중심으로 끌려옴", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 100, "carve": 25, "spread": [0], "color": "#9dacf4", "action": {"type": "pull", "force": 122}
   },
   "ordnance-123": {
+    "visual": {"wake": "strobe", "burst": "flash", "rays": 5},
     "name": "잔상 점멸탄", "description": "착탄 주위에 작은 폭발이 번짐", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#e7f1ff", "action": {"type": "scatterBlast", "count": 6, "spacing": 37, "damageMultiplier": 0.39}
   },
   "ordnance-124": {
+    "visual": {"wake": "petals", "burst": "jet", "rays": 3},
     "name": "새싹 폭약", "description": "착탄 지점에서 자탄이 솟구침", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#80f4d0", "projectile": {"type": "splitOnImpact", "offsets": [-102.5,-61.5,-20.5,20.5,61.5,102.5], "verticalSpeed": 303, "damageMultiplier": 0.7552593373581467, "radiusMultiplier": 0.68}
   },
   "ordnance-125": {
+    "visual": {"wake": "blocks", "burst": "facet", "rays": 4},
     "name": "모서리 분열탄", "description": "비행 정점에서 자탄이 퍼짐", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 48,
     "radius": 35, "carve": 19, "spread": [0], "color": "#9dacf4", "projectile": {"type": "splitAtApex", "offsets": [-58.5,-19.5,19.5,58.5], "verticalSpeed": 26, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-126": {
+    "visual": {"wake": "beads", "burst": "fork", "rays": 5},
     "name": "다중 파열통", "description": "착탄 뒤 몇 차례에 걸쳐 분산 폭발", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#f4a6cf", "action": {"type": "scatterBlast", "count": 4, "spacing": 27, "damageMultiplier": 0.39}
   },
   "ordnance-127": {
+    "visual": {"wake": "pulse", "burst": "pillars", "rays": 3},
     "name": "궤도 기둥탄", "description": "좁고 긴 구역에서 수직 포격", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#87bdff", "projectile": {"type": "skyStrike", "offsets": [0], "verticalSpeed": 275, "damageMultiplier": 0.85, "radiusMultiplier": 0.68, "height": 231}
   },
   "ordnance-128": {
+    "visual": {"wake": "embers", "burst": "fork", "rays": 5},
     "name": "갈래 불꽃탄", "description": "착탄 지점에서 자탄이 솟구침", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#80f4d0", "projectile": {"type": "splitOnImpact", "offsets": [-82,-41,0,41,82], "verticalSpeed": 279, "damageMultiplier": 0.8273451516749222, "radiusMultiplier": 0.68}
   },
   "ordnance-129": {
+    "visual": {"wake": "arcs", "burst": "surge", "rays": 3},
     "name": "지표 전류탄", "description": "경사를 타고 전진", "family": "roller", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#b9e980", "projectile": {"type": "roll", "speed": 242, "acceleration": 258, "seconds": 2.12}
   },
   "ordnance-130": {
+    "visual": {"wake": "drops", "burst": "plume", "rays": 4},
     "name": "용솟음 포탄", "description": "착탄 지점에서 자탄이 솟구침", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#7ceaff", "projectile": {"type": "splitOnImpact", "offsets": [-102.5,-61.5,-20.5,20.5,61.5,102.5], "verticalSpeed": 207, "damageMultiplier": 0.7552593373581467, "radiusMultiplier": 0.68}
   },
   "ordnance-131": {
+    "visual": {"wake": "blocks", "burst": "surge", "rays": 4},
     "name": "지형 평탄탄", "description": "착탄 지점에 흙을 쌓아 올림", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 8,
     "radius": 30, "carve": 0, "spread": [0], "color": "#9dacf4", "projectile": {"type": "build", "radius": 51, "height": 41}
   },
   "ordnance-131-4": {
+    "visual": {"wake": "teeth", "burst": "well", "rays": 4},
     "name": "깔때기 굴착탄", "description": "지면 아래로 파고들어 폭발", "family": "drill", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#9dacf4", "drill": {"depth": 64, "speed": 166}
   },
   "ordnance-132": {
+    "visual": {"wake": "petals", "burst": "fan", "rays": 3},
     "name": "날개 부채탄", "description": "포구에서 여러 방향으로 산개", "family": "salvo", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2},
     "damage": 26, "radius": 41, "carve": 25, "spread": [-6,0,6], "color": "#efae88"
   },
   "ordnance-133": {
+    "visual": {"wake": "fins", "burst": "halo", "rays": 3},
     "name": "선회 편대탄", "description": "비행 중 궤도가 휘어짐", "family": "cannon", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#ff837b", "action": {"type": "curve", "force": 1070, "frequency": 7}
   },
   "ordnance-134": {
+    "visual": {"wake": "beads", "burst": "fan", "rays": 4},
     "name": "후추 연발포", "description": "간격을 두고 여러 발 연사", "family": "salvo", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 17,
     "radius": 47, "carve": 31, "spread": [-5.2,-3.9000000000000004,-2.6,-1.3,0,1.3,2.6,3.9000000000000004,5.2], "color": "#efae88", "burstInterval": 0.099
   },
   "ordnance-135": {
+    "visual": {"wake": "teeth", "burst": "clasp", "rays": 5},
     "name": "침지뢰탄", "description": "착탄한 자리에 붙어 지연 폭발", "family": "fuse", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 10,
     "radius": 35, "carve": 19, "spread": [-23.099999999999998,-19.799999999999997,-16.5,-13.2,-9.899999999999999,-6.6,-3.3,0,3.3,6.6,9.899999999999999,13.2,16.5,19.799999999999997,23.099999999999998], "color": "#c8a9ff", "projectile": {"type": "delay", "seconds": 0.51}
   },
   "ordnance-136": {
+    "visual": {"wake": "stars", "burst": "fork", "rays": 3},
     "name": "길잡이 신호탄", "description": "착탄 지점에서 자탄이 솟구침", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#7ceaff", "projectile": {"type": "splitOnImpact", "offsets": [-102.5,-61.5,-20.5,20.5,61.5,102.5], "verticalSpeed": 231, "damageMultiplier": 0.7552593373581467, "radiusMultiplier": 0.68}
   },
   "ordnance-137": {
+    "visual": {"wake": "embers", "burst": "echo", "rays": 3},
     "name": "팝콘 도약탄", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#ffc779", "projectile": {"type": "bounce", "contacts": 5, "restitution": 0.696}, "bounceBlast": 0.4
   },
   "ordnance-138": {
+    "visual": {"wake": "vapor", "burst": "jet", "rays": 2},
     "name": "저공 지원기", "description": "비행하면서 아래로 후속탄 투하", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#7ceaff", "gravityMultiplier": 0.631, "action": {"type": "flightDrops", "count": 4, "interval": 0.274, "speed": 135, "damageMultiplier": 0.52, "radiusMultiplier": 0.67}
   },
   "ordnance-139": {
+    "visual": {"wake": "tracer", "burst": "facet", "rays": 1},
     "name": "단발 철포", "description": "낙차 없이 직선으로 발사", "family": "precision", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44, "radius": 24,
     "carve": 12, "spread": [0], "color": "#efae88", "gravityMultiplier": 0, "speedMultiplier": 2.6, "directDamageMultiplier": 1.24, "action": {"type": "reach", "range": 985}
   },
   "ordnance-140": {
+    "visual": {"wake": "prongs", "burst": "scree", "rays": 6},
     "name": "골편 파쇄탄", "description": "착탄 뒤 다시 튀어오르는 파편탄", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#e7f1ff", "projectile": {"type": "splitOnImpact", "offsets": [-20.5,20.5], "verticalSpeed": 122, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}
   },
   "ordnance-141": {
+    "visual": {"wake": "tracer", "burst": "pillars", "rays": 3},
     "name": "정밀 낙하탄", "description": "탄착점 상공에서 후속탄 낙하", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#ff8f9e", "projectile": {"type": "skyStrike", "offsets": [0], "verticalSpeed": 260, "damageMultiplier": 0.85, "radiusMultiplier": 0.68, "height": 213}
   },
   "ordnance-141-3": {
+    "visual": {"wake": "rails", "burst": "fan", "rays": 5},
     "name": "동조 바늘비", "description": "비행 정점에서 서로 맞물리게 분열", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 51,
     "radius": 38, "carve": 22, "spread": [0], "color": "#ff8f9e", "projectile": {"type": "splitAtApex", "offsets": [-58.5,-19.5,19.5,58.5], "verticalSpeed": 26, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}, "gravityMultiplier": 0.79
   },
   "ordnance-142": {
+    "visual": {"wake": "tread", "burst": "blast", "rays": 3},
     "name": "금속 더미탄", "description": "낮은 중력으로 천천히 날아가 지연 폭발", "family": "fuse", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38, "radius": 41,
     "carve": 25, "spread": [0], "color": "#b9e980", "projectile": {"type": "delay", "seconds": 1.18}, "gravityMultiplier": 0.49, "speedMultiplier": 0.83
   },
   "ordnance-143": {
+    "visual": {"wake": "stars", "burst": "pillars", "rays": 3},
     "name": "빛기둥 포격", "description": "좁고 긴 구역에서 수직 포격", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#ffc779", "projectile": {"type": "skyStrike", "offsets": [-11,0,11], "verticalSpeed": 290, "damageMultiplier": 0.85, "radiusMultiplier": 0.68, "height": 249}
   },
   "ordnance-144": {
+    "visual": {"wake": "vapor", "burst": "pierce", "rays": 1},
     "name": "은폐 쐐기", "description": "짧은 사거리의 고속 근접 타격", "family": "precision", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44, "radius": 24,
     "carve": 12, "spread": [0], "color": "#9dacf4", "gravityMultiplier": 0, "speedMultiplier": 2, "directDamageMultiplier": 1.45, "action": {"type": "reach", "range": 170}
   },
   "ordnance-145": {
+    "visual": {"wake": "pulse", "burst": "portal", "rays": 2},
     "name": "전이 관문탄", "description": "탄이 오갈 수 있는 관문 한 쌍 설치", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
     "radius": 35, "carve": 19, "spread": [0], "color": "#c8a9ff", "action": {"type": "portal", "range": 145}
   },
   "ordnance-146": {
+    "visual": {"wake": "strobe", "burst": "surf", "rays": 3},
     "name": "무인 지원기", "description": "비행하면서 아래로 후속탄 투하", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#7ceaff", "gravityMultiplier": 0.557, "action": {"type": "flightDrops", "count": 3, "interval": 0.218, "speed": 135, "damageMultiplier": 0.52, "radiusMultiplier": 0.67}
   },
   "ordnance-147": {
+    "visual": {"wake": "embers", "burst": "pillars", "rays": 5},
     "name": "분출 벽탄", "description": "착탄 지점에 흙을 쌓아 올림", "family": "terrain", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 8,
     "radius": 30, "carve": 0, "spread": [0], "color": "#ff936b", "projectile": {"type": "build", "radius": 58, "height": 50}, "burn": {"turns": 2, "damage": 6}
   },
   "ordnance-148": {
+    "visual": {"wake": "teeth", "burst": "facet", "rays": 4},
     "name": "표창 산화탄", "description": "착탄 뒤 다시 튀어오르는 파편탄", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#7ceaff", "projectile": {"type": "splitOnImpact", "offsets": [-143.5,-102.5,-61.5,-20.5,20.5,61.5,102.5,143.5], "verticalSpeed": 122, "damageMultiplier": 0.6540737725975565, "radiusMultiplier": 0.68}
   },
   "ordnance-149": {
+    "visual": {"wake": "prongs", "burst": "halo", "rays": 4},
     "name": "동시 파편탄", "description": "비행 정점에서 서로 맞물리게 분열", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 60,
     "radius": 47, "carve": 31, "spread": [0], "color": "#ffc779", "projectile": {"type": "splitAtApex", "offsets": [-58.5,-19.5,19.5,58.5], "verticalSpeed": 26, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}, "gravityMultiplier": 0.79
   },
   "ordnance-150": {
+    "visual": {"wake": "rails", "burst": "fork", "rays": 2},
     "name": "접선 방출탄", "description": "비행 정점에서 접선 방향으로 후속탄 방출", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 48,
     "radius": 35, "carve": 19, "spread": [0], "color": "#80f4d0", "projectile": {"type": "splitAtApex", "offsets": [-39,0,39], "verticalSpeed": -34, "damageMultiplier": 0.85, "radiusMultiplier": 0.68}, "gravityMultiplier": 0.62
   },
   "ordnance-151": {
+    "visual": {"wake": "pulse", "burst": "surf", "rays": 4},
     "name": "원격 낙하탄", "description": "탄착점 상공에서 후속탄 낙하", "family": "strike", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#c8a9ff", "projectile": {"type": "skyStrike", "offsets": [-36,-12,12,36], "verticalSpeed": 260, "damageMultiplier": 0.85, "radiusMultiplier": 0.68, "height": 213}
   },
   "ordnance-152": {
+    "visual": {"wake": "petals", "burst": "orbit", "rays": 3},
     "name": "배회 무리탄", "description": "착탄 뒤 좁은 범위를 자탄으로 덮음", "family": "cluster", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#f4a6cf", "projectile": {"type": "splitOnImpact", "offsets": [-67.5,-40.5,-13.5,13.5,40.5,67.5], "verticalSpeed": 113, "damageMultiplier": 0.7552593373581467, "radiusMultiplier": 0.68}
   },
   "ordnance-153": {
+    "visual": {"wake": "embers", "burst": "clasp", "rays": 4},
     "name": "밤도깨비 폭탄", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#ff936b", "projectile": {"type": "bounce", "contacts": 5, "restitution": 0.734}, "bounceBlast": 0.4
   },
   "ordnance-154": {
+    "visual": {"wake": "coil", "burst": "halo", "rays": 3},
     "name": "나선 비행탄", "description": "비행 중 궤도가 휘어짐", "family": "cannon", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#9dacf4", "action": {"type": "curve", "force": 1200, "frequency": 8}
   },
   "ordnance-155": {
+    "visual": {"wake": "teeth", "burst": "flash", "rays": 5},
     "name": "가시 연발포", "description": "간격을 두고 여러 발 연사", "family": "salvo", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 17,
     "radius": 35, "carve": 19, "spread": [-2.6,-1.3,0,1.3,2.6], "color": "#ff8f9e", "burstInterval": 0.067
   },
   "ordnance-156": {
+    "visual": {"wake": "beads", "burst": "orbit", "rays": 2},
     "name": "변칙 곡사탄", "description": "비행 중 궤도가 휘어짐", "family": "cannon", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 35,
     "radius": 38, "carve": 22, "spread": [0], "color": "#f4a6cf", "action": {"type": "curve", "force": 810, "frequency": 5}
   },
   "ordnance-157": {
+    "visual": {"wake": "tread", "burst": "echo", "rays": 4},
     "name": "장거리 바퀴탄", "description": "경사를 타고 전진", "family": "roller", "rarity": "Epic", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#7ceaff", "projectile": {"type": "roll", "speed": 186, "acceleration": 204, "seconds": 3.4}
   },
   "ordnance-158": {
+    "visual": {"wake": "vapor", "burst": "surf", "rays": 5},
     "name": "유독 이슬탄", "description": "넓은 구역 상공에서 후속탄 낙하", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#b9e980", "projectile": {"type": "skyStrike", "offsets": [-117,-78,-39,0,39,78,117], "verticalSpeed": 290, "damageMultiplier": 0.6992342750670704, "radiusMultiplier": 0.68, "height": 249, "interval": 0.069}, "burn": {"turns": 2, "damage": 6}
   },
   "ordnance-159": {
+    "visual": {"wake": "strobe", "burst": "echo", "rays": 4},
     "name": "탄성 격구탄", "description": "지형에 닿을 때 튕긴 뒤 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#e7f1ff", "projectile": {"type": "bounce", "contacts": 4, "restitution": 0.772}
   },
   "ordnance-159-2": {
+    "visual": {"wake": "embers", "burst": "blast", "rays": 2},
     "name": "격구 폭렬탄", "description": "지형에서 튕길 때마다 작은 폭발", "family": "bounce", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 44, "radius": 47,
     "carve": 31, "spread": [0], "color": "#e7f1ff", "projectile": {"type": "bounce", "contacts": 7, "restitution": 0.772}, "bounceBlast": 0.4, "burn": {"turns": 1, "damage": 6}
   },
   "ordnance-161": {
+    "visual": {"wake": "pulse", "burst": "heal", "rays": 4},
     "name": "자가 회복 파동", "description": "가까운 곳에 착탄시키면 체력을 회복", "family": "terrain", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 0,
     "radius": 38, "carve": 0, "spread": [0], "color": "#7ceaff", "action": {"type": "healPulse", "range": 299, "amount": 29}
   },
   "ordnance-162": {
+    "visual": {"wake": "tread", "burst": "clasp", "rays": 3},
     "name": "배회 지뢰탄", "description": "착탄 뒤 지면을 따라 구르며 가장 가까운 적 쪽으로 조향", "family": "roller", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 38,
     "radius": 41, "carve": 25, "spread": [0], "color": "#efae88", "projectile": {"type": "roll", "speed": 186, "acceleration": 204, "seconds": 1.64}, "action": {"type": "wander", "force": 220}
   },
   "ordnance-163": {
+    "visual": {"wake": "blocks", "burst": "pierce", "rays": 3},
     "name": "그늘 직사포", "description": "탄착점 좌우에서 연쇄 폭발", "family": "strike", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 41,
     "radius": 44, "carve": 28, "spread": [0], "color": "#e7f1ff", "action": {"type": "scatterBlast", "count": 2, "spacing": 54, "damageMultiplier": 0.39}
   },
   "ordnance-164": {
+    "visual": {"wake": "petals", "burst": "well", "rays": 3},
     "name": "흡혈 파동탄", "description": "적에게 준 피해의 일부를 체력으로 회복", "family": "terrain", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 44,
     "radius": 47, "carve": 31, "spread": [0], "color": "#f4a6cf", "lifeSteal": 0.42
   },
   "ordnance-165": {
+    "visual": {"wake": "arcs", "burst": "orbit", "rays": 3},
     "name": "역조준 교란탄", "description": "착탄 주변 적의 위치나 조준을 바꿈", "family": "terrain", "rarity": "Rare", "usage": {"type": "cooldown", "turns": 2}, "damage": 32,
     "radius": 75, "carve": 19, "spread": [0], "color": "#c8a9ff", "action": {"type": "confuse", "turns": 1}
   }

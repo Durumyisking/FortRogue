@@ -92,7 +92,7 @@ function weaponVisualDot(ctx, x, y, radius) {
   ctx.fill();
 }
 
-function drawWeaponProjectile(ctx, shell, reducedMotion) {
+function drawWeaponProjectile(ctx, shell, reducedMotion, cssScale = 1) {
   const { x, y, age, trail, spec, childOf, roll, fuse } = shell;
   const { color, weaponId } = spec;
   const reference = weaponReference(weaponId);
@@ -123,7 +123,10 @@ function drawWeaponProjectile(ctx, shell, reducedMotion) {
   }
 
   const downhillSpeed = roll && weaponId === "roller" ? Math.abs(roll.vx) / spec.projectile.speed : 0;
-  for (const [index, point] of trail.entries()) {
+  if (spec.visual) {
+    const wakeWidth = width * Math.min(1.8, Math.max(1, 1 / cssScale));
+    drawSignatureWake(ctx, shell, wakeWidth, reducedMotion);
+  } else for (const [index, point] of trail.entries()) {
     const strength = (index + 1) / (trail.length + 1);
     ctx.globalAlpha = strength * (roll ? .58 : .76);
     if (particleTrail && !roll && shell.drillEnd === undefined) {
@@ -151,6 +154,19 @@ function drawWeaponProjectile(ctx, shell, reducedMotion) {
     }
   }
   ctx.globalAlpha = 1;
+
+  if ((!spec.visual || spec.visual.wake === "tracer" || spec.visual.wake === "rails") &&
+      !particleTrail && !roll && trail.length > 1 && shell.drillEnd === undefined) {
+    const tail = trail[trail.length - 2];
+    ctx.strokeStyle = "#fff9df";
+    ctx.lineWidth = width * .45;
+    ctx.beginPath();
+    ctx.moveTo(tail.x, tail.y);
+    ctx.lineTo(trail.at(-1).x, trail.at(-1).y);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    ctx.strokeStyle = color;
+  }
 
   if (pattern === "laser") {
     const origin = shell.beamOrigin ?? { x: shell.launchX, y: shell.launchY };
@@ -354,7 +370,7 @@ function drawWeaponEffect(ctx, effect, reducedMotion, skyY) {
           if (along < Math.max(0, front - 34) || along > front) continue;
           const crest = Math.min((along - front + 34) / 24, (front - along) / 10);
           const lift = 4 + crest * (offset === 0 ? 15 : 8);
-          const height = Math.max(-radius * .60, Math.min(radius * .35, py - y)) - lift - offset * .29;
+          const height = py - y - lift - offset * .29;
           if (started) ctx.lineTo(px - x, height);
           else ctx.moveTo(px - x, height);
           started = true;
@@ -372,7 +388,7 @@ function drawWeaponEffect(ctx, effect, reducedMotion, skyY) {
     }
   } else if (type === "strikeMark") {
     ctx.lineWidth = 1.8;
-    const size = 15 + 13 * motion;
+    const size = 10 + 21 * (1 - motion) ** 2;
     ctx.beginPath();
     ctx.ellipse(0, -2, size, size * .3, 0, 0, Math.PI * 2);
     ctx.moveTo(-size - 4, -2);
@@ -385,7 +401,10 @@ function drawWeaponEffect(ctx, effect, reducedMotion, skyY) {
     ctx.globalAlpha = fade * .75;
     for (const [px, py] of effect.marks ?? []) {
       ctx.beginPath();
-      ctx.ellipse(px - x, py - y - 3, 8 + motion * 5, 3 + motion, 0, 0, 2 * Math.PI);
+      ctx.ellipse(px - x, py - y - 3, size * .66, 3 + (1 - motion) * 3, 0, 0, 2 * Math.PI);
+      ctx.moveTo(px - x - 4, py - y - 19);
+      ctx.lineTo(px - x, py - y - 14);
+      ctx.lineTo(px - x + 4, py - y - 19);
       ctx.stroke();
     }
   } else if (type === "column") {

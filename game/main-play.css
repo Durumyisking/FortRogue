@@ -65,8 +65,8 @@
   overflow: hidden;
   border-block: 1px solid #28424e;
   background:
-    radial-gradient(ellipse at 68% 52%, #26555c 0%, #142f3c 24%, transparent 59%),
-    linear-gradient(122deg, #0a101d, #0f1d2d 59%, #152a34);
+    radial-gradient(ellipse at 69% 46%, #33645f 0%, #173b47 28%, transparent 59%),
+    linear-gradient(122deg, #090f1d, #101e30 59%, #152a34);
 }
 .hangar {
   position: absolute;
@@ -109,7 +109,14 @@
   font-size: 14px;
   font-weight: 650;
 }
-#character-details > p { margin: 19px 0 0; }
+#character-details > p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 19px 12px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #529288;
+}
 #character-details b { margin-left: 5px; color: #f4fffc; font: 740 22px/1 "Bahnschrift", sans-serif; }
 #character-details .run-icon, .act-health .run-icon { color: var(--cyan); font-size: 26px; }
 #character-message { margin: 8px 0 0; color: #aebfcb; font-size: 13px; }
@@ -173,15 +180,15 @@
   padding: 0 clamp(16px, 2vw, 24px);
   border: 1px solid #81f9dd;
   border-radius: 3px;
-  background: linear-gradient(119deg, #2b5858, #1b373e);
-  color: #d8fff4;
+  background: linear-gradient(119deg, #acffe2, #68d4bf);
+  color: #092c32;
   font-size: clamp(16px, 1.6vw, 21px);
   font-weight: 780;
   white-space: nowrap;
   box-shadow: inset 4px 0 var(--cyan);
 }
-.run-confirm span { color: var(--cyan); }
-.run-confirm:hover:not(:disabled) { background: #306665; }
+.run-confirm span { color: #174c4b; }
+.run-confirm:hover:not(:disabled) { background: #bbffe9; }
 
 .act-screen {
   display: grid;
