@@ -1,5 +1,41 @@
 {
   "boost": { "name": "강화 장약", "description": "다음 발 피해 +25%", "effect": { "type": "nextShotDamageMultiplier", "amount": 1.25 } },
   "repair": { "name": "수리 키트", "description": "HP +35", "effect": { "type": "heal", "amount": 35 } },
-  "jetpack": { "name": "제트팩", "description": "위치 이동", "effect": { "type": "relocate", "range": 220 } }
+  "jetpack": { "name": "제트팩", "description": "위치 이동", "effect": { "type": "relocate", "range": 220 } },
+  "field-repair": {
+    "name": "보강 수리 팩", "description": "HP +48",
+    "rarity": "Rare", "effect": {"type": "heal", "amount": 48}
+  },
+  "trauma-repair": {
+    "name": "응급 재생 팩", "description": "HP +61",
+    "rarity": "Epic", "effect": {"type": "heal", "amount": 61}
+  },
+  "reserve-repair": {
+    "name": "예비 복구 팩", "description": "HP +74",
+    "rarity": "Legendary", "effect": {"type": "heal", "amount": 74}
+  },
+  "brace": {
+    "name": "장갑 고정제", "description": "다음 적 턴 받는 피해 25% 감소",
+    "effect": {"type": "guard", "amount": 0.25}
+  },
+  "warp-kit": {
+    "name": "긴급 도약기", "description": "무작위 방향으로 위치 이동",
+    "effect": {"type": "teleport", "amount": 110}
+  },
+  "reload-crate": {
+    "name": "탄약 보급 상자", "description": "보유 무기에 탄약 1발 보충 또는 재사용 대기 1턴 감소",
+    "effect": {"type": "supply", "amount": 1}
+  },
+  "emp-charge": {
+    "name": "교란 펄스", "description": "주변 적의 다음 포격 차단",
+    "effect": {"type": "jam", "range": 310}
+  },
+  "shield-kit": {
+    "name": "장막 장치", "description": "다음 적 턴 받는 포격 피해 차단",
+    "effect": {"type": "guard", "amount": 1}
+  },
+  "tracer": {
+    "name": "궤적 표시기", "description": "다음 발의 예상 탄도를 표시",
+    "effect": {"type": "trace"}
+  }
 }

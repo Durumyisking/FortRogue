@@ -48,7 +48,7 @@ const openDataEditor = (() => {
     depth: "깊이", speed: "속도", range: "범위", requiredWeaponId: "필요 무기",
     rarity: "등급", icon: "아이콘", rewardWeight: "개별 보상 가중치", lab: "전투 실험실 표시",
     perkRarityWeights: "퍽 희귀도 가중치", ...rewardRarities,
-    scrap: "고철", min: "최소", max: "최대", pickCount: "선택지 수", pool: "보상 후보",
+    scrap: "고철", min: "최소", max: "최대", pickCount: "선택지 수", pool: "보상 후보", weaponDrop: "무기 보상",
     ...roomNames, rewards: "보상 파일", stats: "기본 스탯", stat: "대상 스탯", statBonus: "스탯 증감"
   };
   const revisions = new Map();

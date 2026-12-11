@@ -127,7 +127,7 @@ def validate_record(root, path, key, value, previous, catalog):
     elif path == "data/items.json":
         if value["effect"]["type"] != previous["effect"]["type"]:
             raise ValueError("effect.type")
-        if value["effect"].get("amount", value["effect"].get("range", 0)) <= 0:
+        if value["effect"]["type"] != "trace" and value["effect"].get("amount", value["effect"].get("range", 0)) <= 0:
             raise ValueError("effect.amount / effect.range")
     elif path == "data/weapons.json":
         if not value["spread"] or any(type(angle) not in (int, float) for angle in value["spread"]):
@@ -203,6 +203,8 @@ def validate_record(root, path, key, value, previous, catalog):
                     continue
                 if weights is not None and "id" not in entry and "ids" not in entry:
                     continue
+            if kind == "item" and "id" not in entry and "ids" not in entry:
+                continue
             ids = entry.get("ids", [entry.get("id")])
             if not isinstance(ids, list) or not ids:
                 raise ValueError("pool.ids")

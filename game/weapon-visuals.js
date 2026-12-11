@@ -28,7 +28,7 @@ function drawWeaponProjectile(ctx, shell, reducedMotion) {
   ctx.shadowBlur = 8;
 
   if (fuse) {
-    const remaining = Math.max(0, (fuse.end - age) / spec.projectile.seconds);
+    const remaining = Math.max(0, (fuse.end - age) / Math.max(.01, spec.projectile?.seconds ?? fuse.end));
     ctx.lineWidth = 1.8;
     ctx.beginPath();
     ctx.arc(x, y, 10, -Math.PI / 2, (-.5 + remaining * 2) * Math.PI);

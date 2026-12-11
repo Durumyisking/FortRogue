@@ -25,6 +25,7 @@
     "effects": [{ "type": "shotRadiusMultiplier", "amount": 1.25 }]
   },
   "arc": {
+    "enabled": false,
     "name": "고각 연습", "description": "60° 이상 직격 반경 +35%",
     "rarity": "Common", "icon": "perk-arc", "lab": true,
     "effects": [{ "type": "directRadiusMultiplier", "minAngle": 60, "amount": 1.35 }]
@@ -95,21 +96,25 @@
     "effects": [{ "type": "shotDamageBonus", "amount": 10, "condition": {"maxTurn":1} }]
   },
   "SoftCharge": {
+    "enabled": false,
     "name": "저압 장약", "description": "45% 이하의 파워로 발사하면 피해 +9",
     "rarity": "Common", "lab": true,
     "effects": [{ "type": "shotDamageBonus", "amount": 9, "condition": {"maxPower":45} }]
   },
   "PressureFuse": {
+    "enabled": false,
     "name": "고압 신관", "description": "85% 이상의 파워로 발사하면 폭발 반경 +20%",
     "rarity": "Common", "lab": true,
     "effects": [{ "type": "shotRadiusMultiplier", "amount": 1.2, "condition": {"minPower":85} }]
   },
   "LandGrader": {
+    "enabled": false,
     "name": "지면 깎기", "description": "25° 이하로 발사하면 지형 파괴 범위 +36%",
     "rarity": "Common", "lab": true,
     "effects": [{ "type": "shotCarveMultiplier", "amount": 1.36, "condition": {"maxAngle":25} }]
   },
   "ArcFocus": {
+    "enabled": false,
     "name": "고각 초점", "description": "65° 이상으로 발사하면 직격 피해 +20%",
     "rarity": "Common", "lab": true,
     "effects": [{ "type": "directDamageMultiplier", "amount": 1.2, "condition": {"minAngle":65} }]
@@ -204,6 +209,7 @@
     ]
   },
   "EvenArc": {
+    "enabled": false,
     "name": "짝수 턴 고각술", "description": "짝수 턴에 55° 이상으로 쏘면 직격 피해 +42%",
     "rarity": "Rare", "lab": true,
     "effects": [{ "type": "directDamageMultiplier", "amount": 1.42, "condition": {"minAngle":55,"turnCycle":{"every":2,"remainder":0}} }]
@@ -233,6 +239,7 @@
     ]
   },
   "LowAngleDoctrine": {
+    "enabled": false,
     "name": "저각 교범", "description": "22° 이하로 쏘면 직격 피해 +38%, 포탄 중력 −10%",
     "rarity": "Rare", "lab": true,
     "effects": [
@@ -241,6 +248,7 @@
     ]
   },
   "ShellCalibration": {
+    "enabled": false,
     "name": "기본탄 정밀 교정", "description": "기본탄을 90% 이상 파워로 쏘면 직격 피해 +35%",
     "rarity": "Rare", "requiredWeaponId": "shell", "lab": true,
     "effects": [{ "type": "directDamageMultiplier", "amount": 1.35, "condition": {"minPower":90} }]
@@ -413,6 +421,7 @@
     ]
   },
   "SubsurfaceDoctrine": {
+    "enabled": false,
     "name": "지하 사격 교리", "description": "일반 단발을 45° 이하로 쏘면 땅속으로 파고들어 폭발하고 지형 파괴 범위 +50%",
     "rarity": "Legendary", "lab": true,
     "effects": [
@@ -454,6 +463,7 @@
     ]
   },
   "CrownedArc": {
+    "enabled": false,
     "name": "정점 왕관", "description": "일반 단발을 60° 이상·파워 85% 이상으로 쏘면 정점에서 자탄 3발로 분열",
     "rarity": "Legendary", "lab": true,
     "effects": [{ "type": "projectile", "projectile": {"type":"splitAtApex","offsets":[-115,0,115],"verticalSpeed":28,"damageMultiplier":0.65,"radiusMultiplier":0.74}, "condition": {"plainShell":true,"minAngle":60,"minPower":85} }]
@@ -467,5 +477,1197 @@
       { "type": "shotRadiusMultiplier", "amount": 1.45, "condition": {"minTurn":4} },
       { "type": "speedMultiplier", "amount": 1.1, "condition": {"minTurn":4} }
     ]
+  },
+  "ordnance-001-t3": {
+    "name": "기본탄 · 작약 보강 2", "description": "포탄 피해 +14, 폭발 반경 +24%", "rarity": "Epic",
+    "requiredWeaponId": "shell", "effects": [{"type": "shotDamageBonus", "amount": 14},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-001-t4": {
+    "name": "기본탄 · 작약 보강 3", "description": "포탄 피해 +17, 폭발 반경 +28%", "rarity": "Legendary",
+    "requiredWeaponId": "shell", "effects": [{"type": "shotDamageBonus", "amount": 17},{"type": "shotRadiusMultiplier", "amount": 1.28}]
+  },
+  "ordnance-002-t2": {
+    "name": "산개탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "scatter", "effects": [{"type": "addSpread", "offsets": [-11,11]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-002-t3": {
+    "name": "산개탄 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "scatter", "effects": [{"type": "addSpread", "offsets": [-14,14]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-003-t3": {
+    "name": "물수제비 · 탄성 보강 2", "description": "지형 반사 +2회", "rarity": "Epic",
+    "requiredWeaponId": "skipshot", "effects": [{"type": "bounceContactsBonus", "amount": 2}]
+  },
+  "ordnance-003-t4": {
+    "name": "물수제비 · 탄성 보강 3", "description": "지형 반사 +2회", "rarity": "Legendary",
+    "requiredWeaponId": "skipshot", "effects": [{"type": "bounceContactsBonus", "amount": 2}]
+  },
+  "ordnance-004-t3": {
+    "name": "나선굴착탄 · 굴착 보강 2", "description": "굴착 깊이 +36, 지형 파괴 범위 증가", "rarity": "Epic",
+    "requiredWeaponId": "drill", "effects": [{"type": "drillDepthBonus", "amount": 36},{"type": "shotCarveMultiplier", "amount": 1.24}]
+  },
+  "ordnance-005-t2": {
+    "name": "박자 수류탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-005", "effects": [{"type": "addSpread", "offsets": [-5,5]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-005-t3": {
+    "name": "박자 수류탄 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-005", "effects": [{"type": "addSpread", "offsets": [-8,8]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-005-t4": {
+    "name": "박자 수류탄 · 추가 탄열 3", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-005", "effects": [{"type": "addSpread", "offsets": [-11,11]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-006-t2": {
+    "name": "물줄기 포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-006", "effects": [{"type": "addSpread", "offsets": [-8.075,8.075]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-006-t3": {
+    "name": "물줄기 포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-006", "effects": [{"type": "addSpread", "offsets": [-11.075,11.075]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-006-t4": {
+    "name": "물줄기 포 · 추가 탄열 3", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-006", "effects": [{"type": "addSpread", "offsets": [-14.075,14.075]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-007-t2": {
+    "name": "불씨 분사포 · 잔불 보강 1", "description": "화염 지속 +1턴, 폭발 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-007", "effects": [{"type": "burnDuration", "amount": 1},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-007-t3": {
+    "name": "불씨 분사포 · 잔불 보강 2", "description": "화염 지속 +1턴, 폭발 범위 증가", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-007", "effects": [{"type": "burnDuration", "amount": 1},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-008-t3": {
+    "name": "경사탄 · 구동 보강 2", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Epic",
+    "requiredWeaponId": "creeper", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-009-t2": {
+    "name": "역류 바퀴탄 · 구동 보강 1", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-009", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-009-t3": {
+    "name": "역류 바퀴탄 · 구동 보강 2", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-009", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-010-t2": {
+    "name": "천정 파열탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "airburst", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-010-t3": {
+    "name": "천정 파열탄 · 후속탄 편성 2", "description": "후속탄 +2발", "rarity": "Epic",
+    "requiredWeaponId": "airburst", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-010-t4": {
+    "name": "천정 파열탄 · 후속탄 편성 3", "description": "후속탄 +4발", "rarity": "Legendary",
+    "requiredWeaponId": "airburst", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-011-t2": {
+    "name": "화톳불탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "cluster", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-011-t3": {
+    "name": "화톳불탄 · 후속탄 편성 2", "description": "후속탄 +2발", "rarity": "Epic",
+    "requiredWeaponId": "cluster", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-011-t4": {
+    "name": "화톳불탄 · 후속탄 편성 3", "description": "후속탄 +4발", "rarity": "Legendary",
+    "requiredWeaponId": "cluster", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-012-t2": {
+    "name": "섬광 조각탄 · 후속 타격 1", "description": "후속 공격 +3회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-012", "effects": [{"type": "actionBonus", "field": "count", "amount": 3}]
+  },
+  "ordnance-012-t3": {
+    "name": "섬광 조각탄 · 후속 타격 2", "description": "후속 공격 +4회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-012", "effects": [{"type": "actionBonus", "field": "count", "amount": 4}]
+  },
+  "ordnance-013-t2": {
+    "name": "백침탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "needle", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-013-t3": {
+    "name": "백침탄 · 작약 보강 2", "description": "포탄 피해 +14, 폭발 반경 +24%", "rarity": "Epic",
+    "requiredWeaponId": "needle", "effects": [{"type": "shotDamageBonus", "amount": 14},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-014-t2": {
+    "name": "가시 주머니 · 후속탄 편성 1", "description": "후속탄 +5발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-014", "effects": [{"type": "extraChildren", "amount": 5}]
+  },
+  "ordnance-015-t2": {
+    "name": "성토 폭탄 · 성토 보강 1", "description": "지형 생성 반경 +11, 높이 +12", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-015", "effects": [{"type": "projectileBonus", "field": "radius", "amount": 11},{"type": "projectileBonus", "field": "height", "amount": 12}]
+  },
+  "ordnance-016-t2": {
+    "name": "함몰 폭약 · 굴착 보강 1", "description": "굴착 깊이 +24, 지형 파괴 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-016", "effects": [{"type": "drillDepthBonus", "amount": 24},{"type": "shotCarveMultiplier", "amount": 1.2}]
+  },
+  "ordnance-016-t3": {
+    "name": "함몰 폭약 · 굴착 보강 2", "description": "굴착 깊이 +36, 지형 파괴 범위 증가", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-016", "effects": [{"type": "drillDepthBonus", "amount": 36},{"type": "shotCarveMultiplier", "amount": 1.24}]
+  },
+  "ordnance-017-t2": {
+    "name": "속사 원통포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-017", "effects": [{"type": "addSpread", "offsets": [-5,5]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-017-t3": {
+    "name": "속사 원통포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-017", "effects": [{"type": "addSpread", "offsets": [-8,8]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-017-t4": {
+    "name": "속사 원통포 · 추가 탄열 3", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-017", "effects": [{"type": "addSpread", "offsets": [-11,11]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-018-t2": {
+    "name": "지하 돌파탄 · 굴착 보강 1", "description": "굴착 깊이 +24, 지형 파괴 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-018", "effects": [{"type": "drillDepthBonus", "amount": 24},{"type": "shotCarveMultiplier", "amount": 1.2}]
+  },
+  "ordnance-018-t3": {
+    "name": "지하 돌파탄 · 굴착 보강 2", "description": "굴착 깊이 +36, 지형 파괴 범위 증가", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-018", "effects": [{"type": "drillDepthBonus", "amount": 36},{"type": "shotCarveMultiplier", "amount": 1.24}]
+  },
+  "ordnance-019-t2": {
+    "name": "지평 파쇄기 · 후속 타격 1", "description": "후속 공격 +3회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-019", "effects": [{"type": "actionBonus", "field": "count", "amount": 3}]
+  },
+  "ordnance-020-t2": {
+    "name": "낙뢰 표지탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "thunderhead", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-020-t3": {
+    "name": "낙뢰 표지탄 · 후속탄 편성 2", "description": "후속탄 +3발", "rarity": "Epic",
+    "requiredWeaponId": "thunderhead", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-020-t4": {
+    "name": "낙뢰 표지탄 · 후속탄 편성 3", "description": "후속탄 +4발", "rarity": "Legendary",
+    "requiredWeaponId": "thunderhead", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-021-t2": {
+    "name": "꽃잎 충격탄 · 후속 타격 1", "description": "후속 공격 +6회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-021", "effects": [{"type": "actionBonus", "field": "count", "amount": 6}]
+  },
+  "ordnance-022-t2": {
+    "name": "물비늘 주머니 · 후속탄 편성 1", "description": "후속탄 +3발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-022", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-022-t3": {
+    "name": "물비늘 주머니 · 후속탄 편성 2", "description": "후속탄 +4발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-022", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-023-t2": {
+    "name": "전단파탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "quake", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-024-t2": {
+    "name": "이중 궤적탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-024", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-024-t3": {
+    "name": "이중 궤적탄 · 후속탄 편성 2", "description": "후속탄 +2발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-024", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-025-t2": {
+    "name": "연쇄 지렁이탄 · 후속 타격 1", "description": "후속 공격 +3회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-025", "effects": [{"type": "actionBonus", "field": "count", "amount": 3}]
+  },
+  "ordnance-025-t3": {
+    "name": "연쇄 지렁이탄 · 후속 타격 2", "description": "후속 공격 +4회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-025", "effects": [{"type": "actionBonus", "field": "count", "amount": 4}]
+  },
+  "ordnance-026-t2": {
+    "name": "지층 지퍼탄 · 굴착 보강 1", "description": "굴착 깊이 +24, 지형 파괴 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-026", "effects": [{"type": "drillDepthBonus", "amount": 24},{"type": "shotCarveMultiplier", "amount": 1.2}]
+  },
+  "ordnance-027-t2": {
+    "name": "도약 파쇄탄 · 탄성 보강 1", "description": "지형 반사 +3회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-027", "effects": [{"type": "bounceContactsBonus", "amount": 3}]
+  },
+  "ordnance-027-t3": {
+    "name": "도약 파쇄탄 · 탄성 보강 2", "description": "지형 반사 +3회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-027", "effects": [{"type": "bounceContactsBonus", "amount": 3}]
+  },
+  "ordnance-028-t2": {
+    "name": "삼연 직사포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-028", "effects": [{"type": "addSpread", "offsets": [-5,5]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-028-t3": {
+    "name": "삼연 직사포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-028", "effects": [{"type": "addSpread", "offsets": [-8,8]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-030-t2": {
+    "name": "각면탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-030", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-030-t3": {
+    "name": "각면탄 · 작약 보강 2", "description": "포탄 피해 +14, 폭발 반경 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-030", "effects": [{"type": "shotDamageBonus", "amount": 14},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-030-t4": {
+    "name": "각면탄 · 작약 보강 3", "description": "포탄 피해 +17, 폭발 반경 +28%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-030", "effects": [{"type": "shotDamageBonus", "amount": 17},{"type": "shotRadiusMultiplier", "amount": 1.28}]
+  },
+  "ordnance-031-t3": {
+    "name": "토벽탄 · 성토 보강 2", "description": "지형 생성 반경 +14, 높이 +18", "rarity": "Epic",
+    "requiredWeaponId": "bulwark", "effects": [{"type": "projectileBonus", "field": "radius", "amount": 14},{"type": "projectileBonus", "field": "height", "amount": 18}]
+  },
+  "ordnance-032-t2": {
+    "name": "정전기 연결탄 · 후속 타격 1", "description": "후속 공격 +1회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-032", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-032-t3": {
+    "name": "정전기 연결탄 · 후속 타격 2", "description": "후속 공격 +2회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-032", "effects": [{"type": "actionBonus", "field": "count", "amount": 2}]
+  },
+  "ordnance-033-t2": {
+    "name": "두더지 포탄 · 굴착 보강 1", "description": "굴착 깊이 +24, 지형 파괴 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-033", "effects": [{"type": "drillDepthBonus", "amount": 24},{"type": "shotCarveMultiplier", "amount": 1.2}]
+  },
+  "ordnance-034-t2": {
+    "name": "계단 연사포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-034", "effects": [{"type": "addSpread", "offsets": [-6.25,6.25]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-034-t3": {
+    "name": "계단 연사포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-034", "effects": [{"type": "addSpread", "offsets": [-9.25,9.25]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-034-t4": {
+    "name": "계단 연사포 · 추가 탄열 3", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-034", "effects": [{"type": "addSpread", "offsets": [-12.25,12.25]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-035-t2": {
+    "name": "부유 공진구 · 기폭 개선 1", "description": "기폭 대기 단축, 폭발 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-035", "effects": [{"type": "delayMultiplier", "amount": 0.83},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-036-t2": {
+    "name": "공명 고리탄 · 후속 타격 1", "description": "후속 공격 +1회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-036", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-036-t3": {
+    "name": "공명 고리탄 · 후속 타격 2", "description": "후속 공격 +1회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-036", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-037-t2": {
+    "name": "위상 빗살 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-037", "effects": [{"type": "addSpread", "offsets": [-21,21]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-038-t2": {
+    "name": "회전 위성탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-038", "effects": [{"type": "addSpread", "offsets": [-7.5,7.5]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-039-t2": {
+    "name": "메아리 분수탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-039", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-039-t3": {
+    "name": "메아리 분수탄 · 후속탄 편성 2", "description": "후속탄 +4발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-039", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-040-t2": {
+    "name": "근접 쐐기 · 직사 보강 1", "description": "사거리 +86, 직격 피해 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-040", "effects": [{"type": "actionBonus", "field": "range", "amount": 86},{"type": "directDamageMultiplier", "amount": 1.2}]
+  },
+  "ordnance-040-t3": {
+    "name": "근접 쐐기 · 직사 보강 2", "description": "사거리 +129, 직격 피해 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-040", "effects": [{"type": "actionBonus", "field": "range", "amount": 129},{"type": "directDamageMultiplier", "amount": 1.24}]
+  },
+  "ordnance-041-t2": {
+    "name": "낙뢰 신호탄 · 후속 타격 1", "description": "후속 공격 +1회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-041", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-042-t2": {
+    "name": "엇갈림 포대 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-042", "effects": [{"type": "addSpread", "offsets": [-12,12]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-043-t2": {
+    "name": "가시 분출탄 · 후속탄 편성 1", "description": "후속탄 +3발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-043", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-044-t2": {
+    "name": "회전 섬광구 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-044", "effects": [{"type": "addSpread", "offsets": [-14.25,14.25]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-045-t2": {
+    "name": "되돌이 날탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-045", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-046-t2": {
+    "name": "뜀물 무리탄 · 후속탄 편성 1", "description": "후속탄 +3발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-046", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-046-t3": {
+    "name": "뜀물 무리탄 · 후속탄 편성 2", "description": "후속탄 +5발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-046", "effects": [{"type": "extraChildren", "amount": 5}]
+  },
+  "ordnance-047-t2": {
+    "name": "쌍분수탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-047", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-049-t2": {
+    "name": "야광 파열탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-049", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-049-t3": {
+    "name": "야광 파열탄 · 후속탄 편성 2", "description": "후속탄 +2발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-049", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-050-t2": {
+    "name": "파도 방울 · 탄성 보강 1", "description": "지형 반사 +2회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-050", "effects": [{"type": "bounceContactsBonus", "amount": 2}]
+  },
+  "ordnance-050-t3": {
+    "name": "파도 방울 · 탄성 보강 2", "description": "지형 반사 +3회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-050", "effects": [{"type": "bounceContactsBonus", "amount": 3}]
+  },
+  "ordnance-051-t2": {
+    "name": "끌림 자석탄 · 역장 보강 1", "description": "탱크 이동 거리와 효과 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-051", "effects": [{"type": "actionBonus", "field": "force", "amount": 32},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-052-t2": {
+    "name": "고속 관통살 · 직사 보강 1", "description": "사거리 +86, 직격 피해 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-052", "effects": [{"type": "actionBonus", "field": "range", "amount": 86},{"type": "directDamageMultiplier", "amount": 1.2}]
+  },
+  "ordnance-052-t3": {
+    "name": "고속 관통살 · 직사 보강 2", "description": "사거리 +129, 직격 피해 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-052", "effects": [{"type": "actionBonus", "field": "range", "amount": 129},{"type": "directDamageMultiplier", "amount": 1.24}]
+  },
+  "ordnance-053-t2": {
+    "name": "수직 천공기 · 굴착 보강 1", "description": "굴착 깊이 +24, 지형 파괴 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-053", "effects": [{"type": "drillDepthBonus", "amount": 24},{"type": "shotCarveMultiplier", "amount": 1.2}]
+  },
+  "ordnance-054-t2": {
+    "name": "모래 함정탄 · 굴착 보강 1", "description": "굴착 깊이 +24, 지형 파괴 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-054", "effects": [{"type": "drillDepthBonus", "amount": 24},{"type": "shotCarveMultiplier", "amount": 1.2}]
+  },
+  "ordnance-055-t2": {
+    "name": "치솟는 도약탄 · 탄성 보강 1", "description": "지형 반사 +2회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-055", "effects": [{"type": "bounceContactsBonus", "amount": 2}]
+  },
+  "ordnance-056-t2": {
+    "name": "요동탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-056", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-056-t3": {
+    "name": "요동탄 · 작약 보강 2", "description": "포탄 피해 +14, 폭발 반경 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-056", "effects": [{"type": "shotDamageBonus", "amount": 14},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-057-t2": {
+    "name": "낙하 주머니 · 후속탄 편성 1", "description": "후속탄 +5발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-057", "effects": [{"type": "extraChildren", "amount": 5}]
+  },
+  "ordnance-058-t2": {
+    "name": "가로 충격탄 · 후속 타격 1", "description": "후속 공격 +1회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-058", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-059-t2": {
+    "name": "추적 도약탄 · 탄성 보강 1", "description": "지형 반사 +1회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-059", "effects": [{"type": "bounceContactsBonus", "amount": 1}]
+  },
+  "ordnance-059-t3": {
+    "name": "추적 도약탄 · 탄성 보강 2", "description": "지형 반사 +1회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-059", "effects": [{"type": "bounceContactsBonus", "amount": 1}]
+  },
+  "ordnance-060-t2": {
+    "name": "세류 직사포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-060", "effects": [{"type": "addSpread", "offsets": [-9.75,9.75]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-060-t3": {
+    "name": "세류 직사포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-060", "effects": [{"type": "addSpread", "offsets": [-12.75,12.75]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-061-t2": {
+    "name": "쌍점착탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "sticky", "effects": [{"type": "addSpread", "offsets": [-8,8]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-062-t2": {
+    "name": "편대 진형탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-062", "effects": [{"type": "addSpread", "offsets": [-9,9]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-062-t3": {
+    "name": "편대 진형탄 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-062", "effects": [{"type": "addSpread", "offsets": [-12,12]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-062-t4": {
+    "name": "편대 진형탄 · 추가 탄열 3", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-062", "effects": [{"type": "addSpread", "offsets": [-15,15]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-063-t2": {
+    "name": "상공 빗방울탄 · 후속탄 편성 1", "description": "후속탄 +6발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-063", "effects": [{"type": "extraChildren", "amount": 6}]
+  },
+  "ordnance-064-t2": {
+    "name": "고무 다발탄 · 탄성 보강 1", "description": "지형 반사 +4회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-064", "effects": [{"type": "bounceContactsBonus", "amount": 4}]
+  },
+  "ordnance-064-t3": {
+    "name": "고무 다발탄 · 탄성 보강 2", "description": "지형 반사 +4회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-064", "effects": [{"type": "bounceContactsBonus", "amount": 4}]
+  },
+  "ordnance-065-t2": {
+    "name": "잔불 장막탄 · 잔불 보강 1", "description": "화염 지속 +1턴, 폭발 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-065", "effects": [{"type": "burnDuration", "amount": 1},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-065-t3": {
+    "name": "잔불 장막탄 · 잔불 보강 2", "description": "화염 지속 +1턴, 폭발 범위 증가", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-065", "effects": [{"type": "burnDuration", "amount": 1},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-066-t2": {
+    "name": "굴림 톱날 · 구동 보강 1", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-066", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-066-t3": {
+    "name": "굴림 톱날 · 구동 보강 2", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-066", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-067-t2": {
+    "name": "일광 수렴탄 · 역장 보강 1", "description": "탱크 이동 거리와 효과 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-067", "effects": [{"type": "actionBonus", "field": "force", "amount": 32},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-068-t2": {
+    "name": "동조산탄 · 후속탄 편성 1", "description": "후속탄 +4발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-068", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-070-t2": {
+    "name": "그림자 터널탄 · 굴착 보강 1", "description": "굴착 깊이 +24, 지형 파괴 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-070", "effects": [{"type": "drillDepthBonus", "amount": 24},{"type": "shotCarveMultiplier", "amount": 1.2}]
+  },
+  "ordnance-070-t3": {
+    "name": "그림자 터널탄 · 굴착 보강 2", "description": "굴착 깊이 +36, 지형 파괴 범위 증가", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-070", "effects": [{"type": "drillDepthBonus", "amount": 36},{"type": "shotCarveMultiplier", "amount": 1.24}]
+  },
+  "ordnance-071-t2": {
+    "name": "교차 파편탄 · 후속 타격 1", "description": "후속 공격 +4회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-071", "effects": [{"type": "actionBonus", "field": "count", "amount": 4}]
+  },
+  "ordnance-072-t2": {
+    "name": "종렬 융단탄 · 후속탄 편성 1", "description": "후속탄 +4발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-072", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-072-t3": {
+    "name": "종렬 융단탄 · 후속탄 편성 2", "description": "후속탄 +4발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-072", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-073-t2": {
+    "name": "해풍 투하정 · 후속 타격 1", "description": "후속 공격 +2회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-073", "effects": [{"type": "actionBonus", "field": "count", "amount": 2}]
+  },
+  "ordnance-073-t3": {
+    "name": "해풍 투하정 · 후속 타격 2", "description": "후속 공격 +3회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-073", "effects": [{"type": "actionBonus", "field": "count", "amount": 3}]
+  },
+  "ordnance-074-t2": {
+    "name": "파쇄 방사탄 · 후속탄 편성 1", "description": "후속탄 +6발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-074", "effects": [{"type": "extraChildren", "amount": 6}]
+  },
+  "ordnance-075-t2": {
+    "name": "저층 천공탄 · 굴착 보강 1", "description": "굴착 깊이 +24, 지형 파괴 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-075", "effects": [{"type": "drillDepthBonus", "amount": 24},{"type": "shotCarveMultiplier", "amount": 1.2}]
+  },
+  "ordnance-076-t2": {
+    "name": "박자 탄막포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-076", "effects": [{"type": "addSpread", "offsets": [-5.6,5.6]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-076-t3": {
+    "name": "박자 탄막포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-076", "effects": [{"type": "addSpread", "offsets": [-8.6,8.6]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-077-t2": {
+    "name": "압축 암석탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-077", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-078-t2": {
+    "name": "탄성 지뢰공 · 탄성 보강 1", "description": "지형 반사 +4회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-078", "effects": [{"type": "bounceContactsBonus", "amount": 4}]
+  },
+  "ordnance-079-t2": {
+    "name": "수렴 보조탄 · 후속탄 편성 1", "description": "후속탄 +4발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-079", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-080-t2": {
+    "name": "낙하 충돌추 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-080", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-080-t3": {
+    "name": "낙하 충돌추 · 작약 보강 2", "description": "포탄 피해 +14, 폭발 반경 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-080", "effects": [{"type": "shotDamageBonus", "amount": 14},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-080-t4": {
+    "name": "낙하 충돌추 · 작약 보강 3", "description": "포탄 피해 +17, 폭발 반경 +28%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-080", "effects": [{"type": "shotDamageBonus", "amount": 17},{"type": "shotRadiusMultiplier", "amount": 1.28}]
+  },
+  "ordnance-081-t2": {
+    "name": "운석 부채탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-081", "effects": [{"type": "addSpread", "offsets": [-12,12]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-081-t3": {
+    "name": "운석 부채탄 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-081", "effects": [{"type": "addSpread", "offsets": [-15,15]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-082-t2": {
+    "name": "거미줄 표식탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-082", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-082-t3": {
+    "name": "거미줄 표식탄 · 후속탄 편성 2", "description": "후속탄 +2발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-082", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-082-t4": {
+    "name": "거미줄 표식탄 · 후속탄 편성 3", "description": "후속탄 +4발", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-082", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-083-t2": {
+    "name": "물결 지하포 · 굴착 보강 1", "description": "굴착 깊이 +24, 지형 파괴 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-083", "effects": [{"type": "drillDepthBonus", "amount": 24},{"type": "shotCarveMultiplier", "amount": 1.2}]
+  },
+  "ordnance-084-t2": {
+    "name": "삼각 연사포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-084", "effects": [{"type": "addSpread", "offsets": [-6,6]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-084-t3": {
+    "name": "삼각 연사포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-084", "effects": [{"type": "addSpread", "offsets": [-9,9]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-085-t2": {
+    "name": "행운 꽃잎탄 · 후속 타격 1", "description": "후속 공격 +1회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-085", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-086-t2": {
+    "name": "지연 입체탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-086", "effects": [{"type": "addSpread", "offsets": [-5,5]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-086-t3": {
+    "name": "지연 입체탄 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-086", "effects": [{"type": "addSpread", "offsets": [-8,8]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-087-t2": {
+    "name": "눈가루 도약탄 · 탄성 보강 1", "description": "지형 반사 +4회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-087", "effects": [{"type": "bounceContactsBonus", "amount": 4}]
+  },
+  "ordnance-088-t2": {
+    "name": "선회 표지탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-088", "effects": [{"type": "addSpread", "offsets": [-7.5,7.5]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-088-t3": {
+    "name": "선회 표지탄 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-088", "effects": [{"type": "addSpread", "offsets": [-10.5,10.5]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-089-t2": {
+    "name": "상공 지원기 · 후속 타격 1", "description": "후속 공격 +3회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-089", "effects": [{"type": "actionBonus", "field": "count", "amount": 3}]
+  },
+  "ordnance-090-t2": {
+    "name": "반사 포격신호 · 후속탄 편성 1", "description": "후속탄 +3발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-090", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-090-t3": {
+    "name": "반사 포격신호 · 후속탄 편성 2", "description": "후속탄 +3발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-090", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-091-t2": {
+    "name": "항성 연사포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-091", "effects": [{"type": "addSpread", "offsets": [-5.6,5.6]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-092-t2": {
+    "name": "벌무리 포탄 · 후속탄 편성 1", "description": "후속탄 +5발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-092", "effects": [{"type": "extraChildren", "amount": 5}]
+  },
+  "ordnance-092-t3": {
+    "name": "벌무리 포탄 · 후속탄 편성 2", "description": "후속탄 +6발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-092", "effects": [{"type": "extraChildren", "amount": 6}]
+  },
+  "ordnance-093-t2": {
+    "name": "쌍륜 압박탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-093", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-094-t2": {
+    "name": "세로 절단탄 · 후속탄 편성 1", "description": "후속탄 +1발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-094", "effects": [{"type": "extraChildren", "amount": 1}]
+  },
+  "ordnance-095-t2": {
+    "name": "압축 에너지포 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-095", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-096-t2": {
+    "name": "궤도 열차탄 · 구동 보강 1", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-096", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-097-t2": {
+    "name": "소형 포대탄 · 후속 타격 1", "description": "후속 공격 +4회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-097", "effects": [{"type": "actionBonus", "field": "count", "amount": 4}]
+  },
+  "ordnance-098-t2": {
+    "name": "근접 낙하정 · 후속 타격 1", "description": "후속 공격 +3회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-098", "effects": [{"type": "actionBonus", "field": "count", "amount": 3}]
+  },
+  "ordnance-099-t2": {
+    "name": "중핵 폭탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-099", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-100-t2": {
+    "name": "중력 우물탄 · 역장 보강 1", "description": "탱크 이동 거리와 효과 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-100", "effects": [{"type": "actionBonus", "field": "force", "amount": 32},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-101-t2": {
+    "name": "반사판 포탄 · 방패 확장", "description": "설치되는 반사판의 폭 +32", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-101", "effects": [{"type": "actionBonus", "field": "range", "amount": 32}]
+  },
+  "ordnance-101-t3": {
+    "name": "반사판 포탄 · 파동 방패", "description": "설치되는 반사판의 폭 +45, 포탄 폭발 반경 +20%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-101", "effects": [{"type": "actionBonus", "field": "range", "amount": 45}, {"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-102-t2": {
+    "name": "연쇄 파쇄탄 · 후속탄 편성 1", "description": "후속탄 +6발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-102", "effects": [{"type": "extraChildren", "amount": 6}]
+  },
+  "ordnance-103-t2": {
+    "name": "유도탄 · 추적 편대", "description": "유도탄 양옆에 2발 추가, 발당 피해 −24%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-103", "effects": [{"type": "addSpread", "offsets": [-8,8]},{"type": "shotDamageMultiplier", "amount": 0.76}]
+  },
+  "ordnance-104-t2": {
+    "name": "교란 섬광탄 · 교란 보강 1", "description": "교란 지속 +1턴, 폭발 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-104", "effects": [{"type": "actionBonus", "field": "turns", "amount": 1},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-104-t3": {
+    "name": "교란 섬광탄 · 교란 보강 2", "description": "교란 지속 +1턴, 폭발 범위 증가", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-104", "effects": [{"type": "actionBonus", "field": "turns", "amount": 1},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-105-t2": {
+    "name": "유도 연발탄 · 추적 보강 1", "description": "유도력과 직격 피해 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-105", "effects": [{"type": "actionBonus", "field": "force", "amount": 0.78},{"type": "directDamageMultiplier", "amount": 1.2}]
+  },
+  "ordnance-105-t3": {
+    "name": "유도 연발탄 · 추적 보강 2", "description": "유도력과 직격 피해 증가", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-105", "effects": [{"type": "actionBonus", "field": "force", "amount": 1.17},{"type": "directDamageMultiplier", "amount": 1.24}]
+  },
+  "ordnance-106-t2": {
+    "name": "오각 파편탄 · 후속 타격 1", "description": "후속 공격 +5회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-106", "effects": [{"type": "actionBonus", "field": "count", "amount": 5}]
+  },
+  "ordnance-107-t2": {
+    "name": "탐지 파동탄 · 후속 타격 1", "description": "후속 공격 +1회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-107", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-107-t3": {
+    "name": "탐지 파동탄 · 후속 타격 2", "description": "후속 공격 +1회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-107", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-108-t2": {
+    "name": "직선 광선포 · 직사 보강 1", "description": "사거리 +86, 직격 피해 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-108", "effects": [{"type": "actionBonus", "field": "range", "amount": 86},{"type": "directDamageMultiplier", "amount": 1.2}]
+  },
+  "ordnance-108-t3": {
+    "name": "직선 광선포 · 직사 보강 2", "description": "사거리 +129, 직격 피해 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-108", "effects": [{"type": "actionBonus", "field": "range", "amount": 129},{"type": "directDamageMultiplier", "amount": 1.24}]
+  },
+  "ordnance-108-t4": {
+    "name": "직선 광선포 · 직사 보강 3", "description": "사거리 +172, 직격 피해 +28%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-108", "effects": [{"type": "actionBonus", "field": "range", "amount": 172},{"type": "directDamageMultiplier", "amount": 1.28}]
+  },
+  "ordnance-109-t2": {
+    "name": "부채 파동탄 · 후속 타격 1", "description": "후속 공격 +1회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-109", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-109-t3": {
+    "name": "부채 파동탄 · 후속 타격 2", "description": "후속 공격 +2회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-109", "effects": [{"type": "actionBonus", "field": "count", "amount": 2}]
+  },
+  "ordnance-110-t2": {
+    "name": "부식성 낙우탄 · 후속탄 편성 1", "description": "후속탄 +6발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-110", "effects": [{"type": "extraChildren", "amount": 6}]
+  },
+  "ordnance-111-t2": {
+    "name": "방사 꽃잎탄 · 후속 타격 1", "description": "후속 공격 +4회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-111", "effects": [{"type": "actionBonus", "field": "count", "amount": 4}]
+  },
+  "ordnance-112-t2": {
+    "name": "전격 결속탄 · 후속 타격 1", "description": "후속 공격 +2회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-112", "effects": [{"type": "actionBonus", "field": "count", "amount": 2}]
+  },
+  "ordnance-113-t2": {
+    "name": "곡선 분사포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-113", "effects": [{"type": "addSpread", "offsets": [-5.175,5.175]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-113-t3": {
+    "name": "곡선 분사포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-113", "effects": [{"type": "addSpread", "offsets": [-8.175,8.175]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-114-t2": {
+    "name": "변동 화약탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-114", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-114-t3": {
+    "name": "변동 화약탄 · 작약 보강 2", "description": "포탄 피해 +14, 폭발 반경 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-114", "effects": [{"type": "shotDamageBonus", "amount": 14},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-114-t4": {
+    "name": "변동 화약탄 · 작약 보강 3", "description": "포탄 피해 +17, 폭발 반경 +28%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-114", "effects": [{"type": "shotDamageBonus", "amount": 17},{"type": "shotRadiusMultiplier", "amount": 1.28}]
+  },
+  "ordnance-115-t2": {
+    "name": "급강하 선회탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-115", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-116-t2": {
+    "name": "보조 포대탄 · 후속 타격 1", "description": "후속 공격 +2회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-116", "effects": [{"type": "actionBonus", "field": "count", "amount": 2}]
+  },
+  "ordnance-116-t3": {
+    "name": "보조 포대탄 · 후속 타격 2", "description": "후속 공격 +2회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-116", "effects": [{"type": "actionBonus", "field": "count", "amount": 2}]
+  },
+  "ordnance-117-t2": {
+    "name": "돌출 분출탄 · 후속탄 편성 1", "description": "후속탄 +4발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-117", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-118-t2": {
+    "name": "전위 폭탄 · 역장 보강 1", "description": "탱크 이동 거리와 효과 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-118", "effects": [{"type": "actionBonus", "field": "force", "amount": 32},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-119-t2": {
+    "name": "내파 압축탄 · 역장 보강 1", "description": "탱크 이동 거리와 효과 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-119", "effects": [{"type": "actionBonus", "field": "force", "amount": 32},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-120-t2": {
+    "name": "바위 도약탄 · 탄성 보강 1", "description": "지형 반사 +2회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-120", "effects": [{"type": "bounceContactsBonus", "amount": 2}]
+  },
+  "ordnance-120-t3": {
+    "name": "바위 도약탄 · 탄성 보강 2", "description": "지형 반사 +2회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-120", "effects": [{"type": "bounceContactsBonus", "amount": 2}]
+  },
+  "ordnance-121-t2": {
+    "name": "야행 무리탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-121", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-121-t3": {
+    "name": "야행 무리탄 · 후속탄 편성 2", "description": "후속탄 +2발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-121", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-121-t4": {
+    "name": "야행 무리탄 · 후속탄 편성 3", "description": "후속탄 +3발", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-121", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-122-t2": {
+    "name": "유령 붕괴탄 · 역장 보강 1", "description": "탱크 이동 거리와 효과 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-122", "effects": [{"type": "actionBonus", "field": "force", "amount": 32},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-123-t2": {
+    "name": "잔상 점멸탄 · 후속 타격 1", "description": "후속 공격 +6회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-123", "effects": [{"type": "actionBonus", "field": "count", "amount": 6}]
+  },
+  "ordnance-123-t3": {
+    "name": "잔상 점멸탄 · 후속 타격 2", "description": "후속 공격 +6회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-123", "effects": [{"type": "actionBonus", "field": "count", "amount": 6}]
+  },
+  "ordnance-124-t2": {
+    "name": "새싹 폭약 · 후속탄 편성 1", "description": "후속탄 +5발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-124", "effects": [{"type": "extraChildren", "amount": 5}]
+  },
+  "ordnance-125-t2": {
+    "name": "모서리 분열탄 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-125", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-125-t3": {
+    "name": "모서리 분열탄 · 후속탄 편성 2", "description": "후속탄 +2발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-125", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-126-t2": {
+    "name": "다중 파열통 · 후속 타격 1", "description": "후속 공격 +2회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-126", "effects": [{"type": "actionBonus", "field": "count", "amount": 2}]
+  },
+  "ordnance-126-t3": {
+    "name": "다중 파열통 · 후속 타격 2", "description": "후속 공격 +2회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-126", "effects": [{"type": "actionBonus", "field": "count", "amount": 2}]
+  },
+  "ordnance-127-t2": {
+    "name": "궤도 기둥탄 · 후속탄 편성 1", "description": "후속탄 +1발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-127", "effects": [{"type": "extraChildren", "amount": 1}]
+  },
+  "ordnance-128-t2": {
+    "name": "갈래 불꽃탄 · 후속탄 편성 1", "description": "후속탄 +5발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-128", "effects": [{"type": "extraChildren", "amount": 5}]
+  },
+  "ordnance-128-t3": {
+    "name": "갈래 불꽃탄 · 후속탄 편성 2", "description": "후속탄 +5발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-128", "effects": [{"type": "extraChildren", "amount": 5}]
+  },
+  "ordnance-129-t2": {
+    "name": "지표 전류탄 · 구동 보강 1", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-129", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-130-t2": {
+    "name": "용솟음 포탄 · 후속탄 편성 1", "description": "후속탄 +4발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-130", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-130-t3": {
+    "name": "용솟음 포탄 · 후속탄 편성 2", "description": "후속탄 +6발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-130", "effects": [{"type": "extraChildren", "amount": 6}]
+  },
+  "ordnance-131-t2": {
+    "name": "지형 평탄탄 · 성토 보강 1", "description": "지형 생성 반경 +11, 높이 +12", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-131", "effects": [{"type": "projectileBonus", "field": "radius", "amount": 11},{"type": "projectileBonus", "field": "height", "amount": 12}]
+  },
+  "ordnance-131-t3": {
+    "name": "지형 평탄탄 · 성토 보강 2", "description": "지형 생성 반경 +14, 높이 +18", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-131", "effects": [{"type": "projectileBonus", "field": "radius", "amount": 14},{"type": "projectileBonus", "field": "height", "amount": 18}]
+  },
+  "ordnance-132-t2": {
+    "name": "날개 부채탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-132", "effects": [{"type": "addSpread", "offsets": [-9,9]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-132-t3": {
+    "name": "날개 부채탄 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-132", "effects": [{"type": "addSpread", "offsets": [-12,12]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-133-t2": {
+    "name": "선회 편대탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-133", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-133-t3": {
+    "name": "선회 편대탄 · 작약 보강 2", "description": "포탄 피해 +14, 폭발 반경 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-133", "effects": [{"type": "shotDamageBonus", "amount": 14},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-134-t2": {
+    "name": "후추 연발포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-134", "effects": [{"type": "addSpread", "offsets": [-8.2,8.2]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-134-t3": {
+    "name": "후추 연발포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-134", "effects": [{"type": "addSpread", "offsets": [-11.2,11.2]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-134-t4": {
+    "name": "후추 연발포 · 추가 탄열 3", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Legendary",
+    "requiredWeaponId": "ordnance-134", "effects": [{"type": "addSpread", "offsets": [-14.2,14.2]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-135-t2": {
+    "name": "침지뢰탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-135", "effects": [{"type": "addSpread", "offsets": [-26.099999999999998,26.099999999999998]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-136-t2": {
+    "name": "길잡이 신호탄 · 후속탄 편성 1", "description": "후속탄 +6발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-136", "effects": [{"type": "extraChildren", "amount": 6}]
+  },
+  "ordnance-137-t2": {
+    "name": "팝콘 도약탄 · 탄성 보강 1", "description": "지형 반사 +4회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-137", "effects": [{"type": "bounceContactsBonus", "amount": 4}]
+  },
+  "ordnance-137-t3": {
+    "name": "팝콘 도약탄 · 탄성 보강 2", "description": "지형 반사 +5회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-137", "effects": [{"type": "bounceContactsBonus", "amount": 5}]
+  },
+  "ordnance-138-t2": {
+    "name": "저공 지원기 · 후속 타격 1", "description": "후속 공격 +4회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-138", "effects": [{"type": "actionBonus", "field": "count", "amount": 4}]
+  },
+  "ordnance-139-t2": {
+    "name": "단발 철포 · 직사 보강 1", "description": "사거리 +86, 직격 피해 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-139", "effects": [{"type": "actionBonus", "field": "range", "amount": 86},{"type": "directDamageMultiplier", "amount": 1.2}]
+  },
+  "ordnance-140-t2": {
+    "name": "골편 파쇄탄 · 후속탄 편성 1", "description": "후속탄 +3발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-140", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-141-t2": {
+    "name": "정밀 낙하탄 · 후속탄 편성 1", "description": "후속탄 +1발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-141", "effects": [{"type": "extraChildren", "amount": 1}]
+  },
+  "ordnance-142-t2": {
+    "name": "금속 더미탄 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-142", "effects": [{"type": "addSpread", "offsets": [-5,5]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-142-t3": {
+    "name": "금속 더미탄 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-142", "effects": [{"type": "addSpread", "offsets": [-8,8]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-143-t2": {
+    "name": "빛기둥 포격 · 후속탄 편성 1", "description": "후속탄 +2발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-143", "effects": [{"type": "extraChildren", "amount": 2}]
+  },
+  "ordnance-144-t2": {
+    "name": "은폐 쐐기 · 직사 보강 1", "description": "사거리 +86, 직격 피해 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-144", "effects": [{"type": "actionBonus", "field": "range", "amount": 86},{"type": "directDamageMultiplier", "amount": 1.2}]
+  },
+  "ordnance-144-t3": {
+    "name": "은폐 쐐기 · 직사 보강 2", "description": "사거리 +129, 직격 피해 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-144", "effects": [{"type": "actionBonus", "field": "range", "amount": 129},{"type": "directDamageMultiplier", "amount": 1.24}]
+  },
+  "ordnance-145-t2": {
+    "name": "전이 관문탄 · 관문 확장 1", "description": "관문 연결 거리 +70", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-145", "effects": [{"type": "actionBonus", "field": "range", "amount": 70}]
+  },
+  "ordnance-146-t2": {
+    "name": "무인 지원기 · 후속 타격 1", "description": "후속 공격 +3회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-146", "effects": [{"type": "actionBonus", "field": "count", "amount": 3}]
+  },
+  "ordnance-147-t2": {
+    "name": "분출 벽탄 · 성토 보강 1", "description": "지형 생성 반경 +11, 높이 +12", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-147", "effects": [{"type": "projectileBonus", "field": "radius", "amount": 11},{"type": "projectileBonus", "field": "height", "amount": 12}]
+  },
+  "ordnance-148-t2": {
+    "name": "표창 산화탄 · 후속탄 편성 1", "description": "후속탄 +4발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-148", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-148-t3": {
+    "name": "표창 산화탄 · 후속탄 편성 2", "description": "후속탄 +4발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-148", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-149-t2": {
+    "name": "동시 파편탄 · 후속탄 편성 1", "description": "후속탄 +5발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-149", "effects": [{"type": "extraChildren", "amount": 5}]
+  },
+  "ordnance-150-t2": {
+    "name": "접선 방출탄 · 후속탄 편성 1", "description": "후속탄 +3발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-150", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-150-t3": {
+    "name": "접선 방출탄 · 후속탄 편성 2", "description": "후속탄 +3발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-150", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-151-t2": {
+    "name": "원격 낙하탄 · 후속탄 편성 1", "description": "후속탄 +4발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-151", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-152-t2": {
+    "name": "배회 무리탄 · 후속탄 편성 1", "description": "후속탄 +3발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-152", "effects": [{"type": "extraChildren", "amount": 3}]
+  },
+  "ordnance-153-t2": {
+    "name": "밤도깨비 폭탄 · 탄성 보강 1", "description": "지형 반사 +4회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-153", "effects": [{"type": "bounceContactsBonus", "amount": 4}]
+  },
+  "ordnance-154-t2": {
+    "name": "나선 비행탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-154", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-154-t3": {
+    "name": "나선 비행탄 · 작약 보강 2", "description": "포탄 피해 +14, 폭발 반경 +24%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-154", "effects": [{"type": "shotDamageBonus", "amount": 14},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "ordnance-155-t2": {
+    "name": "가시 연발포 · 추가 탄열 1", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-155", "effects": [{"type": "addSpread", "offsets": [-5.6,5.6]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-155-t3": {
+    "name": "가시 연발포 · 추가 탄열 2", "description": "양옆에 탄 2발 추가, 발당 피해 −13%", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-155", "effects": [{"type": "addSpread", "offsets": [-8.6,8.6]},{"type": "shotDamageMultiplier", "amount": 0.87}]
+  },
+  "ordnance-156-t2": {
+    "name": "변칙 곡사탄 · 작약 보강 1", "description": "포탄 피해 +11, 폭발 반경 +20%", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-156", "effects": [{"type": "shotDamageBonus", "amount": 11},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-157-t2": {
+    "name": "장거리 바퀴탄 · 구동 보강 1", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-157", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-158-t2": {
+    "name": "유독 이슬탄 · 후속탄 편성 1", "description": "후속탄 +4발", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-158", "effects": [{"type": "extraChildren", "amount": 4}]
+  },
+  "ordnance-158-t3": {
+    "name": "유독 이슬탄 · 후속탄 편성 2", "description": "후속탄 +6발", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-158", "effects": [{"type": "extraChildren", "amount": 6}]
+  },
+  "ordnance-161-t2": {
+    "name": "자가 회복 파동 · 회복장 보강 1", "description": "회복량과 회복 적용 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-161", "effects": [{"type": "actionBonus", "field": "amount", "amount": 9},{"type": "actionBonus", "field": "range", "amount": 62}]
+  },
+  "ordnance-161-t3": {
+    "name": "자가 회복 파동 · 회복장 보강 2", "description": "회복량과 회복 적용 범위 증가", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-161", "effects": [{"type": "actionBonus", "field": "amount", "amount": 10},{"type": "actionBonus", "field": "range", "amount": 93}]
+  },
+  "ordnance-162-t2": {
+    "name": "배회 지뢰탄 · 구동 보강 1", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-162", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-162-t3": {
+    "name": "배회 지뢰탄 · 구동 보강 2", "description": "굴림 지속 +0.6초, 굴림 속도 +22", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-162", "effects": [{"type": "projectileBonus", "field": "seconds", "amount": 0.6},{"type": "projectileBonus", "field": "speed", "amount": 22}]
+  },
+  "ordnance-163-t2": {
+    "name": "그늘 직사포 · 후속 타격 1", "description": "후속 공격 +1회", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-163", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-163-t3": {
+    "name": "그늘 직사포 · 후속 타격 2", "description": "후속 공격 +1회", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-163", "effects": [{"type": "actionBonus", "field": "count", "amount": 1}]
+  },
+  "ordnance-164-t2": {
+    "name": "흡혈 파동탄 · 흡수 보강 1", "description": "흡혈 +12%p", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-164", "effects": [{"type": "lifeSteal", "amount": 0.12}]
+  },
+  "ordnance-164-t3": {
+    "name": "흡혈 파동탄 · 흡수 보강 2", "description": "흡혈 +18%p", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-164", "effects": [{"type": "lifeSteal", "amount": 0.18}]
+  },
+  "ordnance-165-t2": {
+    "name": "역조준 교란탄 · 교란 보강 1", "description": "교란 지속 +1턴, 폭발 범위 증가", "rarity": "Rare",
+    "requiredWeaponId": "ordnance-165", "effects": [{"type": "actionBonus", "field": "turns", "amount": 1},{"type": "shotRadiusMultiplier", "amount": 1.2}]
+  },
+  "ordnance-165-t3": {
+    "name": "역조준 교란탄 · 교란 보강 2", "description": "교란 지속 +1턴, 폭발 범위 증가", "rarity": "Epic",
+    "requiredWeaponId": "ordnance-165", "effects": [{"type": "actionBonus", "field": "turns", "amount": 1},{"type": "shotRadiusMultiplier", "amount": 1.24}]
+  },
+  "reinforced-armor": {
+    "name": "보강 장갑", "description": "최대 실드 +10",
+    "rarity": "Common", "effects": [{"type": "statBonus", "stat": "maxShield", "amount": 10}]
+  },
+  "recover-armor": {
+    "name": "복원 장갑", "description": "최대 실드 +6, 매 턴 실드 +2",
+    "rarity": "Rare", "effects": [{"type": "statBonus", "stat": "maxShield", "amount": 6},{"type": "statBonus", "stat": "shieldRegen", "amount": 2}]
+  },
+  "internal-care": {
+    "name": "내부 정비", "description": "턴 시작 체력 +2",
+    "rarity": "Rare", "effects": [{"type": "turnHeal", "amount": 2}]
+  },
+  "adaptive-system": {
+    "name": "적응형 회로", "description": "턴 시작 체력 +2, 실드 +2, 최대 실드 +5",
+    "rarity": "Epic", "effects": [{"type": "turnHeal", "amount": 2},{"type": "statBonus", "stat": "shieldRegen", "amount": 2},{"type": "statBonus", "stat": "maxShield", "amount": 5}]
+  },
+  "slope-drive": {
+    "name": "경사 구동계", "description": "최대 등판 경사 +10°",
+    "rarity": "Common", "effects": [{"type": "statBonus", "stat": "maxClimbAngle", "amount": 10}]
+  },
+  "fuel-reserve": {
+    "name": "보조 연료통", "description": "이동력 +10",
+    "rarity": "Common", "effects": [{"type": "statBonus", "stat": "movement", "amount": 10}]
+  },
+  "efficient-drive": {
+    "name": "연료 절약 구동계", "description": "이동력 +20",
+    "rarity": "Rare", "effects": [{"type": "statBonus", "stat": "movement", "amount": 20}]
+  },
+  "pressure-tank": {
+    "name": "가압 연료통", "description": "이동력 +30",
+    "rarity": "Epic", "effects": [{"type": "statBonus", "stat": "movement", "amount": 30}]
+  },
+  "critical-hammer": {
+    "name": "정밀 격발기", "description": "치명타 확률 +8%p",
+    "rarity": "Rare", "effects": [{"type": "statBonus", "stat": "critChance", "amount": 8}]
+  },
+  "pressure-bore": {
+    "name": "내압 포신", "description": "치명타 배율 +15%p, 확률 +3%p",
+    "rarity": "Rare", "effects": [{"type": "statBonus", "stat": "critDamage", "amount": 15},{"type": "statBonus", "stat": "critChance", "amount": 3}]
+  },
+  "penetrating-fuse": {
+    "name": "관통 뇌관", "description": "치명타 배율 +22%p, 확률 +5%p",
+    "rarity": "Epic", "effects": [{"type": "statBonus", "stat": "critDamage", "amount": 22},{"type": "statBonus", "stat": "critChance", "amount": 5}]
+  },
+  "helical-bore": {
+    "name": "나선 강선", "description": "치명타 배율 +35%p, 확률 +8%p",
+    "rarity": "Epic", "effects": [{"type": "statBonus", "stat": "critDamage", "amount": 35},{"type": "statBonus", "stat": "critChance", "amount": 8}]
+  },
+  "rare-find": {
+    "name": "선별 감각", "description": "희귀 이상 보상 등장 확률 증가",
+    "rarity": "Rare", "effects": [{"type": "statBonus", "stat": "rarityBonus", "amount": 14}]
+  },
+  "salvage-shield": {
+    "name": "장갑 회수", "description": "최대 실드 +8, 전투 승리 시 고철 +5",
+    "rarity": "Rare", "effects": [{"type": "statBonus", "stat": "maxShield", "amount": 8},{"type": "scrapBonus", "amount": 5}]
+  },
+  "extra-supplies": {
+    "name": "여분 보급", "description": "아이템 보상 등장 가중치 +55%",
+    "rarity": "Rare", "effects": [{"type": "itemRewardChance", "amount": 55}]
+  },
+  "salvage-reel": {
+    "name": "회수 도르래", "description": "전투 승리 시 고철 +8",
+    "rarity": "Rare", "effects": [{"type": "scrapBonus", "amount": 8}]
+  },
+  "loose-charge": {
+    "name": "여분 장약", "description": "포탄 피해 +3",
+    "rarity": "Common", "effects": [{"type": "shotDamageBonus", "amount": 3}]
+  },
+  "field-rivets": {
+    "name": "야전 리벳", "description": "최대 체력 +5",
+    "rarity": "Common", "effects": [{"type": "maxHealthBonus", "amount": 5}]
+  },
+  "spare-treads": {
+    "name": "예비 궤도", "description": "이동력 +5",
+    "rarity": "Common", "effects": [{"type": "statBonus", "stat": "movement", "amount": 5}]
+  },
+  "universal-bounce": {
+    "name": "도탄", "description": "모든 포탄의 지형 반사 +1회",
+    "rarity": "Rare", "effects": [{"type": "bounceContactsBonus", "amount": 1}]
+  },
+  "universal-fire": {
+    "name": "불이야!", "description": "착탄에 3턴 동안 남는 화염, 직격당한 적에게 3턴 화상",
+    "rarity": "Rare", "effects": [{"type": "fireCoating", "amount": 6, "turns": 3}]
+  },
+  "wide-charge": {
+    "name": "팽창 장약", "description": "폭발 반경 +100%",
+    "rarity": "Rare", "effects": [{"type": "shotRadiusMultiplier", "amount": 2}]
+  },
+  "splash-charge": {
+    "name": "외곽 화력", "description": "폭발 피해 +20%",
+    "rarity": "Rare", "effects": [{"type": "splashDamageMultiplier", "amount": 1.2}]
+  },
+  "bounce-gain": {
+    "name": "탄성 가속", "description": "도탄할 때마다 포탄 피해 +1",
+    "rarity": "Epic", "effects": [{"type": "bounceDamage", "amount": 1}]
+  },
+  "slow-fuse": {
+    "name": "긴 신관", "description": "화염과 화상 지속 +1턴",
+    "rarity": "Epic", "effects": [{"type": "burnDuration", "amount": 1}]
+  },
+  "dense-ammo": {
+    "name": "무거운 탄약", "description": "중력 영향 +80%, 포탄 피해 +100%",
+    "rarity": "Epic", "effects": [{"type": "gravityMultiplier", "amount": 1.8},{"type": "shotDamageMultiplier", "amount": 2}]
+  },
+  "light-ammo": {
+    "name": "가벼운 탄약", "description": "중력 영향 −45%, 포탄 피해 −30%",
+    "rarity": "Epic", "effects": [{"type": "gravityMultiplier", "amount": 0.55},{"type": "shotDamageMultiplier", "amount": 0.7}]
+  },
+  "life-return": {
+    "name": "드라큘라", "description": "적에게 준 피해의 20%를 체력으로 회복",
+    "rarity": "Epic", "effects": [{"type": "lifeSteal", "amount": 0.2}]
+  },
+  "split-reflection": {
+    "name": "반사 증식", "description": "지형 반사 시 현재 상태를 복사한 탄환 2발로 분열",
+    "rarity": "Legendary", "effects": [{"type": "bounceCopies", "amount": 2}]
+  },
+  "repeated-blast": {
+    "name": "연쇄 폭발", "description": "착탄마다 한 차례 더 폭발",
+    "rarity": "Legendary", "effects": [{"type": "extraBlast", "amount": 1}]
+  },
+  "ground-blast": {
+    "name": "반사 폭발", "description": "지형에 튕길 때마다 폭발",
+    "rarity": "Legendary", "effects": [{"type": "bounceBlast", "amount": 1}]
+  },
+  "battle-clock": {
+    "name": "장기전 탄약", "description": "현재 턴 수만큼 포탄 피해 증가",
+    "rarity": "Legendary", "effects": [{"type": "turnDamage", "amount": 1}]
+  },
+  "health-warhead": {
+    "name": "혈압 작약", "description": "포탄 기본 피해를 현재 체력으로 변경",
+    "rarity": "Legendary", "effects": [{"type": "currentHealthDamage"}]
+  },
+  "extra-choice": {
+    "name": "추가 보상 카드", "description": "보상 후보 +1개",
+    "rarity": "Legendary", "effects": [{"type": "rewardChoices", "amount": 1}]
+  },
+  "guide-force": {
+    "name": "추적 제어기", "description": "유도탄 유도력 +50%", "rarity": "Common",
+    "effects": [{"type": "actionBonus", "field": "force", "amount": 1.275}], "requiredWeaponId": "ordnance-103"
+  },
+  "guide-damage": {
+    "name": "고폭 유도탄두", "description": "유도탄 포탄 피해 +10", "rarity": "Common",
+    "effects": [{"type": "shotDamageBonus", "amount": 10}], "requiredWeaponId": "ordnance-103"
+  },
+  "guide-direct": {
+    "name": "직격 신관", "description": "유도탄 직격 피해 +30%", "rarity": "Rare",
+    "effects": [{"type": "directDamageMultiplier", "amount": 1.3}], "requiredWeaponId": "ordnance-103"
+  },
+  "guide-cool": {
+    "name": "유도 회로 냉각", "description": "유도탄 재사용 대기 −1턴", "rarity": "Rare",
+    "effects": [{"type": "cooldownReduction", "amount": 1}], "requiredWeaponId": "ordnance-103"
+  },
+  "guide-apex-split": {
+    "name": "유도탄 분리기", "description": "유도탄이 비행 정점에서 두 갈래로 분열", "rarity": "Epic",
+    "effects": [{"type": "apexCopies"}], "requiredWeaponId": "ordnance-103"
+  },
+  "guide-apex-lock": {
+    "name": "정점 포착", "description": "유도탄이 비행 정점에서 가장 가까운 적을 강하게 추적, 발당 피해 −90%", "rarity": "Legendary",
+    "effects": [{"type": "apexGuide"}], "requiredWeaponId": "ordnance-103"
+  },
+  "ricochet-bounce-pair": {
+    "name": "반향 반사판", "description": "반향탄의 지형 반사 +2회", "rarity": "Rare",
+    "effects": [{"type": "bounceContactsBonus", "amount": 2}], "requiredWeaponId": "ricochet"
   }
 }

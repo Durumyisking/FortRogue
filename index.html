@@ -697,7 +697,8 @@
     const combatActiveItems = document.querySelector("#combat-active-items");
     const tankActiveItems = document.querySelector("#tank-active-items");
     const enemyTankStatuses = new Map();
-    const itemIcons = { heal: "health", nextShotDamageMultiplier: "perk-fuse", relocate: "jetpack" };
+    const itemIcons = { heal: "health", nextShotDamageMultiplier: "perk-fuse", relocate: "jetpack",
+      guard: "health", trace: "shell-needle", teleport: "jetpack", supply: "treasure", jam: "perk" };
     const weaponIcons = {
       shell: "shell", scatter: "shell-salvo", heavy: "shell-heavy", needle: "shell-needle",
       mortar: "shell-mortar", broadsides: "shell-broadsides", "fan-barrage": "shell-fan-barrage",
@@ -835,7 +836,7 @@
           testItems = Object.keys(items);
           testWeaponId = testWeapons[0];
           for (const [id, perk] of Object.entries(perks)) {
-            if (!perk.lab) continue;
+            if (!perk.lab || perk.enabled === false) continue;
             const label = document.createElement("label");
             const input = document.createElement("input");
             input.type = "checkbox";
@@ -951,7 +952,8 @@
         save.run.combat = {
           column: node.column, encounterId: encounter.id, turn, phase, result, status, reward: reward && { ...reward }, weaponId,
           tank: { ...field.tank }, dummies: field.dummies.map(enemy => ({ ...enemy })),
-          terrain: field.terrain.serialize(), width, boosted: field.boosted
+          terrain: field.terrain.serialize(), width, boosted: field.boosted,
+          burnZones: field.battle.burnZones, portalAnchors: field.battle.portalAnchors, combatBumper: field.battle.combatBumper
         };
       }
       writeSave();
@@ -1013,6 +1015,8 @@
           Object.assign(field, { dummies: dummies.map(place), terrain: restoredTerrain, boosted });
           Object.assign(field.battle, state, { width, reward: reward && { ...reward },
             showVictoryIntro: reward?.choices.length > 0 && !reward.selected });
+          if (state.portalAnchors) field.obstacles.push(...createCombatPortals(state.portalAnchors));
+          if (state.combatBumper) field.obstacles.push(state.combatBumper);
           fields.battle = field;
         }
         run = restoredRun;
@@ -1324,7 +1328,7 @@
         dummies: enemies, obstacles: [], pendingPortal: null, tool: "aim", cursor: null, jetpack: false,
         boosted: false, volley: null, shotQueue: [], impacts: [], floatingDamage: [],
         battle: { node, character, stats, art, encounter, loadout, weaponId, width, phase: "player", turn: 1, enemyIndex: 0,
-          enemyDelay: 0, result: null, status: firstWeapon ? `${firstWeapon.name} · 발사 준비` : "발사 준비" }
+          enemyDelay: 0, burnZones: [], result: null, status: firstWeapon ? `${firstWeapon.name} · 발사 준비` : "발사 준비" }
       };
     }
 
@@ -1577,6 +1581,7 @@
         muzzleHit,
         vx: Math.cos(angle) * speed,
         vy: -Math.sin(angle) * speed,
+        launchX: x,
         age: 0,
         portalUntil: 0,
         trail: []
@@ -1625,6 +1630,19 @@
       return target.y - 13;
     }
 
+    function nearestWeaponTarget(shell) {
+      let closest = null;
+      let distance = Infinity;
+      for (const target of shell.shooter === tank ? dummies : [tank]) {
+        if (!target.hp) continue;
+        const next = (target.x - shell.x) ** 2 + (targetCenter(target) - shell.y) ** 2;
+        if (next >= distance) continue;
+        closest = target;
+        distance = next;
+      }
+      return closest;
+    }
+
     function findShellContact(shell, fromX, fromY, limit = 1) {
       const dx = shell.x - fromX;
       const dy = shell.y - fromY;
@@ -1648,8 +1666,15 @@
     }
 
     function advanceShell(shell, dt) {
+      if (shell.startDelay > 0) {
+        shell.startDelay -= dt;
+        return null;
+      }
       shell.age += dt;
       if (shell.age > 7) return { type: "miss" };
+      if (shell.spec.action?.type === "reach" && Math.abs(shell.x - shell.launchX) > shell.spec.action.range) {
+        return { type: "miss" };
+      }
       if (shell.drillEnd !== undefined) {
         const nextY = Math.min(shell.drillEnd, shell.y + shell.spec.drill.speed * dt);
         const exit = terrain.trace(shell.x, shell.y, shell.x, nextY, false);
@@ -1657,16 +1682,18 @@
         if (exit || nextY === shell.drillEnd) return { type: "impact", direct: null };
         return null;
       }
-      const ongoing = advanceWeaponMotion(shell, dt, terrain, findShellContact);
+      const ongoing = advanceWeaponMotion(shell, dt, terrain, findShellContact, nearestWeaponTarget);
       if (ongoing !== undefined) return ongoing;
       const fromX = shell.x;
       const fromY = shell.y;
       const previousVy = shell.vy;
+      weaponFlight(shell, dt, nearestWeaponTarget);
       const gravity = GRAVITY * (shell.spec.gravityMultiplier ?? 1);
       shell.x += shell.vx * dt;
       shell.y += (shell.vy + gravity * dt / 2) * dt;
       shell.vy += gravity * dt;
-      const hit = shell.muzzleHit ? { ...shell.muzzleHit, t: 0 } : terrain.trace(fromX, fromY, shell.x, shell.y);
+      const phasing = shell.spec.action?.type === "phase" && shell.age < shell.spec.action.seconds;
+      const hit = phasing ? null : shell.muzzleHit ? { ...shell.muzzleHit, t: 0 } : terrain.trace(fromX, fromY, shell.x, shell.y);
       if (shell.muzzleHit) shell.muzzleHit = null;
       const contact = findShellContact(shell, fromX, fromY, hit?.t ?? (1 + Number.EPSILON));
       if (contact) {
@@ -1705,13 +1732,33 @@
       const { spec, x, y } = shell;
       const radius = spec.radius * (direct ? spec.directRadiusMultiplier ?? 1 : 1);
       const effect = { x, y, radius, age: 0, color: spec.color };
-      if (spec.weaponId === "quake") {
+      if (spec.weaponId === "quake" || spec.action?.type === "surfaceWave") {
         effect.type = "quake";
         effect.surface = sampleWeaponSurface(terrain, x, y, radius);
       }
       volley.impacts++;
-      const reduction = shell.shooter === tank ? 0 : perkAmount(playerEffects(), "incomingDamageReduction");
+      const hostile = shell.shooter !== tank;
+      const reduction = hostile ? perkAmount(playerEffects(), "incomingDamageReduction") : 0;
+      const guard = hostile ? tank.guard?.amount ?? 0 : 0;
       const stats = battle?.stats ?? testStats;
+      const action = spec.action;
+      if (shell.shooter === tank && action?.type === "healPulse") {
+        const closeness = Math.max(0, 1 - Math.abs(tank.x - x) / action.range);
+        recoverHealth(Math.round(action.amount * closeness));
+      }
+      if (shell.shooter === tank && action?.type === "portal") {
+        setCombatPortals(x, y, action.range);
+      }
+      if (shell.shooter === tank && action?.type === "bumper") {
+        const bar = { type: "bar", x: clamp(x, action.range / 2, worldWidth() - action.range / 2),
+          y: clamp(y - 60, 58, FLOOR - 45), width: action.range, height: 9, combatBumper: true };
+        obstacles = obstacles.filter(obstacle => !obstacle.combatBumper).concat(bar);
+        if (battle) battle.combatBumper = bar;
+      }
+      if (battle && spec.burn && shell.shooter === tank) {
+        battle.burnZones.push({ x, radius: Math.min(62, radius), damage: spec.burn.damage,
+          turns: spec.burn.turns + (spec.extraBurnTurns ?? 0) });
+      }
       // Sample the tank positions before modifying the surface under them.
       for (const target of [...dummies, tank]) {
         if (target.hp === 0) continue;
@@ -1721,11 +1768,14 @@
         const isDirect = target === direct;
         const damage = isDirect ? spec.damage * (spec.directDamageMultiplier ?? 1)
           : spec.damage * (1 - distance / radius) * (spec.splashDamageMultiplier ?? 1);
+        if (target !== shell.shooter) applyWeaponImpactEffect(shell, target, isDirect);
         if (damage <= 0) continue;
         const critical = shell.shooter === tank && target !== tank && stats.critChance > 0 && Math.random() * 100 < stats.critChance;
-        const adjusted = target === tank ? damage * (spec.selfDamageMultiplier ?? 1) - reduction
+        const adjusted = target === tank ? damage * (spec.selfDamageMultiplier ?? 1) * (1 - guard) - reduction
           : critical ? damage * stats.critDamage / 100 : damage;
+        if (target === tank && guard === 1) continue;
         const applied = applyTankDamage(target, Math.max(1, Math.round(adjusted)));
+        if (target !== tank && shell.shooter === tank && spec.lifeSteal) recoverHealth(Math.round(applied * spec.lifeSteal));
         const strength = isDirect ? Math.min(1, applied / MAX_IMPACT_DAMAGE) ** .7 : 0;
         const labelY = isDirect ? Math.min(centerY - 22, y - 17 - strength * 18) : centerY - 22;
         floatingDamage.push({ x: target.x, y: labelY, amount: applied, age: 0,
@@ -1772,6 +1822,20 @@
       impacts.push(effect);
       if (shell.shooter === tank) recoverHealth((effect.hit && direct !== tank ? spec.healOnDirect ?? 0 : 0) +
         (destroyed ? spec.terrainImpactHeal ?? 0 : 0));
+    }
+
+    function applyWeaponImpactEffect({ spec, x }, target, direct) {
+      const action = spec.action;
+      if (direct && spec.burn && target !== tank && battle) {
+        target.burn = { turns: spec.burn.turns + (spec.extraBurnTurns ?? 0), damage: spec.burn.damage };
+      }
+      if (!action) return;
+      if (battle && action.type === "confuse" && target !== tank) target.confusedUntil = battle.turn + action.turns - 1;
+      if (["pull", "push", "shift"].includes(action.type)) {
+        const direction = action.type === "pull" ? -Math.sign(target.x - x) : Math.sign(target.x - x || 1);
+        target.x = clamp(target.x + direction * action.force, 24, worldWidth() - 24);
+        target.y = terrain.support(target.x, target.y);
+      }
     }
 
     function recoverHealth(amount) {
@@ -1897,13 +1961,15 @@
       if (!id) return;
       tank.power = currentPower();
       const spec = shotSpec(id);
-      launchVolley(spec.spread.map(spread => makeShell(spec, spread, tank.power)));
+      launchVolley(spec.spread.map((spread, index) => ({ ...makeShell(spec, spread, tank.power),
+        startDelay: (spec.burstInterval ?? 0) * index })));
       if (battle) {
         spendWeapon(battle.loadout, id, catalog.weapons[id], battle.turn, perkAmount(playerEffects(id), "cooldownReduction"));
         syncLoadout();
       }
       charge = null;
       boosted = false;
+      delete tank.trace;
       setShotStatus("탄 비행 중");
       syncControls();
     }
@@ -1920,15 +1986,21 @@
 
     function fireEnemy() {
       const enemy = dummies[battle.enemyIndex];
+      if (enemy.jammedUntil >= battle.turn) {
+        setShotStatus(`${enemy.name} · 포격 교란`);
+        finishEnemyAction();
+        return;
+      }
       const attack = enemyAttack(enemy);
-      if (attack?.type === "charge") {
+      const confused = enemy.confusedUntil >= battle.turn;
+      if (!confused && attack?.type === "charge") {
         enemy.chargeTargetX = tank.x;
         enemy.chargeTargetY = targetCenter(tank);
         setShotStatus(`${enemy.name} · ${attack.name}`);
         finishEnemyAction();
         return;
       }
-      if (attack?.type === "wall") {
+      if (!confused && attack?.type === "wall") {
         const distance = Math.abs(tank.x - enemy.x);
         const x = enemy.x + Math.sign(tank.x - enemy.x) * Math.min(140, distance / 2);
         const radius = Math.min(attack.wallRadius, Math.min(distance / 2, 140) - 25);
@@ -1938,8 +2010,8 @@
         return;
       }
       const offset = attack?.aimOffset ?? [-15, 23, 0][(battle.turn - 1) % 3];
-      const targetX = clamp((enemy.chargeTargetX ?? tank.x) + offset, 0, worldWidth());
-      const targetY = enemy.chargeTargetY ?? targetCenter(tank);
+      const targetX = clamp(confused ? enemy.x + 14 : (enemy.chargeTargetX ?? tank.x) + offset, 0, worldWidth());
+      const targetY = confused ? targetCenter(enemy) : enemy.chargeTargetY ?? targetCenter(tank);
       delete enemy.chargeTargetX;
       delete enemy.chargeTargetY;
       const time = attack?.flightTime ?? (1.26 + Math.abs(enemy.x - targetX) / DEFAULT_WORLD_WIDTH * .5);
@@ -2045,6 +2117,7 @@
     function syncCombatPerks() {
       const owned = new Set(battle?.loadout.perks);
       if (mode === "test" || mode === "preview") for (const id of activePerks) owned.add(id);
+      for (const id of owned) if (!catalog.perks[id] || catalog.perks[id].enabled === false) owned.delete(id);
       hideCombatTooltip();
       combatPerkOverflow.open = false;
       combatPerks.hidden = owned.size === 0;
@@ -2212,6 +2285,8 @@
     function syncActiveCombatItems() {
       const ids = battle?.result ? [] : [
         ...(boosted ? ["boost"] : []),
+        ...(tank.guard ? [tank.guard.id] : []),
+        ...(tank.trace ? ["tracer"] : []),
         ...(jetpack ? [jetpack.itemId ?? "jetpack"] : [])
       ];
       const key = ids.join(",");
@@ -2356,9 +2431,23 @@
       tank.maxHp = battle.stats.health;
       tank.hp = Math.min(tank.hp, tank.maxHp);
       tank.shield = Math.min(tank.shield, battle.stats.maxShield);
-      if (mode === "battle") saveRun(captureField());
       button.setAttribute("data-chosen", "");
+      if (advanceCombatReward(reward)) return;
+      if (mode === "battle") saveRun(captureField());
       closeRewardSelection();
+    }
+
+    function advanceCombatReward(reward) {
+      if (!reward?.pendingTrait) return false;
+      const elite = stage.rewards.Elite;
+      const rule = { ...elite, weaponDrop: false, pool: elite.pool.filter(entry => entry.type === "perk") };
+      const next = rollCombatReward(rule, battle.loadout, catalog, battle.stats);
+      battle.reward = { scrap: reward.scrap, choices: next.choices, traitReward: true };
+      if (mode === "battle") saveRun(captureField());
+      if (!next.choices.length) return false;
+      syncBattleReward();
+      focusBattleResult();
+      return true;
     }
 
     function chooseReplacementSlot(slot) {
@@ -2386,10 +2475,11 @@
       battleResult.dataset.view = intro ? "intro" : canChoose ? "reward" : "outcome";
       battleResult.toggleAttribute("data-reward-pending", canChoose);
       battleResult.dataset.outcome = won ? "win" : "loss";
-      battleOutcome.textContent = canChoose ? "보상 1개 선택" : battle.result;
+      battleOutcome.textContent = !canChoose ? battle.result : reward.pendingTrait ? "무기 보상 선택"
+        : reward.traitReward ? "특성 보상 선택" : "보상 1개 선택";
       battleOutcomeStage.hidden = won;
       if (!battleOutcomeStage.hidden) battleOutcomeStage.textContent = `${battle.node?.floor ?? 1}층 ${battle.encounter.name}`;
-      battleRewardSummary.hidden = !won;
+      battleRewardSummary.hidden = !won || Boolean(reward?.traitReward);
       if (won) {
         const amount = reward?.scrap ?? 0;
         battleScrapLabel.textContent = `획득 고철 ${amount}`;
@@ -2588,26 +2678,8 @@
         return;
       }
 
-      if (!tank.hp || dummies.every(enemy => !enemy.hp)) {
-        held.clear();
-        battle.phase = "finished";
-        battle.result = tank.hp ? "승리" : "패배";
-        if (tank.hp) recoverHealth(perkAmount(playerEffects(), "victoryHeal"));
-        if (mode === "battle") {
-          if (tank.hp) {
-            const rule = stage.rewards[COMBAT_ROOMS[battle.node.type]];
-            if (rule) {
-              battle.reward = rollCombatReward(rule, battle.loadout, catalog, battle.stats);
-              battle.loadout.scrap += battle.reward.scrap;
-              battle.showVictoryIntro = battle.reward.choices.length > 0;
-            }
-            saveRun(captureField());
-          } else {
-            delete save.run;
-            writeSave();
-          }
-        }
-      } else if (battle.phase === "player") {
+      if (finishDefeatedCombat()) return;
+      if (battle.phase === "player") {
         held.clear();
         battle.phase = "enemy";
         battle.enemyIndex = dummies.findIndex(enemy => enemy.hp > 0);
@@ -2617,9 +2689,49 @@
       }
     }
 
+    function finishDefeatedCombat() {
+      if (tank.hp && dummies.some(enemy => enemy.hp)) return false;
+      held.clear();
+      battle.phase = "finished";
+      battle.result = tank.hp ? "승리" : "패배";
+      if (tank.hp) recoverHealth(perkAmount(playerEffects(), "victoryHeal"));
+      if (mode === "battle") {
+        if (tank.hp) {
+          const rule = stage.rewards[COMBAT_ROOMS[battle.node.type]];
+          if (rule) {
+            battle.reward = rollCombatReward(rule, battle.loadout, catalog, battle.stats);
+            battle.loadout.scrap += battle.reward.scrap;
+            battle.showVictoryIntro = battle.reward.choices.length > 0;
+          }
+          saveRun(captureField());
+        } else {
+          delete save.run;
+          writeSave();
+        }
+      }
+      return true;
+    }
+
+    function tickBurnZones() {
+      for (const enemy of dummies) {
+        if (!enemy.hp) continue;
+        const groundBurn = Math.max(0, ...battle.burnZones.filter(zone => Math.abs(enemy.x - zone.x) < zone.radius)
+          .map(zone => zone.damage));
+        const damage = Math.max(groundBurn, enemy.burn?.damage ?? 0);
+        if (enemy.burn && --enemy.burn.turns === 0) delete enemy.burn;
+        if (!damage) continue;
+        const amount = applyTankDamage(enemy, damage);
+        floatingDamage.push({ x: enemy.x, y: targetCenter(enemy) - 22, amount, age: 0, strength: 0, offset: 0 });
+      }
+      battle.burnZones = battle.burnZones.filter(zone => --zone.turns > 0);
+    }
+
     function finishEnemyAction() {
       const nextEnemy = dummies.findIndex((enemy, index) => index > battle.enemyIndex && enemy.hp > 0);
       if (nextEnemy === -1) {
+        delete tank.guard;
+        tickBurnZones();
+        if (finishDefeatedCombat()) return;
         battle.phase = "player";
         battle.turn++;
         refreshTurnStats(tank, battle.stats);
@@ -2642,9 +2754,8 @@
           const previousBounces = shell.bounceCount;
           const event = advanceShell(shell, SHELL_STEP);
           if (event?.type === "impact") {
-            const children = weaponImpactChildren(shell);
+            const children = weaponImpactChildren(shell, terrain, event.direct, [...dummies, tank]);
             resolveImpact(shell, event.direct, children);
-            for (const child of children) child.childOf = shell.spec.projectile.type;
             spawned.push(...children);
             return false;
           }
@@ -2659,7 +2770,10 @@
           if (shell.bounceCount !== previousBounces) {
             impacts.push({ type: "bounce", x: shell.x, y: shell.y, age: 0, lifetime: .21,
               color: shell.spec.color, angle: Math.atan2(shell.vy, shell.vx) });
+            const children = weaponBounceChildren(shell);
+            spawned.push(...children.slice(0, Math.max(0, 192 - shotQueue.length - spawned.length)));
           }
+          spawned.push(...weaponFlightChildren(shell));
           if (shell.roll) shell.rollAngle = (shell.rollAngle ?? 0) + (shell.x - previousX) / 5.4;
           if (Math.round(shell.age / SHELL_STEP) % 3 === 0) {
             shell.trail.push({ x: shell.x, y: shell.y });
@@ -2948,13 +3062,13 @@
       const preview = makeShell(shotSpec(weaponId), 0, currentPower());
       if (preview.muzzleHit) return;
       const spacing = clamp(9 * view.cssScale, 4, 8) / view.cssScale;
-      const step = spacing / Math.hypot(preview.vx, preview.vy);
+      const step = tank.trace ? .038 : spacing / Math.hypot(preview.vx, preview.vy);
       const radius = clamp(2.1 * view.cssScale, 1, 2.2) / view.cssScale;
       const color = charge || boosted ? "#ffdf86" : "#9bffec";
       ctx.save();
-      for (let dot = 0; dot < 3; dot++) {
+      for (let dot = 0; dot < (tank.trace ? 140 : 3); dot++) {
         if (advanceShell(preview, step) || preview.terrainHit) break;
-        ctx.globalAlpha = .88 - dot * .18;
+        ctx.globalAlpha = tank.trace ? .6 : .88 - dot * .18;
         circle(preview.x, preview.y, radius, color);
       }
       ctx.restore();
@@ -3142,6 +3256,17 @@
         return;
       }
       for (const obstacle of obstacles) drawObstacle(obstacle);
+      for (const zone of battle?.burnZones ?? []) {
+        ctx.save();
+        ctx.globalAlpha = .48;
+        ctx.fillStyle = "#ff864b";
+        for (let offset = -zone.radius; offset <= zone.radius; offset += 9) {
+          const x = zone.x + offset;
+          const y = terrain.surface(x);
+          ctx.fillRect(x, y - 4 - Math.abs(offset % 7), 2, 4 + Math.abs(offset % 7));
+        }
+        ctx.restore();
+      }
       if (battle && !battle.result) for (const enemy of dummies) {
         if (!enemy.hp || enemy.chargeTargetX === undefined) continue;
         const x = enemy.chargeTargetX;
@@ -3165,7 +3290,7 @@
       for (const dummy of dummies) drawTank(dummy.x, dummy.angle ?? 141,
         { y: dummy.y, dummy: true, boss: dummy.boss, hp: dummy.hp,
           impact: impacts.findLast(effect => effect.hit?.target === dummy) });
-      for (const shell of shotQueue) drawWeaponProjectile(ctx, shell, reducedCombatMotion.matches);
+      for (const shell of shotQueue) if (!(shell.startDelay > 0)) drawWeaponProjectile(ctx, shell, reducedCombatMotion.matches);
       for (const impact of impacts) drawImpact(impact);
       for (const damage of floatingDamage) drawDamage(damage);
       drawPlacementPreview();
@@ -3257,6 +3382,22 @@
           width: 110, height: 12 };
       }
       return { type, x: clamp(x, 32, DEFAULT_WORLD_WIDTH - 32), y: clamp(y, 96, FLOOR - 30), radius: 27 };
+    }
+
+    function createCombatPortals(anchors) {
+      return anchors.map((anchor, index) => ({ type: "portal", ...anchor, radius: PORTAL_RADIUS,
+        label: "1", color: index ? "#ffab78" : "#8cb6ff", exit: anchors[1 - index], combat: true }));
+    }
+
+    function setCombatPortals(x, y, range) {
+      const direction = Math.sign(x - tank.x) || 1;
+      const first = { x: clamp(x, 32, worldWidth() - 32), y: Math.max(58, y - 29) };
+      const nextX = clamp(x + direction * range, 32, worldWidth() - 32);
+      const secondX = Math.abs(first.x - nextX) >= 60 ? nextX : clamp(x - direction * range, 32, worldWidth() - 32);
+      const second = { x: secondX, y: Math.max(58, terrain.surface(secondX) - 53) };
+      const anchors = [first, second];
+      obstacles = obstacles.filter(obstacle => !obstacle.combat).concat(createCombatPortals(anchors));
+      if (battle) battle.portalAnchors = anchors;
     }
 
     let portalNumber = 1;
@@ -3432,6 +3573,7 @@
         showMainPage("home");
         return;
       }
+      if (advanceCombatReward(battle.reward)) return;
       finishBattleOnMap(battle.node, tank.hp);
     });
 
@@ -3544,7 +3686,8 @@
         setShotStatus("제트팩 사용 취소");
         return false;
       }
-      switch (item.effect.type) {
+      const effect = item.effect;
+      switch (effect.type) {
         case "nextShotDamageMultiplier":
           if (battle && boosted) return false;
           boosted = item.effect.amount;
@@ -3562,7 +3705,47 @@
           jetpack = { range: item.effect.range, itemId, slotIndex };
           setShotStatus("탱크 주변의 이동할 지점을 클릭하세요.");
           return false;
+        case "guard":
+          if ((tank.guard?.amount ?? 0) >= effect.amount) return false;
+          tank.guard = { id: itemId, amount: effect.amount };
+          break;
+        case "trace":
+          if (tank.trace) return false;
+          tank.trace = true;
+          break;
+        case "teleport": {
+          const distance = effect.amount * (1 + Math.random());
+          const side = tank.x - distance < 40 ? 1 : tank.x + distance > worldWidth() - 40 ? -1 : Math.random() < .5 ? -1 : 1;
+          tank.x = clamp(tank.x + side * distance, 40, worldWidth() - 40);
+          tank.y = terrain.surface(tank.x);
+          break;
+        }
+        case "jam": {
+          const targets = dummies.filter(enemy => enemy.hp && Math.abs(enemy.x - tank.x) <= effect.range);
+          if (!targets.length) return false;
+          if (battle) for (const enemy of targets) enemy.jammedUntil = battle.turn;
+          break;
+        }
+        case "supply": {
+          if (!battle) return false;
+          let replenished = false;
+          for (const weapon of battle.loadout.weapons.filter(Boolean)) {
+            const usage = catalog.weapons[weapon.id].usage;
+            if (usage.type === "ammo" && weapon.shots < usage.shots) {
+              weapon.shots = Math.min(usage.shots, weapon.shots + effect.amount);
+              replenished = true;
+            } else if (usage.type === "cooldown" && weapon.readyTurn > battle.turn) {
+              weapon.readyTurn = Math.max(battle.turn, weapon.readyTurn - effect.amount);
+              replenished = true;
+            }
+          }
+          if (!replenished) return false;
+          break;
+        }
+        default: return false;
       }
+      setShotStatus(`${item.name} · ${item.description}`);
+      return true;
     }
 
     function consumeRunItem(slotIndex) {

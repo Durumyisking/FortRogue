@@ -66,7 +66,8 @@ function grantCombatReward(loadout, { type, id }, catalog, replacementIndex) {
 function perkEffects(ids, perks, weaponId) {
   return [...ids].flatMap(id => {
     const perk = perks[id];
-    return !perk.requiredWeaponId || perk.requiredWeaponId === weaponId ? perk.effects : [];
+    return perk && perk.enabled !== false && (!perk.requiredWeaponId || perk.requiredWeaponId === weaponId)
+      ? perk.effects : [];
   });
 }
 
@@ -161,6 +162,9 @@ function applyShotEffects(weapon, effects, angle, nextShotMultiplier, context = 
   let spreadMultiplier = 1;
   let extraSpread = [];
   let drillDepthBonus = 0;
+  if (effects.some(effect => effect.type === "currentHealthDamage" && matchesShotCondition(effect.condition, weapon, shot))) {
+    spec.damage = context.hp ?? spec.damage;
+  }
   for (const effect of effects) {
     if (!matchesShotCondition(effect.condition, weapon, shot)) continue;
     if (effect.minAngle !== undefined && shot.angle < effect.minAngle) continue;
@@ -194,9 +198,32 @@ function applyShotEffects(weapon, effects, angle, nextShotMultiplier, context = 
       case "delayMultiplier":
         if (spec.projectile?.type === "delay") spec.projectile = { ...spec.projectile, seconds: spec.projectile.seconds * effect.amount };
         break;
-      case "bounceContactsBonus":
-        if (spec.projectile?.type === "bounce") spec.projectile = { ...spec.projectile, contacts: spec.projectile.contacts + effect.amount };
+      case "bounceContactsBonus": spec.extraBounces = (spec.extraBounces ?? 0) + effect.amount; break;
+      case "bounceDamage": spec.bounceDamage = (spec.bounceDamage ?? 0) + effect.amount; break;
+      case "bounceCopies": spec.bounceCopies = Math.max(spec.bounceCopies ?? 0, effect.amount); break;
+      case "apexCopies": spec.apexCopies = true; break;
+      case "apexGuide": spec.apexGuide = true; break;
+      case "extraBlast": spec.extraBlasts = (spec.extraBlasts ?? 0) + effect.amount; break;
+      case "bounceBlast": spec.bounceBlast = (spec.bounceBlast ?? 0) + effect.amount; break;
+      case "lifeSteal": spec.lifeSteal = (spec.lifeSteal ?? 0) + effect.amount; break;
+      case "fireCoating": spec.burn = { turns: effect.turns, damage: effect.amount }; break;
+      case "burnDuration": spec.extraBurnTurns = (spec.extraBurnTurns ?? 0) + effect.amount; break;
+      case "actionBonus":
+        if (spec.action) spec.action = { ...spec.action, [effect.field]: (spec.action[effect.field] ?? 0) + effect.amount };
         break;
+      case "projectileBonus":
+        if (spec.projectile) spec.projectile = { ...spec.projectile, [effect.field]: (spec.projectile[effect.field] ?? 0) + effect.amount };
+        break;
+      case "extraChildren":
+        if (spec.projectile?.offsets) {
+          const offsets = spec.projectile.offsets;
+          const spacing = Math.max(14, Math.abs(offsets[1] - offsets[0]) || 0);
+          const count = offsets.length + effect.amount;
+          spec.projectile = { ...spec.projectile,
+            offsets: Array.from({ length: count }, (_, index) => (index - (count - 1) / 2) * spacing) };
+        }
+        break;
+      case "turnDamage": spec.damage += (context.turn ?? 1) * effect.amount; break;
     }
   }
   spec.damage = Math.max(0, spec.damage * damageMultiplier);
@@ -207,25 +234,43 @@ function applyShotEffects(weapon, effects, angle, nextShotMultiplier, context = 
   return spec;
 }
 
-function rollCombatReward(rule, loadout, { perks, weapons }, stats, random = Math.random) {
+function drawRewardCards(candidates, count, random) {
+  const choices = [];
+  while (choices.length < count && candidates.length) {
+    let roll = random() * candidates.reduce((total, candidate) => total + candidate.weight, 0);
+    const index = candidates.findIndex(candidate => (roll -= candidate.weight) < 0);
+    if (index === -1) break;
+    const [{ type, id }] = candidates.splice(index, 1);
+    choices.push({ type, id });
+  }
+  return choices;
+}
+
+function rollCombatReward(rule, loadout, { perks, weapons, items }, stats, random = Math.random) {
   const { min, max } = rule.scrap;
-  const baseScrap = min + Math.floor(random() * (max - min + 1)) + perkAmount(perkEffects(loadout.perks, perks), "scrapBonus");
+  const effects = perkEffects(loadout.perks, perks);
+  const baseScrap = min + Math.floor(random() * (max - min + 1)) + perkAmount(effects, "scrapBonus");
   const scrap = Math.max(0, Math.round(baseScrap * (1 + stats.scrapGainBonus / 100)));
   const options = new Map();
   const ownedWeapons = new Set(loadout.weapons.filter(Boolean).map(weapon => weapon.id));
   const rarityWeights = rule.perkRarityWeights;
   const raritiesByRank = ["Common", "Rare", "Epic", "Legendary"];
+  const isAvailablePerk = (id, perk) => perk && perk.enabled !== false && !loadout.perks.has(id);
+  const weaponPerks = [...ownedWeapons].map(weaponId => Object.entries(perks)
+    .filter(([id, perk]) => perk.requiredWeaponId === weaponId && isAvailablePerk(id, perk))
+    .map(([id, perk]) => ({ type: "perk", id, weight: perk.rewardWeight ?? 1 })))
+    .map(group => group.filter(card => card.weight > 0)).filter(group => group.length);
   for (const entry of rule.pool) {
     const { type } = entry;
     const rarities = entry.rarities ?? (type === "perk" && entry.id === undefined && rarityWeights
       ? Object.keys(rarityWeights) : undefined);
     const matchingPerks = rarities && Object.keys(perks).filter(id => rarities.includes(perks[id].rarity));
-    for (const id of entry.ids ?? matchingPerks ?? [entry.id]) {
-      if (type === "weapon" && ownedWeapons.has(id)) continue;
+    for (const id of entry.ids ?? matchingPerks ?? (type === "item" && !entry.id ? Object.keys(items) : [entry.id])) {
+      if (type === "weapon") continue;
       let weight = entry.weight ?? 1;
       if (type === "perk") {
         const perk = perks[id];
-        if (!perk || loadout.perks.has(id) || (perk.requiredWeaponId && !ownedWeapons.has(perk.requiredWeaponId))) continue;
+        if (!isAvailablePerk(id, perk) || perk.requiredWeaponId) continue;
         if (rarityWeights) {
           if (!Object.hasOwn(rarityWeights, perk.rarity)) continue;
           weight *= rarityWeights[perk.rarity] * (perk.rewardWeight ?? 1);
@@ -233,20 +278,32 @@ function rollCombatReward(rule, loadout, { perks, weapons }, stats, random = Mat
           weight *= perk.rewardWeight ?? 0;
         }
       }
-      const rarity = (type === "perk" ? perks[id] : type === "weapon" ? weapons[id] : null)?.rarity;
+      if (type === "item") weight *= Math.max(0, 1 + perkAmount(effects, "itemRewardChance") / 100);
+      const rarity = (type === "perk" ? perks[id] : items[id])?.rarity;
       const rank = raritiesByRank.indexOf(rarity);
       if (rank > 0) weight *= Math.max(0, 1 + rank * stats.rarityBonus / 100);
       if (weight > 0) options.set(`${type}:${id}`, { type, id, weight });
     }
   }
-  const choices = [];
+  const count = rule.pickCount + perkAmount(effects, "rewardChoices");
   const candidates = [...options.values()];
-  while (choices.length < rule.pickCount && candidates.length) {
-    let roll = random() * candidates.reduce((total, candidate) => total + candidate.weight, 0);
-    const index = candidates.findIndex(candidate => (roll -= candidate.weight) < 0);
-    if (index === -1) break;
-    const [{ type, id }] = candidates.splice(index, 1);
-    choices.push({ type, id });
+  const choices = drawRewardCards([...candidates], count, random);
+  if (weaponPerks.length && choices.length && random() < (rule.weaponPerkChance ?? .08)) {
+    const group = weaponPerks[Math.floor(random() * weaponPerks.length)];
+    choices[Math.floor(random() * choices.length)] = drawRewardCards([...group], 1, random)[0];
   }
-  return { scrap, choices };
+  if (!rule.weaponDrop) return { scrap, choices };
+
+  const atCapacity = loadout.weapons.filter(Boolean).length >= weaponSlotLimit(loadout, perks);
+  const arsenal = weaponPerks.flat();
+  if (!atCapacity) {
+    const available = Object.entries(weapons).filter(([id]) => id !== "shell" && !ownedWeapons.has(id));
+    const weight = available.length ? (arsenal.length ? 8 / available.length : 1) : 0;
+    for (const [id, weapon] of available) {
+      const rank = Math.max(0, raritiesByRank.indexOf(weapon.rarity));
+      arsenal.push({ type: "weapon", id, weight: weight * Math.max(0, (1 + rank * stats.rarityBonus / 100)) / (1 + rank * .18) });
+    }
+  }
+  const weaponChoices = drawRewardCards(arsenal.length ? arsenal : candidates, count, random);
+  return weaponChoices.length ? { scrap, choices: weaponChoices, pendingTrait: true } : { scrap, choices };
 }
