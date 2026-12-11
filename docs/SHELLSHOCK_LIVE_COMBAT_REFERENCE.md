@@ -68,7 +68,7 @@ v1.0 공식 Star Badge는 누적 XP **100만 / 150만 / 250만 / 500만 / 1,000�
 
 ## 5. 공식 영상에서 확인한 전투 피드백
 
-- **00:15 전후.** 여러 발이 연속으로 떨어질 때 작은 섬광과 입자가 착탄마다 생긴다. 피해 숫자 1·2와 치명타 표식은 탱크와 폭발 위쪽에 따로 떠서 연속 명중을 읽을 수 있다. [kChamp 공식 트레일러 00:15](https://www.youtube.com/watch?v=tZytNrNvQhU&t=15s)
+- **00:25 전후.** 탄두가 끝에서 밝게 빛나고 뒤로 가는 잔상이 이어진다. 이 장면에서 중력장의 검은 중심, 밝은 청색 나선, 옅은 외곽선과 직선 광선의 코어를 확인할 수 있다. [kChamp 공식 트레일러 00:25](https://www.youtube.com/watch?v=tZytNrNvQhU&t=25s)
 - **00:48 전후.** 폭발의 중심과 위쪽으로 흩날리는 파편이 구별된다. 밝은 지면의 파인 윤곽이 크게 남아 탱크 위치와 엄폐가 어떻게 바뀌었는지 읽힌다. 화면의 원형 광륜은 지형 경계와 다른 색으로 분리된다. [kChamp 공식 트레일러 00:48](https://www.youtube.com/watch?v=tZytNrNvQhU&t=48s)
 
 FortRogue에서는 착탄 섬광, 짧게 퍼지는 파동과 파편, 떠오르는 피해 숫자, 지속되는 지형 변화를 순서대로 읽을 수 있게 자체 벡터 이펙트로 구현한다. 영상의 숫자 형태, 그래픽과 화면 배치는 FortRogue의 아트 지침에 맞게 새로 제작한다. [FortRogue 아트 디렉션](ART_DIRECTION.md)
@@ -78,3 +78,25 @@ FortRogue에서는 착탄 섬광, 짧게 퍼지는 파동과 파편, 떠오르�
 - 기본탄·산개탄·중포탄의 탄 수, 피해, 폭발 반경 차이와 자체 Perk 3종·아이템 3종의 변화.
 - 더미, 막대·원형 범퍼, 쌍포털 배치와 지우기. 지형은 올리기·깎기 브러시로 편집한다. 현재 지형은 표면 높이로 표현하므로 터널이나 떠 있는 지형은 별도 시스템이 필요하다.
 - 직격·폭발 피해, 피해 숫자, 더미 HP와 착탄 후 달라진 지형 충돌. 실험실은 선택과 재시험을 위한 수치를 쓰며, 계정 XP와 영구 해금 규칙은 위 원작 자료에서 설명한다.
+
+## 7. HTML 이펙트 레퍼런스
+
+FortRogue의 [HTML](../index.html)에서 **기타 → 무기별 시안**을 열면 [무기 카탈로그](SHELLSHOCK_LIVE_REFERENCE.md)에 있는 165개 계열의 442개 무기를 이름과 계열로 검색하고, 티어별 애니메이션을 재생할 수 있다. 산탄의 발사 수, 도탄의 반사 횟수, 분열 시점, 지형 변화 등 확인할 수 있는 특징을 적용했다. 개별 수치나 타이밍을 확인하지 못한 무기는 계열 특성에 맞춰 시연용 값으로 구성했다. [원작 무기 목록](https://shellshocklive.fandom.com/wiki/Weapons) · [한국어 무기 해설](https://d.namu.moe/w/ShellShock%20Live#s-2.5) · [무기 시연 영상 모음](https://www.youtube.com/playlist?list=PLAOXH4pGO3TajRR8rbS4o01AMyOptjyXQ)
+
+**공통 연출**에는 조준 궤적, 직격과 피해 숫자, 방어막, 지형 장애물 등 36개 장면이 있다. 장면마다 대표 프레임이 표시되며, 재생하거나 타임라인을 움직여 효과의 순서와 지형에 남는 변화를 확인할 수 있다.
+
+- 포구에서 이어지는 점과 굵기 차이로 탄의 진행을 읽는다. 분열이나 반사 장면에서는 방향이 바뀌는 지점을 짧게 강조한다. [Steam 공식 스크린샷](https://store.steampowered.com/app/326460/ShellShock_Live/) · [무기 목록](https://shellshocklive.fandom.com/wiki/Weapons)
+- 착탄은 짧은 섬광과 팽창 파동으로 표시한다. 큰 폭발 뒤에는 분화구의 경계를 남기고, 직격 숫자는 폭발 중심 위로 올린다. [공식 트레일러 00:25](https://www.youtube.com/watch?v=tZytNrNvQhU&t=25s) · [공식 트레일러 00:48](https://www.youtube.com/watch?v=tZytNrNvQhU&t=48s)
+- 방어막, 회복, 과충전은 장면마다 실루엣과 움직임을 달리한다. 회복량은 오라 위에 표시하고, 과충전은 발사 전에 포구로 빛을 모은다. [아이템 위키](https://shellshocklive.fandom.com/wiki/Items) · [v1.1 플레이 영상](https://steamcommunity.com/sharedfiles/filedetails/?id=3031134514)
+
+v1.1 플레이 영상에서 회복 오라를 시험하는 구간과 탄이 범퍼, 포털, 블랙홀에 닿는 구간은 해당 시안 아래에서 바로 열 수 있다. [회복 오라 00:14](https://www.youtube.com/watch?v=2-dER8hyKi4&t=14s) · [범퍼 11:01](https://www.youtube.com/watch?v=2-dER8hyKi4&t=661s) · [포털 11:10](https://www.youtube.com/watch?v=2-dER8hyKi4&t=670s) · [블랙홀 11:22](https://www.youtube.com/watch?v=2-dER8hyKi4&t=682s)
+
+무기 이름, 계열별 형태와 티어 차이는 [무기 시안 데이터](../game/shellshock-reference-data.js)에, 애니메이션과 무기별 연결 출처는 [무기 시안 렌더러](../game/shellshock-reference-effects.js)에 저장한다. v1.1 추가 무기 24종에는 사격장 영상의 시작 시점을 연결했다. 공통 연출과 연결 출처는 [공통 미리보기 코드](../game/vfx-reference.js)에 있다. 각 장면은 FortRogue의 네온 벡터 스타일로 제작했다. [v1.1 사격장 영상 목차](https://steamcommunity.com/sharedfiles/filedetails/?id=3031134514)
+
+비교 화면에는 선택한 시안과 원작 영상을 나란히 표시한다. 무기 418종(157개 계열)은 티어가 영상 제목에 명시된 계열별 사격 영상과, v1.1 무기 24종은 해당 무기가 나오는 시작 시점과 연결된다. 공통 연출은 대응하는 사격 영상이나 공식 트레일러를 연결한다. YouTube 삽입 영상은 [FortRogue.bat](../FortRogue.bat)으로 실행한 페이지에서 열 수 있다. [157개 계열 사격 재생목록](https://www.youtube.com/playlist?list=PLRL2wVgCQQsvNAPoxHWNiXjz5J6FONlgA) · [v1.1 사격장 영상 목차](https://steamcommunity.com/sharedfiles/filedetails/?id=3031134514)
+
+기본탄은 밝은 코어와 가는 잔상, 중력장은 검은 중심과 푸른 나선, CensorBar는 지면 위의 검은 가로 띠를 중심으로 조정했다. 회복 오라의 발사 위치와 물약의 착탄 위치를 구분하고, 회복 범위를 옅게 채워 표시한다. 전체 무기의 잔상과 착탄에는 가는 광선, 입자, 불티와 연무, 물방울, 먼지와 지형 파편 등 서로 다른 형태와 소멸 시간을 적용했다. [공식 트레일러 00:25](https://www.youtube.com/watch?v=tZytNrNvQhU&t=25s) · [회복 적용 00:30](https://www.youtube.com/watch?v=2-dER8hyKi4&t=30s) · [CensorBar 착탄 04:19](https://www.youtube.com/watch?v=2-dER8hyKi4&t=259s) · [물약 06:18](https://www.youtube.com/watch?v=2-dER8hyKi4&t=378s)
+
+MegaNuke는 황색 연기 잔상과 위로 솟는 고리, 넓은 분화구를 보여준다. Fireworks와 Grand Finale는 각각 3발과 5발이 솟고, Pyrotechnics는 5개 공중 파열에 지면 섬광 7개를 더했다. FireStorm은 작은 불씨가 곧장 흩어지는 Napalm과 달리 상공 낙하 후 지면에 불티를 남긴다. [MegaNuke 사격 00:58](https://www.youtube.com/watch?v=zJbs9s5vnPA&t=58s) · [Fireworks 계열 00:10](https://www.youtube.com/watch?v=A0qMIfwOHIw&t=10s) · [Napalm과 FireStorm](https://shellshocklive.fandom.com/wiki/Napalm)
+
+Stream 계열은 여러 가닥의 밝은 물보라를 한 궤적으로 모이게 했다. Stream·Creek·River는 20발, Tsunami는 48발로 조정했다. Digger는 주황색 단발이 5번, Mega-Digger는 4번 튀며 땅을 파고, Excavation은 12발이 흩어져 여러 지점을 파낸다. [Stream 계열 00:10](https://www.youtube.com/watch?v=nlHJHf8L4V8&t=10s) · [Digger 계열 00:10](https://www.youtube.com/watch?v=_aTrtfshJ-g&t=10s)

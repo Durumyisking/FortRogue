@@ -149,12 +149,6 @@
       main { padding-top: 14px; }
       .menu-screen { padding: 19px 7% 15%; }
     }
-    @media (max-width: 460px) {
-      .header { gap: 8px; }
-      .brand { gap: 0; font-size: 0; }
-      .tabs { gap: 2px; }
-      .tabs .tab { padding-inline: 5px; }
-    }
     @media (max-width: 355px) {
       .shell { padding-inline: 11px; }
       .brand { letter-spacing: 0; }
@@ -262,6 +256,14 @@
       <section id="test-panel" role="tabpanel" aria-labelledby="test-tab" hidden></section>
       <section class="vfx-reference" id="other-panel" role="tabpanel" aria-labelledby="other-tab" hidden>
         <h1>이펙트 레퍼런스</h1>
+        <div class="vfx-library-tools">
+          <div class="vfx-library-modes" role="group" aria-label="레퍼런스 목록">
+            <button class="soft" id="vfx-weapon-mode" aria-pressed="true" type="button">무기별 시안</button>
+            <button class="soft" id="vfx-effect-mode" aria-pressed="false" type="button">공통 연출</button>
+          </div>
+          <input id="vfx-search" type="search" aria-label="무기 검색" placeholder="무기 이름 또는 계열 검색">
+          <span id="vfx-count" role="status"></span>
+        </div>
         <div class="vfx-layout">
           <nav class="vfx-catalog" aria-label="효과 선택"></nav>
           <section class="vfx-viewer" aria-labelledby="vfx-name">
@@ -269,11 +271,27 @@
               <h2 id="vfx-name"></h2>
               <p id="vfx-notes"></p>
             </header>
-            <canvas class="vfx-stage" width="720" height="360" role="img" aria-labelledby="vfx-name" aria-describedby="vfx-notes"></canvas>
-            <div class="vfx-controls">
-              <button class="soft" type="button" id="vfx-play">재생</button>
-              <input id="vfx-time" type="range" min="0" step="1" aria-label="효과 타임라인">
-              <span id="vfx-clock" aria-hidden="true"></span>
+            <div class="vfx-comparison">
+              <section class="vfx-comparison-pane" aria-labelledby="vfx-preview-heading">
+                <h3 id="vfx-preview-heading">FortRogue 시안</h3>
+                <canvas class="vfx-stage" width="720" height="405" role="img" aria-labelledby="vfx-name" aria-describedby="vfx-notes"></canvas>
+                <div class="vfx-controls">
+                  <button class="soft" type="button" id="vfx-play">재생</button>
+                  <input id="vfx-time" type="range" min="0" step="1" aria-label="효과 타임라인">
+                  <span id="vfx-clock" aria-hidden="true"></span>
+                </div>
+              </section>
+              <section class="vfx-comparison-pane" aria-labelledby="vfx-video-heading">
+                <h3 id="vfx-video-heading">ShellShock Live 영상</h3>
+                <div class="vfx-video-stage">
+                  <iframe id="vfx-video" title="ShellShock Live 레퍼런스 영상" allow="encrypted-media; picture-in-picture; fullscreen" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
+                  <p id="vfx-video-placeholder" hidden>FortRogue.bat로 실행하면 여기서 영상을 볼 수 있습니다.</p>
+                </div>
+                <div class="vfx-video-info">
+                  <span id="vfx-video-note" aria-live="polite"></span>
+                  <a id="vfx-video-link" target="_blank" rel="noopener">YouTube에서 보기</a>
+                </div>
+              </section>
             </div>
             <footer class="vfx-source"><a id="vfx-source" target="_blank" rel="noopener"></a></footer>
           </section>
@@ -566,6 +584,9 @@
   <script src="game/terrain.js"></script>
   <script src="game/projectile-effects.js"></script>
   <script src="game/weapon-visuals.js"></script>
+  <script src="game/shellshock-reference-data.js"></script>
+  <script src="game/shellshock-reference-video.js"></script>
+  <script src="game/shellshock-reference-effects.js"></script>
   <script src="game/vfx-reference.js"></script>
   <script src="game/editor.js"></script>
   <script>
