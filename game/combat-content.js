@@ -78,6 +78,10 @@ function maximumHealth(character, effects) {
   return Math.max(1, character.health + perkAmount(effects, "maxHealthBonus"));
 }
 
+function restSiteRecovery(hp, maxHp) {
+  return Math.min(Math.floor(maxHp * .3), Math.max(0, maxHp - hp));
+}
+
 const SHOT_MULTIPLIER_FIELDS = {
   shotRadiusMultiplier: "radius", shotCarveMultiplier: "carve",
   speedMultiplier: "speedMultiplier", gravityMultiplier: "gravityMultiplier",

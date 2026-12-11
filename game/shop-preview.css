@@ -7,12 +7,14 @@
   background: radial-gradient(ellipse at 50% 5%, #15283a, #0c1523 72%);
 }
 
-.shop-header, .shop-counter {
+.shop-header, .shop-header-actions, .shop-counter {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
 }
+
+.shop-header-actions .run-back { min-height: 36px; white-space: nowrap; }
 
 .shop-header {
   padding-bottom: clamp(9px, 1.65cqw, 22px);
@@ -26,6 +28,7 @@
   line-height: 1;
   letter-spacing: -.055em;
 }
+.shop-header h2:focus { outline: none; }
 
 .shop-balance {
   position: relative;
@@ -158,8 +161,8 @@
 
 @container (max-width: 600px) {
   .shop-stock { grid-template-columns: 1fr; gap: 3px; padding-block: 5px; }
-  .shop-shelf { grid-template-columns: clamp(46px, 16cqw, 92px) repeat(2, minmax(0, 1fr)); align-items: center; }
-  .shop-shelf h3 { grid-column: auto; padding: 0; border: 0; }
+  .shop-shelf { grid-template-columns: clamp(60px, 16cqw, 92px) repeat(2, minmax(0, 1fr)); align-items: center; }
+  .shop-shelf h3 { grid-column: auto; padding: 0; border: 0; white-space: nowrap; }
   .shop-card {
     grid-template: auto auto / 32% minmax(0, 1fr);
     min-height: clamp(56px, 16cqw, 78px);

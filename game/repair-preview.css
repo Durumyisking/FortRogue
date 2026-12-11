@@ -1,0 +1,129 @@
+.repair-arena { min-height: 305px; }
+
+.repair-map, .repair-scene {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  background: #0d1826;
+}
+
+.repair-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: clamp(10px, 2.4cqw, 27px) clamp(16px, 3.5cqw, 42px);
+  border-bottom: 1px solid #294550;
+}
+
+.repair-heading h2 { margin: 0; font-size: clamp(19px, 3.15cqw, 38px); letter-spacing: -.035em; }
+.repair-map .act-health { display: flex; align-items: center; gap: 6px; color: var(--hud-mint); white-space: nowrap; }
+
+.repair-map-board {
+  width: min(100%, 740px);
+  margin-inline: auto;
+  padding: 5px clamp(8px, 3cqw, 28px) 5px 6px;
+  align-items: stretch;
+  border-inline: 1px solid #294550;
+}
+
+.repair-floors {
+  display: grid;
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
+  color: #9ab7c7;
+  font: 700 13px/1 var(--hud-numerals);
+}
+
+.repair-path { position: relative; }
+.repair-path .map-node { left: var(--node-x, 50%); top: var(--node-y, 50%); }
+.repair-path span.map-node { pointer-events: none; }
+.repair-path .repair-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: clamp(62px, 9.4cqw, 88px);
+  gap: 1px;
+  color: var(--hud-mint);
+  font-size: clamp(12px, 1.5cqw, 15px);
+  font-weight: 750;
+}
+.repair-node .run-icon { width: 52%; height: 52%; }
+.repair-node[aria-disabled="true"] { cursor: default; }
+
+.repair-scene:focus { outline: none; }
+.repair-station {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(12px, 3.5cqw, 38px);
+  background:
+    linear-gradient(90deg, #25485635 1px, transparent 1px) center / 40px 40px,
+    linear-gradient(#25485635 1px, transparent 1px) center / 40px 40px,
+    radial-gradient(ellipse at center, #25494a, #0d1826 71%);
+}
+
+.repair-dock { position: relative; width: clamp(172px, 38cqw, 395px); padding-top: clamp(9px, 2cqw, 20px); }
+.repair-tank { position: relative; width: 62%; margin: 0 auto -1px; isolation: isolate; }
+.repair-tank img { display: block; width: 100%; height: auto; }
+.repair-tank .repair-barrel {
+  position: absolute;
+  top: 12%;
+  left: 48.5%;
+  width: 55%;
+  rotate: -24deg;
+  transform-origin: 3% 50%;
+}
+
+.repair-pad {
+  height: clamp(13px, 2.7cqw, 24px);
+  background: linear-gradient(#68d3be 0 2px, #254b59 2px 32%, #112737 32%);
+  clip-path: polygon(4% 0, 96% 0, 100% 29%, 100% 68%, 96% 100%, 4% 100%, 0 68%, 0 29%);
+}
+.repair-scan {
+  position: absolute;
+  inset: 0 -13%;
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(90deg, transparent 43%, #8bffe75c 48%, #d5fff3 50%, #86ffe856 52%, transparent 58%);
+  clip-path: inset(-5% 0 0);
+  filter: drop-shadow(0 0 8px #83ffdd);
+}
+
+.repair-scene:not([hidden]) .repair-pad { animation: repair-light 460ms ease-out both; }
+.repair-scene[data-refill]:not([hidden]) .repair-barrel { animation: repair-lower 240ms ease-out both; }
+.repair-scene[data-refill]:not([hidden]) .repair-scan { animation: repair-sweep 620ms 155ms ease-in-out both; }
+
+.repair-reading { position: relative; width: min(74%, 286px); }
+.repair-reading .health-name { color: #d1e4e7; }
+.repair-reading .health-trail { background: #4d817a; }
+.repair-gain {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + 7px);
+  color: #b3ffe9;
+  font: 800 clamp(19px, 3cqw, 30px)/1 var(--hud-numerals);
+  text-shadow: 0 0 11px #59d8bb8f;
+  animation: repair-gain 180ms ease-out both;
+}
+
+.repair-samples { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 4px; padding-top: 6px; }
+.repair-samples .tab { padding: 5px 9px; font-size: 12px; }
+.repair-samples [aria-pressed="true"] { color: var(--hud-mint); border-color: #28504f; background: #152b32; }
+
+@keyframes repair-light { 0%, 100% { filter: brightness(1); } 45% { filter: brightness(1.7); } }
+@keyframes repair-lower { to { rotate: 0deg; } }
+@keyframes repair-gain { from { translate: 0 5px; opacity: 0; } }
+@keyframes repair-sweep {
+  0% { translate: -47%; opacity: 0; }
+  20%, 78% { opacity: .9; }
+  100% { translate: 47%; opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .repair-scene:not([hidden]) .repair-pad,
+  .repair-scene[data-refill]:not([hidden]) :is(.repair-barrel, .repair-scan, .repair-gain) { animation: none; }
+  .repair-scene:not([hidden]) .repair-pad { filter: brightness(1.35); }
+}

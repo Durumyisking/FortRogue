@@ -386,7 +386,7 @@ button.map-node:hover, button.map-node:focus-visible { color: #e3fff9; backgroun
   }
   .act-message { margin: 0; padding: 3px 8px; }
   .map-tools { padding: 4px 8px; }
-  .map-legend { grid-template-columns: repeat(4, max-content); gap: 2px 9px; justify-content: space-between; }
+  .map-legend { display: flex; flex-wrap: wrap; gap: 2px 9px; justify-content: space-between; }
   .map-legend li { gap: 3px; }
   .map-jumps { margin-top: 6px; }
   .map-body { --map-row: clamp(66px, 10dvh, 86px); padding-top: 40px; }

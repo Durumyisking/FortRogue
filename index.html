@@ -25,14 +25,14 @@
     button:disabled { cursor: not-allowed; opacity: .52; }
     :focus-visible { outline: 2px solid var(--cyan); outline-offset: 3px; }
     .shell { width: min(1344px, 100%); margin-inline: auto; padding: 0 36px 30px; }
-    .shell:has(:is(.lab-layout, .character-screen, .act-screen, .shop-preview):not([hidden])) {
+    .shell:has(:is(.lab-layout, .character-screen, .act-screen, .shop-preview, .repair-preview, .repair-room):not([hidden])) {
       --stage-gutter: clamp(8px, 1vw, 18px);
       --stage-max-width: calc(max(320px, 100dvh - 80px) * 16 / 9);
       width: 100%;
       padding: 0 var(--stage-gutter) 10px;
     }
-    .shell:has(:is(.lab-layout, .character-screen, .act-screen, .shop-preview):not([hidden])) .header { min-height: 58px; }
-    .shell:has(:is(.lab-layout, .character-screen, .act-screen, .shop-preview):not([hidden])) main { padding-top: 10px; }
+    .shell:has(:is(.lab-layout, .character-screen, .act-screen, .shop-preview, .repair-preview, .repair-room):not([hidden])) .header { min-height: 58px; }
+    .shell:has(:is(.lab-layout, .character-screen, .act-screen, .shop-preview, .repair-preview, .repair-room):not([hidden])) main { padding-top: 10px; }
 
     .header {
       display: flex;
@@ -149,6 +149,12 @@
       main { padding-top: 14px; }
       .menu-screen { padding: 19px 7% 15%; }
     }
+    @media (max-width: 460px) {
+      .header { gap: 8px; }
+      .brand { gap: 0; font-size: 0; }
+      .tabs { gap: 2px; }
+      .tabs .tab { padding-inline: 5px; }
+    }
     @media (max-width: 355px) {
       .shell { padding-inline: 11px; }
       .brand { letter-spacing: 0; }
@@ -160,7 +166,9 @@
   <link rel="stylesheet" href="game/main-play.css">
   <link rel="stylesheet" href="game/combat-hud.css">
   <link rel="stylesheet" href="game/shop-preview.css">
+  <link rel="stylesheet" href="game/repair-preview.css">
   <link rel="stylesheet" href="game/editor.css">
+  <link rel="stylesheet" href="game/vfx-reference.css">
 </head>
 <body>
   <div class="shell">
@@ -177,6 +185,7 @@
         <button class="tab" id="test-tab" role="tab" aria-selected="false" aria-controls="test-panel" data-mode="test" type="button" tabindex="-1">테스트플레이</button>
         <button class="tab" id="preview-tab" role="tab" aria-selected="false" aria-controls="preview-panel" data-mode="preview" type="button" tabindex="-1">UI 시안</button>
         <button class="tab" id="editor-tab" role="tab" aria-selected="false" aria-controls="editor-panel" data-mode="editor" type="button" tabindex="-1">에디터</button>
+        <button class="tab" id="other-tab" role="tab" aria-selected="false" aria-controls="other-panel" data-mode="other" type="button" tabindex="-1">기타</button>
       </div>
     </header>
 
@@ -246,8 +255,30 @@
             </aside>
           </div>
         </section>
+        <section class="battlefield-layout repair-room" id="repair-room" aria-label="정비" hidden>
+          <div class="arena repair-arena" data-mode="main"></div>
+        </section>
       </div>
       <section id="test-panel" role="tabpanel" aria-labelledby="test-tab" hidden></section>
+      <section class="vfx-reference" id="other-panel" role="tabpanel" aria-labelledby="other-tab" hidden>
+        <h1>이펙트 레퍼런스</h1>
+        <div class="vfx-layout">
+          <nav class="vfx-catalog" aria-label="효과 선택"></nav>
+          <section class="vfx-viewer" aria-labelledby="vfx-name">
+            <header class="vfx-detail" aria-live="polite">
+              <h2 id="vfx-name"></h2>
+              <p id="vfx-notes"></p>
+            </header>
+            <canvas class="vfx-stage" width="720" height="360" role="img" aria-labelledby="vfx-name" aria-describedby="vfx-notes"></canvas>
+            <div class="vfx-controls">
+              <button class="soft" type="button" id="vfx-play">재생</button>
+              <input id="vfx-time" type="range" min="0" step="1" aria-label="효과 타임라인">
+              <span id="vfx-clock" aria-hidden="true"></span>
+            </div>
+            <footer class="vfx-source"><a id="vfx-source" target="_blank" rel="noopener"></a></footer>
+          </section>
+        </div>
+      </section>
       <section class="data-editor" id="editor-panel" role="tabpanel" aria-labelledby="editor-tab" hidden>
         <header class="editor-header">
           <h1>데이터 에디터</h1>
@@ -278,6 +309,7 @@
           <button class="tab" id="combat-preview-option" type="button" data-preview="combat" aria-pressed="false">전투 HUD</button>
           <button class="tab" type="button" data-preview="reward" aria-pressed="false">보상</button>
           <button class="tab" id="shop-preview-option" type="button" data-preview="shop" aria-pressed="false">상점</button>
+          <button class="tab" id="repair-preview-option" type="button" data-preview="repair" aria-pressed="false">정비</button>
           <button class="tab" type="button" data-preview="win" aria-pressed="false">승리</button>
           <button class="tab" type="button" data-preview="loss" aria-pressed="false">패배</button>
         </div>
@@ -285,12 +317,15 @@
         <section class="battlefield-layout shop-preview" id="shop-preview" aria-labelledby="shop-heading" hidden>
           <div class="arena shop-arena" data-mode="preview">
             <header class="shop-header">
-              <h2 id="shop-heading">상점</h2>
-              <span class="scrap-amount shop-balance">
-                <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#scrap"/></svg>
-                <span class="visually-hidden">보유 고철 </span><span id="shop-scrap-value"></span>
-                <span class="shop-scrap-change" id="shop-scrap-change" aria-hidden="true"></span>
-              </span>
+              <h2 id="shop-heading" tabindex="-1">상점</h2>
+              <div class="shop-header-actions">
+                <span class="scrap-amount shop-balance">
+                  <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#scrap"/></svg>
+                  <span class="visually-hidden">보유 고철 </span><span id="shop-scrap-value"></span>
+                  <span class="shop-scrap-change" id="shop-scrap-change" aria-hidden="true"></span>
+                </span>
+                <button class="run-back" id="shop-exit" type="button" hidden><span aria-hidden="true">←</span> 지도</button>
+              </div>
             </header>
             <div class="shop-stock" id="shop-stock"></div>
             <footer class="shop-counter">
@@ -307,6 +342,41 @@
               </button>
               <span class="visually-hidden" id="shop-status" role="status"></span>
             </footer>
+          </div>
+        </section>
+        <section class="battlefield-layout repair-preview" id="repair-preview" aria-label="정비 UI 시안" hidden>
+          <div class="arena repair-arena" data-mode="preview">
+            <section class="repair-map" aria-labelledby="repair-map-title">
+              <header class="repair-heading">
+                <h2 id="repair-map-title">1막 지도</h2>
+                <p class="act-health">
+                  <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#health"/></svg>
+                  <span class="visually-hidden">체력 </span><span class="repair-map-hp"></span>
+                </p>
+              </header>
+              <div class="map-body repair-map-board">
+                <div class="repair-floors" aria-hidden="true"><span>7</span><span>6</span><span>5</span></div>
+                <div class="repair-path">
+                  <svg class="map-connections" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="repair-outgoing" d="M 25,16.667 Q 50,33.333 50,50 M 75,16.667 Q 50,33.333 50,50"/>
+                    <path class="is-open" d="M 25,83.333 Q 50,66.667 50,50 M 75,83.333 Q 50,66.667 50,50"/>
+                  </svg>
+                  <span class="map-node" data-room="battle" style="--node-x:25%; --node-y:16.667%" aria-hidden="true"><svg class="run-icon" viewBox="0 0 40 40"><use href="game/run-icons.svg#battle"/></svg></span>
+                  <span class="map-node" data-room="battle" style="--node-x:75%; --node-y:16.667%" aria-hidden="true"><svg class="run-icon" viewBox="0 0 40 40"><use href="game/run-icons.svg#battle"/></svg></span>
+                  <button class="map-node repair-node" type="button" aria-label="6층 정비">
+                    <svg class="run-icon" viewBox="0 0 40 40" aria-hidden="true"><use href="game/run-icons.svg#rest"/></svg>
+                    <span aria-hidden="true">정비</span>
+                  </button>
+                  <span class="map-node" data-room="elite" style="--node-x:25%; --node-y:83.333%" aria-hidden="true"><svg class="run-icon" viewBox="0 0 40 40"><use href="game/run-icons.svg#elite"/></svg></span>
+                  <span class="map-node" data-room="battle" style="--node-x:75%; --node-y:83.333%" aria-hidden="true"><svg class="run-icon" viewBox="0 0 40 40"><use href="game/run-icons.svg#battle"/></svg></span>
+                </div>
+              </div>
+            </section>
+            <p class="visually-hidden repair-status" role="status"></p>
+          </div>
+          <div class="repair-samples" role="group" aria-label="정비 시연 체력">
+            <button class="tab" type="button" data-repair-hp="58" aria-pressed="true">피해 상태</button>
+            <button class="tab" type="button" data-repair-hp="100" aria-pressed="false">최대 체력</button>
           </div>
         </section>
       </section>
@@ -459,6 +529,25 @@
     </main>
   </div>
 
+  <template id="repair-scene-template">
+    <section class="repair-scene" aria-label="정비" tabindex="-1" hidden>
+      <header class="repair-heading"><h2>정비</h2></header>
+      <div class="repair-station">
+        <div class="repair-dock" aria-hidden="true">
+          <div class="repair-tank">
+            <img class="repair-hull" src="assets/characters/test/hull.svg" alt="" width="512" height="256">
+            <img class="repair-barrel" src="assets/characters/test/barrel.svg" alt="" width="288" height="80">
+            <span class="repair-scan"></span>
+          </div>
+          <div class="repair-pad"></div>
+        </div>
+        <div class="repair-reading">
+          <div class="health-meter"></div>
+          <span class="repair-gain" aria-hidden="true" hidden></span>
+        </div>
+      </div>
+    </section>
+  </template>
   <template id="health-meter-template">
     <div class="health-line">
       <span class="health-name"></span>
@@ -470,11 +559,13 @@
     </div>
   </template>
   <script src="game/health-meter.js"></script>
+  <script src="game/repair-preview.js"></script>
   <script src="game/act-map.js"></script>
   <script src="game/combat-content.js"></script>
   <script src="game/terrain.js"></script>
   <script src="game/projectile-effects.js"></script>
   <script src="game/weapon-visuals.js"></script>
+  <script src="game/vfx-reference.js"></script>
   <script src="game/editor.js"></script>
   <script>
     const arena = document.querySelector("#arena");
@@ -500,6 +591,12 @@
     const combatPreviewOption = document.querySelector("#combat-preview-option");
     const shopPreviewOption = document.querySelector("#shop-preview-option");
     const shopPreview = document.querySelector("#shop-preview");
+    const repairPreviewOption = document.querySelector("#repair-preview-option");
+    const repairPreview = document.querySelector("#repair-preview");
+    const resetRepairPreview = createRepairPreview(repairPreview);
+    const repairRoom = document.querySelector("#repair-room");
+    const repairScene = createRepairScene(repairRoom.firstElementChild);
+    const shopExit = document.querySelector("#shop-exit");
     const shopStock = document.querySelector("#shop-stock");
     const shopScrapValue = document.querySelector("#shop-scrap-value");
     const shopScrapChange = document.querySelector("#shop-scrap-change");
@@ -586,7 +683,7 @@
       bulwark: "shell-bulwark", levee: "shell-levee", sticky: "shell-sticky", quake: "shell-quake",
       thunderhead: "shell-thunderhead"
     };
-    const shopPreviewStock = [
+    const shopInventory = [
       { kind: "weapons", label: "무기", icon: "shell", offers: [["scatter", 32], ["heavy", 56]] },
       { kind: "perks", label: "특성", icon: "perk", offers: [["PlatedHull", 27], ["fuse", 38]] },
       { kind: "items", label: "아이템", icon: "treasure", offers: [["repair", 18], ["jetpack", 24]] }
@@ -614,7 +711,7 @@
     let rewardFold;
     const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
     const ROOM_LABELS = {
-      battle: "전투", elite: "정예", event: "이벤트", shop: "상점", treasure: "보물", rest: "휴식", boss: "보스"
+      battle: "전투", elite: "정예", shop: "상점", rest: "정비", boss: "보스"
     };
 
     const FIRST_STAGE = "1";
@@ -824,6 +921,7 @@
           items: [...loadout.items], scrap: loadout.scrap
         }
       };
+      if (run.shopPurchases) save.run.shopPurchases = [...run.shopPurchases];
       if (field) {
         const { node, encounter, turn, phase, result, status, reward, weaponId, width } = field.battle;
         save.run.combat = {
@@ -845,17 +943,22 @@
         const character = catalog.characters.find(({ id, enabled }) => enabled && id === saved.characterId);
         const art = await loadCharacterArt(character);
         const act = saved.map.map((row, index) => row.map(({ column, type }) => ({
-          floor: index + 1, column, type: COMBAT_ROOMS[type] ? type : "battle", next: []
+          floor: index + 1, column, type: Object.hasOwn(ROOM_LABELS, type) ? type : "battle", next: []
         })));
         saved.map.forEach((row, index) => row.forEach(({ next }, position) => {
           act[index][position].next = next.map(column => act[index + 1].find(node => node.column === column));
         }));
         const path = saved.path.map((column, index) => act[index].find(node => node.column === column));
         path.forEach((node, index) => {
-          node.encounterId = saved.encounterIds?.[index] ?? stage.encounters.Normal[index]?.id;
+          if (Object.hasOwn(COMBAT_ROOMS, node.type)) {
+            node.encounterId = saved.encounterIds?.[index] ?? stage.encounters.Normal[index]?.id;
+          }
         });
         const loadout = restoreRunLoadout(saved.loadout);
         const restoredRun = { act, path, character, art, hp: saved.hp, loadout };
+        if (path.at(-1)?.type === "shop" && Array.isArray(saved.shopPurchases)) {
+          restoredRun.shopPurchases = [...saved.shopPurchases];
+        }
         if (save.run !== saved || mainPage !== "home" || mode !== "main") return;
         if (saved.combat) {
           const { column, encounterId, tank, dummies, terrain: savedTerrain, boosted, reward, ...state } = saved.combat;
@@ -885,6 +988,7 @@
         }
         run = restoredRun;
         if (saved.combat) showMainPage("battle");
+        else if (run.shopPurchases) showMainPage("shop");
         else openActMap();
       } catch {
         saveMessage.textContent = "저장된 게임을 불러올 수 없습니다.";
@@ -1018,6 +1122,7 @@
 
     function encounterForNode(node, path, savedId) {
       const pool = stage.encounters[COMBAT_ROOMS[node.type]];
+      if (!pool?.length) return;
       if (savedId) return pool.find(encounter => encounter.id === savedId);
       if (node.type === "battle" && node.floor <= 2) return pool[node.floor - 1];
       const seen = new Set(path.map(room => room.encounterId));
@@ -1026,10 +1131,10 @@
       return candidates[(node.floor + node.column) % candidates.length];
     }
 
-    function availableBattles() {
+    function availableRooms() {
       const { act, path } = run;
       const next = path.at(-1)?.next ?? act[0];
-      return next.filter(node => encounterForNode(node, path));
+      return next.filter(node => node.type === "shop" || node.type === "rest" || encounterForNode(node, path));
     }
 
     function runMaxHealth(character, loadout) {
@@ -1038,7 +1143,7 @@
 
     function renderAct() {
       const { act, path, character, hp, loadout } = run;
-      const available = availableBattles();
+      const available = availableRooms();
       const mapFloors = document.querySelector("#map-floors");
       mapFloors.parentElement.style.setProperty("--map-floors", act.length);
       mapFloors.replaceChildren(...act.map((_, index) => {
@@ -1074,10 +1179,11 @@
           element.append(runIcon(node.type));
           if (visited) element.dataset.result = "✓";
           element.title = name;
-          element.setAttribute("aria-label", visited ? `${name} · 승리` : name);
+          const visitResult = Object.hasOwn(COMBAT_ROOMS, node.type) ? "승리" : "완료";
+          element.setAttribute("aria-label", visited ? `${name} · ${visitResult}` : name);
           if (unlocked) {
             element.type = "button";
-            element.addEventListener("click", () => startBattle(node));
+            element.addEventListener("click", () => enterActNode(node));
             element.addEventListener("pointerenter", event => {
               if (event.pointerType !== "mouse") return;
               hoveredMapNode = node;
@@ -1115,7 +1221,7 @@
       }
       actHealth.textContent = `${character.name}  ${hp} / ${runMaxHealth(character, loadout)}`;
       actMessage.textContent = available.length
-        ? `진입할 ${available[0].floor}층 전투를 선택하세요`
+        ? `진입할 ${available[0].floor}층 경로를 선택하세요`
         : "1막 클리어";
       actScrap.hidden = path.length === 0;
       actScrapValue.textContent = loadout.scrap;
@@ -1124,7 +1230,7 @@
     function openActMap() {
       renderAct();
       showMainPage("map");
-      const next = availableBattles()[0] ?? run.path.at(-1);
+      const next = availableRooms()[0] ?? run.path.at(-1);
       mapScroll.scrollTop = mapNodes.get(next).element.offsetTop - mapScroll.clientHeight / 2;
     }
 
@@ -1135,9 +1241,11 @@
         return;
       }
       mainPage = page;
+      if (page === "shop") openShop(run.loadout);
       selectMode(page === "battle" ? "battle" : "main", page === "battle");
       if (page === "characters") document.querySelector("#character-title").focus();
       if (page === "map") document.querySelector("#act-title").focus({ preventScroll: true });
+      if (page === "shop") document.querySelector("#shop-heading").focus({ preventScroll: true });
       if (page === "home") (continueRun.hidden ? document.querySelector("#enter-main") : continueRun).focus();
     }
 
@@ -1189,8 +1297,36 @@
       };
     }
 
+    function enterActNode(node) {
+      if (mode !== "main" || mainPage !== "map" || !availableRooms().includes(node)) return;
+      if (Object.hasOwn(COMBAT_ROOMS, node.type)) {
+        startBattle(node);
+        return;
+      }
+      run.path.push(node);
+      if (node.type === "shop") {
+        run.shopPurchases = [];
+        saveRun();
+        showMainPage("shop");
+        return;
+      }
+
+      const { character, hp, loadout } = run;
+      const maxHp = runMaxHealth(character, loadout);
+      const restored = restSiteRecovery(hp, maxHp);
+      run.hp += restored;
+      saveRun();
+      showMainPage("repair");
+      repairScene.play({ hp, maxHp, restored, name: character.name, art: character.assets }, () => {
+        if (mode === "main") openActMap();
+        else {
+          renderAct();
+          mainPage = "map";
+        }
+      });
+    }
+
     function startBattle(node) {
-      if (mode !== "main" || mainPage !== "map" || !availableBattles().includes(node)) return;
       const { character, art, loadout, hp } = run;
       for (const weapon of loadout.weapons) {
         if (weapon) weapon.readyTurn = 1;
@@ -1208,10 +1344,14 @@
       const view = option.dataset.preview;
       previewLoading.textContent = "시안 불러오는 중";
       try {
-        if (view === "shop") {
-          await loadCatalog();
-          if (previewRequest !== request) return;
-          openShopPreview();
+        if (view === "shop" || view === "repair") {
+          if (view === "shop") {
+            await loadCatalog();
+            if (previewRequest !== request) return;
+            openShop();
+          } else {
+            resetRepairPreview();
+          }
           clearInput();
           delete fields.preview;
           battle = null;
@@ -1250,12 +1390,13 @@
       }
     }
 
-    function openShopPreview() {
-      shop = { scrap: 100, selected: null, offers: [] };
+    function openShop(loadout) {
+      shop = { wallet: loadout ?? { scrap: 100 }, loadout, selected: null, offers: [] };
+      shopExit.hidden = !loadout;
       shopStatus.textContent = "";
       shopScrapChange.getAnimations().forEach(animation => animation.cancel());
       shopScrapChange.textContent = "";
-      shopStock.replaceChildren(...shopPreviewStock.map(({ kind, label, icon, offers }) => {
+      shopStock.replaceChildren(...shopInventory.map(({ kind, label, icon, offers }) => {
         const shelf = document.createElement("section");
         shelf.className = "shop-shelf";
         shelf.dataset.kind = kind;
@@ -1290,10 +1431,13 @@
           sold.textContent = "품절";
           sold.hidden = true;
           card.append(emblem, title, detail, amount, sold);
-          const offer = { name, description, price, card, amount, sold, purchased: false };
+          const type = kind.slice(0, -1);
+          const key = `${type}:${id}`;
+          const purchased = Boolean(loadout && run.shopPurchases.includes(key));
+          const offer = { id, type, key, name, description, price, card, amount, sold, purchased };
           card.addEventListener("click", () => {
             shop.selected = offer;
-            syncShopPreview();
+            syncShop();
           });
           shop.offers.push(offer);
           shelf.append(card);
@@ -1302,11 +1446,27 @@
         return shelf;
       }));
       shop.selected = shop.offers[0];
-      syncShopPreview();
+      syncShop();
     }
 
-    function syncShopPreview() {
-      const { selected, scrap } = shop;
+    function shopPurchaseBlock(offer) {
+      if (!offer || offer.purchased) return "품절";
+      const { loadout, wallet } = shop;
+      if (loadout) {
+        if (offer.type === "weapon") {
+          if (loadout.weapons.some(weapon => weapon?.id === offer.id)) return "보유 중";
+          if (loadout.weapons.filter(Boolean).length >= weaponSlotLimit(loadout, catalog.perks)) return "무기 슬롯 가득 참";
+        } else if (offer.type === "item" && loadout.items.filter(Boolean).length >= ITEM_SLOTS) {
+          return "아이템 슬롯 가득 참";
+        } else if (offer.type === "perk" && loadout.perks.has(offer.id)) {
+          return "보유 중";
+        }
+      }
+      return offer.price > wallet.scrap ? "고철 부족" : "";
+    }
+
+    function syncShop() {
+      const { selected, wallet: { scrap } } = shop;
       for (const offer of shop.offers) {
         offer.card.setAttribute("aria-pressed", String(offer === selected));
         offer.card.toggleAttribute("data-unaffordable", !offer.purchased && offer.price > scrap);
@@ -1317,11 +1477,10 @@
       shopScrapValue.textContent = scrap;
       shopSelection.textContent = selected?.name ?? "";
       shopEffect.textContent = selected?.description ?? "";
-      const soldOut = selected?.purchased;
-      const shortOnScrap = selected && selected.price > scrap;
-      shopBuy.setAttribute("aria-disabled", String(!selected || soldOut || shortOnScrap));
-      shopBuyLabel.textContent = !selected || soldOut ? "품절" : shortOnScrap ? "고철 부족" : "구매";
-      shopBuyPriceWrap.hidden = !selected || soldOut;
+      const block = shopPurchaseBlock(selected);
+      shopBuy.setAttribute("aria-disabled", String(Boolean(block)));
+      shopBuyLabel.textContent = block || "구매";
+      shopBuyPriceWrap.hidden = !selected || selected.purchased || Boolean(block && block !== "고철 부족");
       shopBuyPrice.textContent = selected?.price ?? "";
     }
 
@@ -1625,7 +1784,7 @@
           previewRequest = null;
           previewLoading.textContent = "";
         }
-        if (mode !== "editor" && (mode !== "preview" || battle)) fields[mode === "main" ? "test" : mode] = captureField();
+        if (mode !== "editor" && mode !== "other" && (mode !== "preview" || battle)) fields[mode === "main" ? "test" : mode] = captureField();
         const field = fields[next === "main" ? "test" : next];
         if (field) restoreField(field);
         else battle = null;
@@ -1635,6 +1794,7 @@
       const testing = next === "test";
       const combatPreview = next === "preview" && Boolean(battle) && combatPreviewOption.getAttribute("aria-pressed") === "true";
       const playingBattle = next === "battle" || combatPreview;
+      const usesField = next !== "editor" && next !== "other";
       arena.dataset.weaponHud = testing || playingBattle ? "sockets" : "";
       const selectedMode = next === "battle" ? "main" : next;
       for (const tab of tabs) {
@@ -1643,12 +1803,23 @@
         tab.tabIndex = selected ? 0 : -1;
         const panel = document.getElementById(tab.getAttribute("aria-controls"));
         panel.hidden = !selected;
-        if (selected && next !== "editor" && labLayout.parentElement !== panel) panel.append(labLayout);
+        if (selected && usesField && labLayout.parentElement !== panel) panel.append(labLayout);
       }
       characterScreen.hidden = next !== "main" || mainPage !== "characters";
       actScreen.hidden = next !== "main" || mainPage !== "map";
-      shopPreview.hidden = next !== "preview" || shopPreviewOption.getAttribute("aria-pressed") !== "true";
-      labLayout.hidden = next === "editor" || (next === "main" && mainPage !== "home") || (next === "preview" && !battle);
+      repairRoom.hidden = next !== "main" || mainPage !== "repair";
+      const liveShop = next === "main" && mainPage === "shop";
+      const shopInPreview = next === "preview" && shopPreviewOption.getAttribute("aria-pressed") === "true";
+      if (shopInPreview && shop.loadout) openShop();
+      if (liveShop || shopInPreview) {
+        const panel = document.querySelector(liveShop ? "#main-panel" : "#preview-panel");
+        if (shopPreview.parentElement !== panel) panel.append(shopPreview);
+      }
+      shopPreview.hidden = !liveShop && !shopInPreview;
+      const showRepair = next === "preview" && repairPreviewOption.getAttribute("aria-pressed") === "true";
+      if (!showRepair && !repairPreview.hidden) resetRepairPreview();
+      repairPreview.hidden = !showRepair;
+      labLayout.hidden = !usesField || (next === "main" && mainPage !== "home") || (next === "preview" && !battle);
       document.querySelector("#home-screen").hidden = next !== "main";
       continueRun.hidden = save.run?.version !== 1;
       combatScreen.hidden = next === "main";
@@ -2712,6 +2883,22 @@
       ctx.restore();
     }
 
+    function drawAim(weaponId) {
+      const preview = makeShell(shotSpec(weaponId), 0, currentPower());
+      if (preview.muzzleHit) return;
+      const spacing = clamp(9 * view.cssScale, 4, 8) / view.cssScale;
+      const step = spacing / Math.hypot(preview.vx, preview.vy);
+      const radius = clamp(2.1 * view.cssScale, 1, 2.2) / view.cssScale;
+      const color = charge || boosted ? "#ffdf86" : "#9bffec";
+      ctx.save();
+      for (let dot = 0; dot < 3; dot++) {
+        if (advanceShell(preview, step) || preview.terrainHit) break;
+        ctx.globalAlpha = .88 - dot * .18;
+        circle(preview.x, preview.y, radius, color);
+      }
+      ctx.restore();
+    }
+
     function createImpactParticles(radius, hit) {
       const count = hit ? Math.round(7 + 16 * hit.strength) : 24;
       const spread = hit ? 3.5 : Math.PI * 2;
@@ -2908,6 +3095,10 @@
         ctx.stroke();
         ctx.restore();
       }
+      if (canAim() && tool === "aim" && !volley && !jetpack && tank.hp > 0) {
+        const weaponId = currentWeaponId();
+        if (weaponId) drawAim(weaponId);
+      }
       drawTank(tank.x, tank.angle, { y: tank.y, hp: tank.hp, art: battle?.art,
         impact: impacts.findLast(effect => effect.hit?.target === tank) });
       for (const dummy of dummies) drawTank(dummy.x, dummy.angle ?? 141,
@@ -2973,6 +3164,7 @@
         }
       }
       else if (tab.dataset.mode === "preview") selectMode("preview");
+      else if (tab.dataset.mode === "other") selectMode("other");
       else if (tab.dataset.mode === "editor") {
         selectMode("editor");
         openDataEditor();
@@ -3182,7 +3374,7 @@
     });
 
     const mapLegend = document.querySelector("#map-legend");
-    for (const type of Object.keys(COMBAT_ROOMS)) {
+    for (const type of Object.keys(ROOM_LABELS)) {
       const item = document.createElement("li");
       item.dataset.room = type;
       item.append(runIcon(type), ROOM_LABELS[type]);
@@ -3408,11 +3600,16 @@
     });
     shopBuy.addEventListener("click", () => {
       const offer = shop?.selected;
-      if (shopPreview.hidden || !offer || offer.purchased || offer.price > shop.scrap) return;
-      shop.scrap -= offer.price;
+      if (shopPreview.hidden || shopPurchaseBlock(offer)) return;
+      if (shop.loadout && !grantCombatReward(shop.loadout, offer, catalog)) return;
+      shop.wallet.scrap -= offer.price;
       offer.purchased = true;
-      syncShopPreview();
-      shopStatus.textContent = `${offer.name} 구매 완료. 보유 고철 ${shop.scrap}.`;
+      if (shop.loadout) {
+        run.shopPurchases.push(offer.key);
+        saveRun();
+      }
+      syncShop();
+      shopStatus.textContent = `${offer.name} 구매 완료. 보유 고철 ${shop.wallet.scrap}.`;
       if (!reducedCombatMotion.matches) {
         shopScrapChange.getAnimations().forEach(animation => animation.cancel());
         shopScrapChange.textContent = `−${offer.price}`;
@@ -3422,6 +3619,12 @@
           { opacity: 0, transform: "translateY(17px)" }
         ], { duration: 560, easing: "ease-out" });
       }
+    });
+    shopExit.addEventListener("click", () => {
+      if (mode !== "main" || mainPage !== "shop") return;
+      delete run.shopPurchases;
+      saveRun();
+      openActMap();
     });
     cancelReplacement.addEventListener("click", cancelRewardReplacement);
     runWeapons.addEventListener("click", event => {
